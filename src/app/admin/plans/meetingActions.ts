@@ -139,7 +139,7 @@ export async function attachRecording(input: { meetingId: string; partsTotal: nu
 
 // ---------- 議程 ----------
 // 所有老師都能新增議題；修改、刪除、排序：新增的人、該議題負責人、會議安排人、規劃負責人或管理員
-type AgendaRow = { id: string; meeting_id: string; seq: number; owner_id: string | null; created_by: string | null };
+type AgendaRow = { id: string; meeting_id: string; seq: number; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null };
 async function agendaCtx(id: string) {
   if (!isUuid(id)) throw new Error("資料不正確");
   const a = (await sbGet<AgendaRow[]>(`meeting_agenda?id=eq.${id}&select=id,meeting_id,seq,owner_id,created_by`))[0];
@@ -150,7 +150,7 @@ async function agendaCtx(id: string) {
 async function canTouchAgenda(a: AgendaRow, m: M, staff: { id: string; is_admin: boolean }) {
   if (staff.is_admin || a.created_by === staff.id || a.owner_id === staff.id || m.created_by === staff.id) return true;
   if (!m.plan_id) return false;
-  const plan = (await sbGet<{ owner_id: string | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,created_by`))[0];
+  const plan = (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0];
   return !!plan && canEditPlan(plan, staff);
 }
 const agendaFields = async (input: { title: string; ownerId: string; minutes: string | number; notes: string }) => {
@@ -391,7 +391,7 @@ export async function saveMeetingSummary(id: string, summary: string): Promise<R
   try {
     const staff = await requireStaff();
     const m = await loadMeeting(id);
-    const plan = m.plan_id ? (await sbGet<{ owner_id: string | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,created_by`))[0] : null;
+    const plan = m.plan_id ? (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0] : null;
     if (!(m.created_by === staff.id || (plan && canEditPlan(plan, staff)))) return { ok: false, message: "只有匯入的老師或規劃負責人可以修改摘要" };
     await sbPatch(`meetings?id=eq.${id}`, { summary: summary.trim().slice(0, 4000), updated_at: new Date().toISOString() });
     await audit(actorOf(staff), "meeting.summary_edit", `meetings:${id}`, {});
@@ -410,7 +410,7 @@ export async function applyMeeting(input: {
     const staff = await requireStaff();
     const m = await loadMeeting(input.id);
     if (!m.plan_id) return { ok: false, message: "這場會議沒有對應的規劃" };
-    const plan = (await sbGet<{ owner_id: string | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,created_by`))[0];
+    const plan = (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0];
     if (!plan) return { ok: false, message: "找不到這份規劃" };
     const decisions = (input.decisions ?? []).map((d) => String(d).trim().slice(0, 2900)).filter(Boolean).slice(0, 30);
     if (decisions.length && !canEditPlan(plan, staff)) return { ok: false, message: "決議只有規劃的負責老師、建立者或管理員可以套用（待辦可以）" };
@@ -450,7 +450,7 @@ export async function updateMeeting(input: { id: string; title: string; heldOn: 
   try {
     const staff = await requireStaff();
     const m = await loadMeeting(input.id);
-    const plan = m.plan_id ? (await sbGet<{ owner_id: string | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,created_by`))[0] : null;
+    const plan = m.plan_id ? (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0] : null;
     const helpers = await sbGet<{ teacher_id: string }[]>(`meeting_helpers?meeting_id=eq.${m.id}&select=teacher_id`).catch(() => []);
     if (!(staff.is_admin || m.created_by === staff.id || helpers.some((h) => h.teacher_id === staff.id) || (plan && canEditPlan(plan, staff)))) {
       return { ok: false, message: "只有會議建立者、小幫手老師、規劃負責人或管理員可以修改" };
@@ -471,7 +471,7 @@ export async function deleteMeeting(id: string): Promise<Result> {
   try {
     const staff = await requireStaff();
     const m = await loadMeeting(id);
-    const plan = m.plan_id ? (await sbGet<{ owner_id: string | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,created_by`))[0] : null;
+    const plan = m.plan_id ? (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0] : null;
     if (!(staff.is_admin || m.created_by === staff.id || (plan && canEditPlan(plan, staff)))) {
       return { ok: false, message: "只有會議建立者、規劃負責人或管理員可以刪除" };
     }
