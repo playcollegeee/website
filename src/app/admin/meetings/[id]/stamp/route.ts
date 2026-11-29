@@ -21,7 +21,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     if (!rows[0]) return NextResponse.json({ error: "找不到這場會議" }, { status: 404 });
     const pid = rows[0].plan_id;
     const parts = await Promise.all([
-      sbGet(`meeting_agenda?meeting_id=eq.${id}&select=id,updated_at,seq,owner_id&order=id`).catch(() => null),
+      sbGet(`meeting_agenda?meeting_id=eq.${id}&select=id,updated_at,seq,owner_id,owner_ids&order=id`).catch(() => null),
       ...(pid
         ? [
             sbGet(`plans?id=eq.${pid}&select=updated_at,theme,status`),

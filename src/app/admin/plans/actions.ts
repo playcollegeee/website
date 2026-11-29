@@ -26,8 +26,8 @@ async function meetingOf(meetingId: string | undefined, planId: string) {
 
 async function loadPlan(id: string) {
   if (!isUuid(id)) throw new Error("資料不正確");
-  const rows = await sbGet<{ id: string; kind: string; owner_id: string | null; created_by: string | null }[]>(
-    `plans?id=eq.${id}&select=id,kind,owner_id,created_by`,
+  const rows = await sbGet<{ id: string; kind: string; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(
+    `plans?id=eq.${id}&select=id,kind,owner_id,owner_ids,created_by`,
   );
   if (!rows[0]) throw new Error("找不到這份規劃，可能已被刪除");
   return rows[0];
@@ -94,7 +94,7 @@ export async function createPlan(input: {
 }
 
 export async function updatePlan(input: {
-  id: string; title: string; theme: string; start: string; end: string; summary: string; ownerId: string;
+  id: string; title: string; theme: string; start: string; end: string; summary: string; ownerIds: string[];
 }): Promise<Result> {
   try {
     const staff = await requireStaff();
@@ -106,7 +106,7 @@ export async function updatePlan(input: {
     if (start && end && end < start) return { ok: false, message: "結束日期不能早於開始日期" };
     const patch = {
       title, theme: text(input.theme, 80) || null, start_date: start, end_date: end, summary: text(input.summary, 3000) || null,
-      owner_id: await teacherOk(input.ownerId || null), updated_by: staff.id, updated_at: new Date().toISOString(),
+      owner_ids: await teachersOk(input.ownerIds), updated_by: staff.id, updated_at: new Date().toISOString(),
     };
     await sbPatch(`plans?id=eq.${input.id}`, patch);
     await audit(actorOf(staff), "plan.update", `plans:${input.id}`, { title });

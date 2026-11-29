@@ -16,8 +16,8 @@ export async function setHelpers(meetingId: string, teacherIds: string[]): Promi
     if (!isUuid(meetingId) || !Array.isArray(teacherIds) || teacherIds.length > 30 || !teacherIds.every(isUuid)) {
       return { ok: false, message: "資料不正確" };
     }
-    const rows = await sbGet<{ id: string; created_by: string | null; plan: { owner_id: string | null; created_by: string | null } | null }[]>(
-      `meetings?id=eq.${meetingId}&select=id,created_by,plan:plans(owner_id,created_by)`,
+    const rows = await sbGet<{ id: string; created_by: string | null; plan: { owner_id: string | null; owner_ids?: string[] | null; created_by: string | null } | null }[]>(
+      `meetings?id=eq.${meetingId}&select=id,created_by,plan:plans(owner_id,owner_ids,created_by)`,
     );
     const m = rows[0];
     if (!m) return { ok: false, message: "找不到這場會議" };
@@ -183,7 +183,7 @@ export async function applyBoardAi(input: {
     if (!isUuid(input.meetingId)) return { ok: false, message: "資料不正確" };
     const m = (await sbGet<{ id: string; plan_id: string | null }[]>(`meetings?id=eq.${input.meetingId}&select=id,plan_id`))[0];
     if (!m?.plan_id) return { ok: false, message: "這場會議沒有對應的規劃" };
-    const plan = (await sbGet<{ owner_id: string | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,created_by`))[0];
+    const plan = (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0];
     if (!plan) return { ok: false, message: "找不到這份規劃" };
     const decisions = (input.decisions ?? []).map((d) => String(d).trim().slice(0, 2900)).filter(Boolean).slice(0, 20);
     if (decisions.length && !canEditPlan(plan, staff)) return { ok: false, message: "決議只有規劃的負責老師、建立者或管理員可以套用（待辦可以）" };
