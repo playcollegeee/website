@@ -849,7 +849,12 @@ button[data-pending]::after { content: " …"; }
 .adm-side-current, .adm-menu-btn { display: none; }
 .adm-menu { display: flex; flex-direction: column; gap: 14px; flex: 1; }
 .adm-group { display: grid; gap: 2px; }
-.adm-group-title { margin: 0 0 4px; padding: 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-soft); }
+.adm-group-title { display: flex; align-items: center; gap: 6px; width: 100%; margin: 0 0 4px; padding: 4px 10px; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--ink-soft); text-align: left; cursor: pointer; border-radius: 8px; }
+.adm-group-title:hover { background: rgba(0,0,0,.04); }
+.adm-group-title::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--gc, #b9b4a6); flex: none; }
+.adm-group-title .adm-caret { margin-left: auto; font-size: 11px; }
+.adm-group.shut .adm-group-title { margin-bottom: 0; }
+.adm-group.c-blue { --gc: var(--blue); } .adm-group.c-green { --gc: var(--green); } .adm-group.c-yellow { --gc: var(--yellow); } .adm-group.c-red { --gc: var(--red); }
 .adm-menu a, .adm-menu-link {
   display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; text-decoration: none;
   color: var(--ink); font-weight: 700; font-size: 15px; background: none; border: 0; font-family: inherit; cursor: pointer; width: 100%; text-align: left;
