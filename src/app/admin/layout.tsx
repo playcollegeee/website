@@ -42,9 +42,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     : 0;
 
   // 依用途分類：每天上課 → 學生與家長 → 課程 → 招生與官網 → 系統設定
+  // 後台選單分類（2026-11-29 重新整理：一類只放同一件事，管理員才看得到後三類）
   const groups: NavGroup[] = [
     {
       title: "每天上課",
+      color: "blue",
       items: [
         { href: "/admin", label: "今日課程", icon: "📅" },
         { href: "/admin/timesheet", label: "打卡紀錄", icon: "⏱️" },
@@ -52,40 +54,50 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     },
     {
       title: "學生與家長",
+      color: "green",
       items: [
         { href: "/admin/students", label: "學生名冊", icon: "🧒" },
-        { href: "/admin/registrations", label: "報名審核", icon: "📝", badge: pending },
+        { href: "/admin/registrations", label: "新生報名審核", icon: "📝", badge: pending },
         { href: "/admin/cards", label: "學生卡片", icon: "💳" },
       ],
     },
     {
-      title: "課程",
+      title: "課程與教學",
+      color: "yellow",
       items: [
-        { href: "/admin/lessons", label: "教案庫", icon: "📚" },
-        { href: "/admin/plans", label: "課程規劃", icon: "🗓️", badge: myTasks },
         { href: "/admin/classes", label: "開班與排課", icon: "🏫" },
+        { href: "/admin/lessons", label: "教案庫", icon: "📚" },
+        { href: "/admin/plans", label: "課程規劃與會議", icon: "🗓️", badge: myTasks, also: ["/admin/meetings"] },
       ],
     },
     ...(staff.is_admin
       ? [
           {
-            title: "招生與官網",
+            title: "活動與營隊報名",
+            color: "red",
             items: [
-              { href: "/admin/leads", label: "官網詢問", icon: "💬", badge: newLeads },
-              { href: "/admin/photos", label: "官網照片", icon: "🖼️" },
-              { href: "/admin/site-sections", label: "官網區塊開關", icon: "🎛️" },
               { href: "/admin/events", label: "活動報名", icon: "🎟️", badge: toVerify },
               { href: "/admin/camps", label: "冬夏令營頁面", icon: "🏕️" },
               { href: "/admin/contacts", label: "活動名單", icon: "📇" },
+            ],
+          },
+          {
+            title: "官網",
+            color: "blue",
+            items: [
+              { href: "/admin/leads", label: "官網詢問", icon: "💬", badge: newLeads },
+              { href: "/admin/site-sections", label: "公告與區塊開關", icon: "🎛️" },
               { href: "/admin/activities", label: "活動卡片", icon: "🎪" },
+              { href: "/admin/photos", label: "官網照片", icon: "🖼️" },
             ],
           },
           {
             title: "系統設定",
+            color: "gray",
             items: [
               { href: "/admin/teachers", label: "老師帳號", icon: "👩‍🏫" },
-              { href: "/admin/devices", label: "讀卡站", icon: "📟" },
               { href: "/admin/lesson-settings", label: "課程分類與標籤", icon: "🏷️" },
+              { href: "/admin/devices", label: "讀卡站", icon: "📟" },
             ],
           },
         ]

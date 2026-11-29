@@ -9,7 +9,7 @@ import { NewsEditor, NoticeEditor } from "./NoticeEditor";
 import { getNoticeSettings, getOpenRunSummaries } from "@/lib/siteNotice";
 import { announcement } from "@/lib/content";
 
-export const metadata = { title: "官網區塊開關" };
+export const metadata = { title: "公告與區塊開關" };
 
 // 後台：官網區塊開關＋被隱藏區塊的預覽（管理員）
 export default async function SiteSectionsPage() {
@@ -25,7 +25,7 @@ export default async function SiteSectionsPage() {
   return (
     <>
       <div className="adm-head">
-        <h1>官網區塊開關</h1>
+        <h1>公告與區塊開關</h1>
         <div className="adm-actions">
           <Link className="btn btn-sm" href="/" target="_blank">看官網首頁 ↗</Link>
         </div>
