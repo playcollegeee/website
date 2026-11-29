@@ -36,7 +36,8 @@ export default function ProgramEditor({
   const [ov, setOv] = useState<Record<string, string>>(p.day_overrides ?? {});
   const [img, setImg] = useState<{ blob: Blob; width: number; height: number; url: string } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [open, setOpen] = useState(p.title === "新營隊" || !p.tagline);
+  // 預設收起，只有剛新增的營隊展開（2026-11-29：原本「一句話介紹」空白也會展開，收起後重新整理又打開）
+  const [open, setOpen] = useState(p.title === "新營隊");
   const [busy, start] = useTransition();
   const cover = img?.url ?? p.cover_url ?? undefined;
 
@@ -79,14 +80,16 @@ export default function ProgramEditor({
         <button type="button" className="cmp-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           <span aria-hidden="true">{open ? "▾" : "▸"}</span> <strong>{p.title}</strong>
           <span className="hint"> {daysText}{p.published ? "" : "（不顯示）"}</span>
+          {!p.tagline && <span className="tag cmp-todo">還沒填一句話介紹</span>}
         </button>
         <span className="cmp-signup">
           {signup ? (
             <>
               <span className={`tag ${signup.open ? "tag-green" : ""}`}>報名：{signup.status}</span>
               {signup.seats && <span className="hint">{signup.seats}</span>}
+              {!signup.open && !signup.priced && <span className="tag cmp-todo">展開填報名價格</span>}
               <Link href={signup.href} className="adm-inline">
-                {signup.open ? "看名單 →" : signup.priced ? "到活動報名開放 →" : "到活動報名填金額 →"}
+                {signup.open ? "看名單 →" : "到活動報名開放 →"}
               </Link>
             </>
           ) : (

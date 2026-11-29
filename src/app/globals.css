@@ -2210,3 +2210,4 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cmp-price label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
 .cmp-price input { width: 140px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }
 .cmp-price .hint { flex-basis: 100%; margin: 0; }
+.cmp-todo { margin-left: 8px; background: var(--yellow-soft); }
