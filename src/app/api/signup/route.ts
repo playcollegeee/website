@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ACTIVITY_CONSENT_VERSION } from "@/lib/consent";
 import { getRunBundle, newCode, newToken } from "@/lib/events";
+import { campAllowedPriceKeys } from "@/lib/camps";
 import { sbFetch, supabaseConfig, isUuid } from "@/lib/supabase";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 
@@ -67,6 +68,10 @@ export async function POST(req: Request) {
     })
     .filter((it) => it.qty > 0 && run.prices.some((p) => p.key === it.key));
   if (items.length === 0) return NextResponse.json({ error: "請選擇報名方案與份數" }, { status: 400 });
+  // 冬夏令營：早鳥期間只能用早鳥價、過了只能用正常價格（2026-11-29）
+  const campKeys = await campAllowedPriceKeys(run.id, run.prices);
+  if (campKeys && items.some((it) => !campKeys.has(it.key)))
+    return NextResponse.json({ error: "早鳥優惠時間已經變動，請重新整理頁面後再送出" }, { status: 400 });
   if (people.some((p) => p.care_notes && !p.care_consent)) return NextResponse.json({ error: "填寫注意事項時，請勾選同意記錄" }, { status: 400 });
 
   // 自訂題目

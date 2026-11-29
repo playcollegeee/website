@@ -15,6 +15,8 @@ import {
   DEFAULT_FAQ,
   DEFAULT_PICKUP,
   MAJOR_INFO,
+  PRICE_KEY_EARLY,
+  PRICE_KEY_REGULAR,
   SEASON_LABEL,
   fmtDays,
   type CampPhoto,
@@ -365,9 +367,27 @@ export async function saveProgram(fd: FormData): Promise<CampResult> {
     const up = await uploadImage(fd);
     await sbPatch(`camp_programs?id=eq.${p.id}`, { ...fields, ...(up ? { cover_url: up.url, cover_path: up.path } : {}) });
     if (up && p.cover_path) await sbRemoveFile(PHOTO_BUCKET, p.cover_path);
+    // 報名價格：只有正常價格與早鳥價（2026-11-29 使用者決定），寫進活動報名開課的方案
+    const regRaw = str(fd, "price_regular", 10);
+    const earlyRaw = str(fd, "price_early", 10);
+    const toAmt = (v: string) => (v === "" ? null : Math.round(Number(v)));
+    const reg = toAmt(regRaw);
+    const early = toAmt(earlyRaw);
+    if ([reg, early].some((v) => v !== null && !(Number.isFinite(v) && v >= 0 && v <= 200000))) return NG("價格請填 0～200000 的數字");
+    if (reg !== null && early !== null && early >= reg) return NG("早鳥價要比正常價格低");
+    if (early !== null && reg === null) return NG("請先填正常價格");
     // 報名頁的介紹跟著營隊內容更新（標題、介紹、重點、對象、封面）
     if (p.run_id) {
-      const run = (await sbGet<Run[]>(`activity_runs?id=eq.${p.run_id}&select=id,theme_id`))[0];
+      const run = (await sbGet<Run[]>(`activity_runs?id=eq.${p.run_id}&select=id,theme_id,prices`))[0];
+      if (run && (regRaw !== "" || earlyRaw !== "" || fd.has("price_regular"))) {
+        const seats = run.prices.find((x) => x.key === PRICE_KEY_REGULAR)?.seats ?? 1;
+        const prices = [
+          { key: PRICE_KEY_REGULAR, label: "全期（全天）", amount: reg ?? 0, seats },
+          ...(early !== null ? [{ key: PRICE_KEY_EARLY, label: "全期（全天）早鳥優惠", amount: early, seats }] : []),
+        ];
+        await sbPatch(`activity_runs?id=eq.${run.id}`, { prices });
+        revalidatePath(`/admin/events/runs/${run.id}`);
+      }
       if (run) {
         await sbPatch(`activity_themes?id=eq.${run.theme_id}`, {
           title,

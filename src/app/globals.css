@@ -2198,3 +2198,16 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 /* 活動與工作坊頁：營隊入口條 */
 .cp-wk-banner { background: var(--blue-soft); border-block: 2px solid var(--ink); }
 .cp-wk-banner .container { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: center; padding: 12px 0; font-weight: 700; text-align: center; }
+/* 營隊報名頁：早鳥價（2026-11-29） */
+.cp-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.cp-price b { font-size: 24px; color: var(--red); }
+.cp-price s { color: var(--ink-soft); }
+.cp-price em { font-style: normal; font-size: 13px; font-weight: 800; background: var(--red); color: #fff; border-radius: 999px; padding: 1px 8px; }
+.cp-price small { flex-basis: 100%; color: var(--ink-soft); font-weight: 600; }
+/* 後台：營隊報名價格 */
+.cmp-price { border: 2px solid var(--yellow); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.cmp-price legend { font-weight: 800; padding: 0 4px; }
+.cmp-price label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.cmp-price input { width: 140px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }
+.cmp-price .hint { flex-basis: 100%; margin: 0; }
+.cmp-todo { margin-left: 8px; background: var(--yellow-soft); }

@@ -16,6 +16,8 @@ import {
   SEASON_ICON,
   SEASON_LABEL,
   todayTw,
+  PRICE_KEY_EARLY,
+  PRICE_KEY_REGULAR,
   type CampSeason,
 } from "@/lib/camps";
 import ActBtn from "../../events/ActBtn";
@@ -82,7 +84,7 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
       {pendingFaq > 0 && <p className="adm-warn">⚠ 有 {pendingFaq} 個項目還寫著【待填】（例如午餐、接送），填好才會出現在官網。</p>}
       {notOpen > 0 && (
         <p className="adm-warn">
-          ⚠ 有 {notOpen} 個營隊還沒開放報名，官網會顯示「即將開放報名」。到下面每個營隊的「報名」連結填金額、按開放報名。
+          ⚠ 有 {notOpen} 個營隊還沒開放報名，官網會顯示「即將開放報名」。在下面每個營隊填好正常價格與早鳥價，再按「到活動報名開放」。
         </p>
       )}
 
@@ -111,12 +113,17 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
                       href: `/admin/events/runs/${b.run.id}`,
                       status: RUN_STATUS_LABEL[b.run.status],
                       open: b.run.status === "open",
-                      priced: b.run.prices.length > 0 && b.run.prices.every((x) => x.amount > 0),
+                      priced: b.run.prices.some((x) => x.key === PRICE_KEY_REGULAR && x.amount > 0),
                       seats: b.slots.map((x) => `${x.label}：${x.used}/${x.capacity} 人`).join("；"),
                     }
                   : null
               }
               daysText={fmtDays(b.days)}
+              price={{
+                regular: b.run?.prices.find((x) => x.key === PRICE_KEY_REGULAR)?.amount ?? null,
+                early: b.run?.prices.find((x) => x.key === PRICE_KEY_EARLY)?.amount ?? null,
+              }}
+              earlyUntil={s.early_until}
             />
           );
         })}

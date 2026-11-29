@@ -16,6 +16,9 @@ import {
   fmtMd,
   getProgramSignup,
   isPending,
+  PRICE_KEY_EARLY,
+  PRICE_KEY_REGULAR,
+  activePrices,
   toCard,
   todayTw,
 } from "@/lib/camps";
@@ -50,7 +53,11 @@ export default async function CampSignupPage({ params }: Props) {
   const slots = (runB?.slots ?? []).filter((x) => x.state !== "cancelled");
   const run = runB?.run ?? null;
   const theme = runB?.theme ?? null;
-  const open = !!run && run.status === "open" && slots.length > 0 && run.prices.length > 0 && !(run.deadline && today > run.deadline);
+  // 價格：早鳥期間自動帶早鳥價、過了自動帶正常價格（2026-11-29 使用者決定）
+  const prices = run ? activePrices(run.prices, s.early_until, today) : [];
+  const regular = run?.prices.find((p) => p.key === PRICE_KEY_REGULAR) ?? null;
+  const earlyPrice = prices.find((p) => p.key === PRICE_KEY_EARLY) ?? null;
+  const open = !!run && run.status === "open" && slots.length > 0 && prices.length > 0 && !(run.deadline && today > run.deadline);
   const poster = run?.cover_url || b.program.cover_url;
   const early = earlyDaysLeft(s, today);
   const bring = s.bring.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -139,13 +146,24 @@ export default async function CampSignupPage({ params }: Props) {
               {slots[0] && (slots[0].venue || slots[0].address) && (
                 <div><dt>地點</dt><dd>{[slots[0].venue, slots[0].address].filter(Boolean).join("，")}</dd></div>
               )}
-              {run && run.prices.length > 0 && (
+              {prices.length > 0 && (
                 <div>
-                  <dt>費用</dt>
+                  <dt>{earlyPrice ? "早鳥優惠價" : "費用"}</dt>
                   <dd>
-                    {run.prices.map((p) => (
-                      <span key={p.key} className="su-fee">{p.label} ${p.amount.toLocaleString("en-US")}</span>
-                    ))}
+                    {earlyPrice ? (
+                      <span className="cp-price">
+                        <b>${earlyPrice.amount.toLocaleString("en-US")}</b>
+                        {regular && regular.amount > earlyPrice.amount && (
+                          <>
+                            <s>${regular.amount.toLocaleString("en-US")}</s>
+                            <em>省 ${(regular.amount - earlyPrice.amount).toLocaleString("en-US")}</em>
+                          </>
+                        )}
+                        {s.early_until && <small>{fmtMd(s.early_until)} 前報名</small>}
+                      </span>
+                    ) : (
+                      prices.map((p) => <span key={p.key} className="su-fee">${p.amount.toLocaleString("en-US")}</span>)
+                    )}
                   </dd>
                 </div>
               )}
@@ -187,7 +205,7 @@ export default async function CampSignupPage({ params }: Props) {
                 who={run.who}
                 unit={run.unit}
                 payMode={run.pay_mode}
-                prices={run.prices}
+                prices={prices}
                 questions={run.questions ?? []}
                 refundText={run.refund_text || settings.refund || ""}
                 gradeMin={theme.grade_min}

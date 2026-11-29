@@ -177,3 +177,19 @@ export const SEAT_TEXT: Record<SeatState, string> = {
   waitlist: "額滿・可候補",
   closed: "報名已截止",
 };
+
+// ---------- 營隊價格（2026-11-29 使用者決定：只有「正常價格」和「早鳥優惠」兩種，報名時依日期自動帶入）----------
+// 存在活動報名開課的 prices：正常價格 key "p1"、早鳥 key "early"；早鳥截止日是這一季的 early_until（含當天）
+export const PRICE_KEY_REGULAR = "p1";
+export const PRICE_KEY_EARLY = "early";
+type PriceLike = { key: string; label: string; amount: number; seats: number };
+export function earlyActive(earlyUntil: string | null | undefined, today = todayTw()): boolean {
+  return !!earlyUntil && today <= earlyUntil;
+}
+// 現在可以報名的方案：早鳥期間只有早鳥價；過了只有正常價格。沒有設早鳥價的開課照原樣
+export function activePrices<T extends PriceLike>(prices: T[], earlyUntil: string | null | undefined, today = todayTw()): T[] {
+  if (!prices.some((p) => p.key === PRICE_KEY_EARLY)) return prices;
+  const early = earlyActive(earlyUntil, today);
+  const list = prices.filter((p) => (p.key === PRICE_KEY_EARLY) === early);
+  return list.length ? list : prices.filter((p) => p.key !== PRICE_KEY_EARLY);
+}

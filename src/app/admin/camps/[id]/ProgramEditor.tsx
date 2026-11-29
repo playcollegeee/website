@@ -19,6 +19,8 @@ export default function ProgramEditor({
   schedule,
   signup,
   daysText,
+  price,
+  earlyUntil,
 }: {
   program: CampProgram;
   isFirst: boolean;
@@ -28,11 +30,14 @@ export default function ProgramEditor({
   schedule: CampDay[]; // 課程規劃裡每天的名稱（不含官網改寫）
   signup: Signup;
   daysText: string;
+  price: { regular: number | null; early: number | null };
+  earlyUntil: string | null;
 }) {
   const [ov, setOv] = useState<Record<string, string>>(p.day_overrides ?? {});
   const [img, setImg] = useState<{ blob: Blob; width: number; height: number; url: string } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [open, setOpen] = useState(p.title === "新營隊" || !p.tagline);
+  // 預設收起，只有剛新增的營隊展開（2026-11-29：原本「一句話介紹」空白也會展開，收起後重新整理又打開）
+  const [open, setOpen] = useState(p.title === "新營隊");
   const [busy, start] = useTransition();
   const cover = img?.url ?? p.cover_url ?? undefined;
 
@@ -75,14 +80,16 @@ export default function ProgramEditor({
         <button type="button" className="cmp-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           <span aria-hidden="true">{open ? "▾" : "▸"}</span> <strong>{p.title}</strong>
           <span className="hint"> {daysText}{p.published ? "" : "（不顯示）"}</span>
+          {!p.tagline && <span className="tag cmp-todo">還沒填一句話介紹</span>}
         </button>
         <span className="cmp-signup">
           {signup ? (
             <>
               <span className={`tag ${signup.open ? "tag-green" : ""}`}>報名：{signup.status}</span>
               {signup.seats && <span className="hint">{signup.seats}</span>}
+              {!signup.open && !signup.priced && <span className="tag cmp-todo">展開填報名價格</span>}
               <Link href={signup.href} className="adm-inline">
-                {signup.open ? "看名單 →" : signup.priced ? "到活動報名開放 →" : "到活動報名填金額 →"}
+                {signup.open ? "看名單 →" : "到活動報名開放 →"}
               </Link>
             </>
           ) : (
@@ -157,6 +164,25 @@ export default function ProgramEditor({
               </p>
             )}
           </div>
+
+          {signup && (
+            <fieldset className="cmp-price">
+              <legend>💰 報名價格（只會出現在報名頁，營隊頁不顯示）</legend>
+              <label>
+                正常價格
+                <input name="price_regular" type="number" min={0} max={200000} step={1} defaultValue={price.regular ?? ""} placeholder="例：6800" inputMode="numeric" />
+              </label>
+              <label>
+                早鳥優惠價
+                <input name="price_early" type="number" min={0} max={200000} step={1} defaultValue={price.early ?? ""} placeholder="不填＝沒有早鳥" inputMode="numeric" />
+              </label>
+              <p className="hint">
+                {earlyUntil
+                  ? `報名時自動帶入：${fmtMd(earlyUntil)}（含）以前顯示早鳥價，之後自動變正常價格。`
+                  : "早鳥截止日在下方「② 頂端選單與早鳥」設定；沒設截止日就一律用正常價格。"}
+              </p>
+            </fieldset>
+          )}
 
           <div className="cmp-sched">
             <label className="ph-check">
