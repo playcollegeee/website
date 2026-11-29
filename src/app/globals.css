@@ -287,7 +287,9 @@ h3 { font-size: 20px; }
 .chip:hover:not(:disabled) { border-color: var(--ink); }
 .chip.on { background: var(--yellow); border-color: var(--ink); }
 .chip:disabled { cursor: not-allowed; }
-.quiz-result.empty { border: 2px dashed var(--line); box-shadow: none; display: grid; place-items: center; text-align: center; background: rgba(255, 255, 255, 0.6); }
+.quiz-result.empty { border: 2px dashed var(--line); box-shadow: none; display: grid; place-items: center; text-align: center; background: #fff; }
+/* 還沒選第一題時第二題變淡：只淡化內容，卡片底色保持不透明（背景有照片時才不會透出來） */
+.quiz-step.dim > * { opacity: 0.45; }
 .quiz-result.empty .hint { font-size: 16px; }
 @media (max-width: 960px) { .quiz-result.empty { display: none; } }
 .quiz-result h3 { font-size: 24px; }
@@ -2128,3 +2130,19 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .nt-pick select { padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; font-weight: 400; }
 .nt-err { color: var(--red); font-weight: 700; }
 @media (max-width: 760px) { .nt-modes { grid-template-columns: 1fr; } }
+
+/* ---------- 區塊背景照片輪播（2026-11-29，PhotoBackdrop.tsx；首頁快速找課程） ---------- */
+.has-backdrop { position: relative; isolation: isolate; overflow: hidden; }
+.has-backdrop > .container { position: relative; z-index: 1; }
+.pbd { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.pbd img { object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 1.6s ease, transform 7.5s linear; }
+.pbd img.on { opacity: 1; transform: scale(1.1); }
+/* 刷淡：上下較濃、中間稍微透出照片，前面的題目卡片仍然清楚 */
+.pbd-wash {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(226, 238, 248, 0.92) 0%, rgba(226, 238, 248, 0.8) 45%, rgba(226, 238, 248, 0.92) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pbd img { transition: none; transform: none; }
+  .pbd img.on { transform: none; }
+}

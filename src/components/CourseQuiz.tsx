@@ -47,7 +47,7 @@ export default function CourseQuiz({ trial = false }: { trial?: boolean }) {
         </div>
       </div>
 
-      <div className="quiz-step" style={{ opacity: level ? 1 : 0.45 }}>
+      <div className={`quiz-step${level ? "" : " dim"}`}>
         <p className="quiz-q">
           <span className="quiz-n">2</span>孩子最喜歡做什麼？
         </p>
