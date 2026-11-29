@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AUDIENCE_GROUPS, AUDIENCE_LABEL, KIND_LABEL, getPublishedActivities, signupHref } from "@/lib/activities";
 import { fmtTimes, getOpenRuns, runTitle } from "@/lib/events";
+import { campRunIds } from "@/lib/camps";
 
 export const metadata: Metadata = {
   title: "活動與工作坊",
@@ -16,7 +17,10 @@ export const dynamic = "force-dynamic"; // 正在報名的名額要即時
 
 // 活動內容在後台「活動與工作坊」管理
 export default async function WorkshopsPage() {
-  const [all, openRuns] = await Promise.all([getPublishedActivities(), getOpenRuns().catch(() => [])]);
+  const [all, allRuns, campIds] = await Promise.all([getPublishedActivities(), getOpenRuns().catch(() => []), campRunIds()]);
+  // 冬夏令營的報名在營隊頁，這裡不列（2026-11-29 使用者決定），只放一條入口
+  const openRuns = allRuns.filter((r) => !campIds.has(r.run.id));
+  const campOpen = allRuns.length > openRuns.length;
   const groups = AUDIENCE_GROUPS.map((g) => ({ ...g, items: all.filter((a) => g.audiences.includes(a.audience)) })).filter(
     (g) => g.items.length > 0,
   );
@@ -42,6 +46,15 @@ export default async function WorkshopsPage() {
           </nav>
         </div>
       </section>
+
+      {campOpen && (
+        <div className="cp-wk-banner">
+          <div className="container">
+            <span>🏕️ 寒暑假營隊報名中，營隊內容與報名都在營隊頁</span>
+            <Link href="/camp" className="btn btn-sm primary">看冬夏令營 →</Link>
+          </div>
+        </div>
+      )}
 
       {openRuns.length > 0 && (
         <section id="open" className="bg-blue">
