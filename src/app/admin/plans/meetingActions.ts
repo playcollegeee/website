@@ -6,7 +6,7 @@ import { audit, isUuid, sbDelete, sbFetch, sbGet, sbInsert, sbPatch } from "@/li
 import { allow, TOO_MANY } from "@/lib/rateLimit";
 import { askForJson, aiConfigured, AI_MODEL } from "@/lib/ai";
 import { STT_MODEL, sttConfigured, transcribe } from "@/lib/stt";
-import { PLAN_KIND_LABEL, canEditPlan } from "@/lib/plans";
+import { PLAN_KIND_LABEL, canEditPlan, planOwners } from "@/lib/plans";
 
 type Result = { ok: boolean; message: string };
 const fail = (e: unknown): Result => ({ ok: false, message: e instanceof Error ? e.message : "處理失敗，請再試一次" });
@@ -142,35 +142,35 @@ export async function attachRecording(input: { meetingId: string; partsTotal: nu
 type AgendaRow = { id: string; meeting_id: string; seq: number; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null };
 async function agendaCtx(id: string) {
   if (!isUuid(id)) throw new Error("資料不正確");
-  const a = (await sbGet<AgendaRow[]>(`meeting_agenda?id=eq.${id}&select=id,meeting_id,seq,owner_id,created_by`))[0];
+  const a = (await sbGet<AgendaRow[]>(`meeting_agenda?id=eq.${id}&select=id,meeting_id,seq,owner_id,owner_ids,created_by`))[0];
   if (!a) throw new Error("找不到這個議題，可能已被刪除");
   const m = await loadMeeting(a.meeting_id);
   return { a, m };
 }
 async function canTouchAgenda(a: AgendaRow, m: M, staff: { id: string; is_admin: boolean }) {
-  if (staff.is_admin || a.created_by === staff.id || a.owner_id === staff.id || m.created_by === staff.id) return true;
+  if (staff.is_admin || a.created_by === staff.id || planOwners(a).includes(staff.id) || m.created_by === staff.id) return true;
   if (!m.plan_id) return false;
   const plan = (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0];
   return !!plan && canEditPlan(plan, staff);
 }
-const agendaFields = async (input: { title: string; ownerId: string; minutes: string | number; notes: string }) => {
+// 議題負責老師可以複選（0026）：去掉重複、最多 8 位，每位都要是在職老師
+const agendaFields = async (input: { title: string; ownerIds: string[]; minutes: string | number; notes: string }) => {
   const title = String(input.title ?? "").trim().slice(0, 200);
   if (!title) throw new Error("請填寫議題");
-  let ownerId: string | null = null;
-  if (input.ownerId) {
-    if (!isUuid(input.ownerId)) throw new Error("老師資料不正確");
-    const t = await sbGet<{ id: string }[]>(`teachers?id=eq.${input.ownerId}&active=eq.true&select=id`);
-    if (!t[0]) throw new Error("找不到這位老師");
-    ownerId = input.ownerId;
+  const ownerIds = [...new Set((Array.isArray(input.ownerIds) ? input.ownerIds : []).filter((x) => typeof x === "string" && x))].slice(0, 8);
+  if (ownerIds.length) {
+    if (!ownerIds.every(isUuid)) throw new Error("老師資料不正確");
+    const t = await sbGet<{ id: string }[]>(`teachers?id=in.(${ownerIds.join(",")})&active=eq.true&select=id`);
+    if (t.length !== ownerIds.length) throw new Error("找不到其中一位老師");
   }
   const n = Number(input.minutes);
   return {
-    title, owner_id: ownerId, minutes: Number.isInteger(n) && n >= 1 && n <= 240 ? n : null,
+    title, owner_ids: ownerIds, minutes: Number.isInteger(n) && n >= 1 && n <= 240 ? n : null,
     notes: String(input.notes ?? "").trim().slice(0, 2000) || null,
   };
 };
 
-export async function addAgenda(input: { meetingId: string; title: string; ownerId: string; minutes: string | number; notes: string }): Promise<Result> {
+export async function addAgenda(input: { meetingId: string; title: string; ownerIds: string[]; minutes: string | number; notes: string }): Promise<Result> {
   try {
     const staff = await requireStaff();
     const m = await loadMeeting(input.meetingId);
@@ -185,7 +185,7 @@ export async function addAgenda(input: { meetingId: string; title: string; owner
   }
 }
 
-export async function updateAgenda(input: { id: string; title: string; ownerId: string; minutes: string | number; notes: string; result?: string }): Promise<Result> {
+export async function updateAgenda(input: { id: string; title: string; ownerIds: string[]; minutes: string | number; notes: string; result?: string }): Promise<Result> {
   try {
     const staff = await requireStaff();
     const { a, m } = await agendaCtx(input.id);

@@ -140,6 +140,6 @@ export type PlanIdea = {
   author_id: string | null; created_at: string; author?: Person; votes?: { teacher_id: string }[];
 };
 export type AgendaItem = {
-  id: string; meeting_id: string; seq: number; title: string; owner_id: string | null; minutes: number | null;
+  id: string; meeting_id: string; seq: number; title: string; owner_id: string | null; owner_ids?: string[] | null; minutes: number | null;
   notes: string | null; result: string | null; created_by: string | null; owner?: Person;
 };
