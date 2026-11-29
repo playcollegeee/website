@@ -19,6 +19,8 @@ export default function ProgramEditor({
   schedule,
   signup,
   daysText,
+  price,
+  earlyUntil,
 }: {
   program: CampProgram;
   isFirst: boolean;
@@ -28,6 +30,8 @@ export default function ProgramEditor({
   schedule: CampDay[]; // 課程規劃裡每天的名稱（不含官網改寫）
   signup: Signup;
   daysText: string;
+  price: { regular: number | null; early: number | null };
+  earlyUntil: string | null;
 }) {
   const [ov, setOv] = useState<Record<string, string>>(p.day_overrides ?? {});
   const [img, setImg] = useState<{ blob: Blob; width: number; height: number; url: string } | null>(null);
@@ -157,6 +161,25 @@ export default function ProgramEditor({
               </p>
             )}
           </div>
+
+          {signup && (
+            <fieldset className="cmp-price">
+              <legend>💰 報名價格（只會出現在報名頁，營隊頁不顯示）</legend>
+              <label>
+                正常價格
+                <input name="price_regular" type="number" min={0} max={200000} step={1} defaultValue={price.regular ?? ""} placeholder="例：6800" inputMode="numeric" />
+              </label>
+              <label>
+                早鳥優惠價
+                <input name="price_early" type="number" min={0} max={200000} step={1} defaultValue={price.early ?? ""} placeholder="不填＝沒有早鳥" inputMode="numeric" />
+              </label>
+              <p className="hint">
+                {earlyUntil
+                  ? `報名時自動帶入：${fmtMd(earlyUntil)}（含）以前顯示早鳥價，之後自動變正常價格。`
+                  : "早鳥截止日在下方「② 頂端選單與早鳥」設定；沒設截止日就一律用正常價格。"}
+              </p>
+            </fieldset>
+          )}
 
           <div className="cmp-sched">
             <label className="ph-check">

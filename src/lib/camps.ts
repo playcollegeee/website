@@ -6,7 +6,9 @@ import { campDays, CAMP_SLOTS } from "./plans";
 import {
   BRAND_CYCLE,
   CAMP_TAG,
+  PRICE_KEY_EARLY,
   SEASON_ICON,
+  activePrices,
   SEASON_LABEL,
   isoToYmd,
   menuVisible,
@@ -148,6 +150,15 @@ export async function getCampOfRun(runId: string): Promise<{ programId: string; 
     season: r.camp_seasons.season,
     published: r.published && r.camp_seasons.status === "published",
   };
+}
+
+// 營隊報名的方案檢查（/api/signup 用）：早鳥期間只能用早鳥價、過了只能用正常價格；不是營隊回 null
+export async function campAllowedPriceKeys(runId: string, prices: { key: string; label: string; amount: number; seats: number }[]): Promise<Set<string> | null> {
+  if (!prices.some((p) => p.key === PRICE_KEY_EARLY)) return null;
+  type Row = { camp_seasons: { early_until: string | null } | null };
+  const r = (await sbGet<Row[]>(`camp_programs?run_id=eq.${runId}&select=camp_seasons(early_until)`).catch(() => []))[0];
+  if (!r) return null;
+  return new Set(activePrices(prices, r.camp_seasons?.early_until ?? null).map((p) => p.key));
 }
 
 // 所有連到冬夏令營的開課（活動與工作坊頁、公告列要排除）
