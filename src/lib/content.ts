@@ -82,10 +82,11 @@ export const majors: Major[] = [
       { level: "玩創", text: "進階建模、功能性零件、機構與跨領域整合" },
       { level: "玩家", text: "完整設計流程、自主專題、互動裝置及作品集" },
     ],
-    image: "/images/city-modeling.webp",
+    // 2026-11-29 使用者要求換成沒有老師入鏡的照片（取自 3D 遙控車工作坊，已取得家長同意）
+    image: "/images/print-watch.webp",
     imageW: 1100,
     imageH: 825,
-    imageAlt: "3D 造物主修上課情形：用電腦做 3D 建模",
+    imageAlt: "3D 造物主修：孩子在 3D 印表機旁看自己的作品列印",
     color: "green",
   },
   {
@@ -232,3 +233,13 @@ export const gallery = [
   { src: "/images/rc-car.webp", alt: "飆速遙控計畫：駕照關卡", w: 825, h: 1100 },
   { src: "/images/city-modeling.webp", alt: "微縮城市計畫：3D 建模中", w: 1100, h: 825 },
 ];
+
+// 各頁最上面的背景照片輪播（2026-11-29，使用者從「活動紀錄照片影片」指定的活動挑照片，裁成 16:9）
+// 課程介紹：樂高動滋動＋3D 列印夏令營；活動與工作坊：積木故事屋、3D 造物體驗工作坊、3D 造物工作坊
+// 學校合作：樟湖的照片之後補（放進 public/backdrops/schools-*.webp 再加到這裡）；關於頁用首頁快速找課程同一組（後台官網照片）
+const bd = (page: string, alts: string[]) => alts.map((alt, i) => ({ src: `/backdrops/${page}-${i + 1}.webp`, alt }));
+export const pageBackdrops = {
+  courses: bd("courses", ["3D 列印夏令營：用電腦設計作品", "樂高動滋動：組裝動力車", "3D 列印夏令營：完成的手足球台", "樂高動滋動：完成作品", "3D 列印夏令營：自己設計的桌遊", "樂高動滋動：展示風力車"]),
+  workshops: bd("workshops", ["積木故事屋：故事船", "3D 造物體驗工作坊：認識 3D 印表機", "積木故事屋：聽故事", "3D 造物體驗工作坊：上課情形", "積木故事屋：動手組積木", "3D 造物工作坊：遙控車測試"]),
+  schools: [] as { src: string; alt: string }[],
+};

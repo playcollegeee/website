@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import PhotoBackdrop from "@/components/PhotoBackdrop";
+import { pageBackdrops } from "@/lib/content";
 import Image from "next/image";
 import Link from "next/link";
 import TrialCta from "@/components/TrialCta";
@@ -14,7 +16,9 @@ export const metadata: Metadata = {
 export default function CoursesPage() {
   return (
     <>
-      <section>
+      {/* 最上面：刷淡的背景照片輪播（PhotoBackdrop） */}
+      <section className="page-top has-backdrop">
+        <PhotoBackdrop photos={pageBackdrops.courses} />
         <div className="container">
           <p className="eyebrow">課程介紹</p>
           <h1>先探索，再找到想深入的領域</h1>

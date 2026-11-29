@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import PhotoBackdrop from "@/components/PhotoBackdrop";
+import { getBackdropPhotos } from "@/lib/sitePhotos";
 import Link from "next/link";
 import TrialCta from "@/components/TrialCta";
 import { site } from "@/lib/content";
@@ -16,10 +18,13 @@ const values = [
   { title: "看得見的成長", text: "作品、專題與學習紀錄，讓家長清楚看到孩子的進步。", color: "blue" },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const aboutPhotos = await getBackdropPhotos();
   return (
     <>
-      <section>
+      {/* 最上面：刷淡的背景照片輪播（PhotoBackdrop） */}
+      <section className="page-top has-backdrop">
+        <PhotoBackdrop photos={aboutPhotos} />
         <div className="container">
           <p className="eyebrow">關於玩學院</p>
           <h1>教育不只有考試和成績</h1>

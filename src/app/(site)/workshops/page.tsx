@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import PhotoBackdrop from "@/components/PhotoBackdrop";
+import { pageBackdrops } from "@/lib/content";
 import Image from "next/image";
 import Link from "next/link";
 import { AUDIENCE_GROUPS, AUDIENCE_LABEL, KIND_LABEL, getPublishedActivities, signupHref } from "@/lib/activities";
@@ -21,7 +23,9 @@ export default async function WorkshopsPage() {
 
   return (
     <>
-      <section>
+      {/* 最上面：刷淡的背景照片輪播（PhotoBackdrop） */}
+      <section className="page-top has-backdrop">
+        <PhotoBackdrop photos={pageBackdrops.workshops} />
         <div className="container">
           <p className="eyebrow">活動與工作坊</p>
           <h1>從一次體驗開始</h1>

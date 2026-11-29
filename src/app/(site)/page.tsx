@@ -10,7 +10,8 @@ import { Quests, Ribbon } from "@/components/HomeExtras";
 import TrialCta from "@/components/TrialCta";
 import { getHeroCardCount, getSiteFlags } from "@/lib/siteFlags";
 import { AUDIENCE_LABEL, KIND_LABEL, getPublishedActivities } from "@/lib/activities";
-import { getPublishedPhotos } from "@/lib/sitePhotos";
+import { getBackdropPhotos, getPublishedPhotos } from "@/lib/sitePhotos";
+import PhotoBackdrop from "@/components/PhotoBackdrop";
 import PhotoMarquee, { fillTo } from "@/components/PhotoMarquee";
 
 // 教室現場照片在這個數量以內用兩排固定排列，超過就改成兩排跑馬燈
@@ -49,6 +50,8 @@ export default async function HomePage() {
     getPublishedActivities(),
     getHeroCardCount(),
   ]);
+  // 快速找課程的背景：教室現場與成果紀錄裡的橫式照片
+  const quizPhotos = await getBackdropPhotos();
   // 首屏飄浮小卡：後台「活動卡片」裡有照片的活動，張數在後台「官網區塊開關」調整；點了連到活動頁的那張卡
   const heroCards: HeroCard[] = activities
     .filter((a) => a.image_url)
@@ -94,8 +97,9 @@ export default async function HomePage() {
 
       {flags.quests && <Quests />}
 
-      {/* 找課小測驗 */}
-      <section className="bg-blue" id="quiz">
+      {/* 找課小測驗：背景是刷淡的照片輪播（教室現場＋成果紀錄的橫式照片） */}
+      <section className="bg-blue has-backdrop" id="quiz">
+        <PhotoBackdrop photos={quizPhotos} />
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">快速找課程</p>
