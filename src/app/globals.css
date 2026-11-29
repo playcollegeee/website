@@ -2137,10 +2137,21 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .pbd { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .pbd img { object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 1.6s ease, transform 7.5s linear; }
 .pbd img.on { opacity: 1; transform: scale(1.1); }
-/* 刷淡：上下較濃、中間稍微透出照片，前面的題目卡片仍然清楚 */
+/* 刷淡：上下較濃、中間稍微透出照片，前面的文字與卡片仍然清楚；底色用 --pbd-rgb（預設淺藍） */
 .pbd-wash {
+  --pbd-rgb: 226, 238, 248;
   position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(226, 238, 248, 0.92) 0%, rgba(226, 238, 248, 0.8) 45%, rgba(226, 238, 248, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(var(--pbd-rgb), 0.92) 0%, rgba(var(--pbd-rgb), 0.8) 45%, rgba(var(--pbd-rgb), 0.92) 100%);
+}
+/* 各頁最上面（課程介紹、活動與工作坊、學校合作、關於）：暖白底刷淡，字是深色 */
+.page-top .pbd-wash {
+  --pbd-rgb: 255, 253, 247;
+  background: linear-gradient(90deg, rgba(var(--pbd-rgb), 0.95) 0%, rgba(var(--pbd-rgb), 0.86) 55%, rgba(var(--pbd-rgb), 0.72) 100%);
+}
+.page-top.has-backdrop { padding-block: 88px; }
+@media (max-width: 760px) {
+  .page-top .pbd-wash { background: rgba(255, 253, 247, 0.86); }
+  .page-top.has-backdrop { padding-block: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pbd img { transition: none; transform: none; }

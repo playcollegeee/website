@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import PhotoBackdrop from "@/components/PhotoBackdrop";
+import { pageBackdrops } from "@/lib/content";
 import Link from "next/link";
 import { schoolServices } from "@/lib/content";
 
@@ -11,7 +13,9 @@ export const metadata: Metadata = {
 export default function SchoolsPage() {
   return (
     <>
-      <section>
+      {/* 最上面：刷淡的背景照片輪播（PhotoBackdrop） */}
+      <section className={pageBackdrops.schools.length ? "page-top has-backdrop" : undefined}>
+        <PhotoBackdrop photos={pageBackdrops.schools} />
         <div className="container">
           <p className="eyebrow">學校與機構合作</p>
           <h1>把動手做的課帶進校園</h1>

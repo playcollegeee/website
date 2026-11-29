@@ -10,8 +10,8 @@ import { Quests, Ribbon } from "@/components/HomeExtras";
 import TrialCta from "@/components/TrialCta";
 import { getHeroCardCount, getSiteFlags } from "@/lib/siteFlags";
 import { AUDIENCE_LABEL, KIND_LABEL, getPublishedActivities } from "@/lib/activities";
-import { getPublishedPhotos } from "@/lib/sitePhotos";
-import PhotoBackdrop, { type BackdropPhoto } from "@/components/PhotoBackdrop";
+import { getBackdropPhotos, getPublishedPhotos } from "@/lib/sitePhotos";
+import PhotoBackdrop from "@/components/PhotoBackdrop";
 import PhotoMarquee, { fillTo } from "@/components/PhotoMarquee";
 
 // 教室現場照片在這個數量以內用兩排固定排列，超過就改成兩排跑馬燈
@@ -50,11 +50,8 @@ export default async function HomePage() {
     getPublishedActivities(),
     getHeroCardCount(),
   ]);
-  // 快速找課程的背景：教室現場與成果紀錄裡的橫式照片，最多 6 張
-  const quizPhotos: BackdropPhoto[] = [...galleryPhotos, ...highlightPhotos]
-    .filter((p) => p.width >= p.height)
-    .slice(0, 6)
-    .map((p) => ({ src: p.image_url, alt: p.title }));
+  // 快速找課程的背景：教室現場與成果紀錄裡的橫式照片
+  const quizPhotos = await getBackdropPhotos();
   // 首屏飄浮小卡：後台「活動卡片」裡有照片的活動，張數在後台「官網區塊開關」調整；點了連到活動頁的那張卡
   const heroCards: HeroCard[] = activities
     .filter((a) => a.image_url)

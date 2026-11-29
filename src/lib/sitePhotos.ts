@@ -50,3 +50,12 @@ export async function getPublishedPhotos(section: PhotoSection): Promise<SitePho
     return fallback(section);
   }
 }
+
+// 首頁「快速找課程」與關於頁最上面的背景：教室現場＋成果紀錄裡的橫式照片，最多 6 張
+export async function getBackdropPhotos(): Promise<{ src: string; alt: string }[]> {
+  const [gallery, highlights] = await Promise.all([getPublishedPhotos("gallery"), getPublishedPhotos("highlights")]);
+  return [...gallery, ...highlights]
+    .filter((p) => p.width >= p.height)
+    .slice(0, 6)
+    .map((p) => ({ src: p.image_url, alt: p.title }));
+}
