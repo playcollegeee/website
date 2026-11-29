@@ -3,6 +3,7 @@ import Link from "next/link";
 import CopyButton from "@/components/CopyButton";
 import PayReportForm from "@/components/PayReportForm";
 import { site } from "@/lib/content";
+import { getCampOfRun } from "@/lib/camps";
 import { canPay, fmtTimes, getBookingByToken, getSettings, gradeLabel, money, runTitle } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ export default async function BookingDonePage({ params, searchParams }: Props) {
 
   const { booking: b, people, run, theme, slot } = found;
   const settings = await getSettings();
+  // 冬夏令營的報名：用營隊頁的顏色與返回連結（2026-11-29）
+  const camp = await getCampOfRun(run.id);
   const title = runTitle(run, theme);
   const payable = canPay(b, run, slot);
   const dmText = `您好，我已報名「${title}」${slot ? `（${slot.label}）` : ""}，報名編號 ${b.code}，參加者：${people.map((p) => p.name).join("、")}。`;
@@ -50,9 +53,14 @@ export default async function BookingDonePage({ params, searchParams }: Props) {
   const h = head[b.status];
 
   return (
-    <section>
+    <section className={camp ? `cp cp-${camp.season} cp-done` : undefined}>
       <div className="container su-narrow">
-        <p className="eyebrow">報名查詢</p>
+        {camp && (
+          <p className="cp-back">
+            <Link href={`/camp/${camp.slug}`}>← {camp.title}</Link>
+          </p>
+        )}
+        <p className="eyebrow">{camp ? `${camp.title}｜報名查詢` : "報名查詢"}</p>
         <h1>{title}</h1>
         <div className={`notice ${h.cls} pop-in`}>
           <p style={{ margin: 0 }}>{h.h}</p>
@@ -103,7 +111,7 @@ export default async function BookingDonePage({ params, searchParams }: Props) {
         )}
 
         <p className="hint">
-          請把這一頁加入書籤，之後可以回來查看報名狀態。<Link href="/workshops">看看其他活動</Link>
+          請把這一頁加入書籤，之後可以回來查看報名狀態。{camp ? <Link href={`/camp/${camp.slug}#camps`}>看看其他營隊</Link> : <Link href="/workshops">看看其他活動</Link>}
         </p>
       </div>
     </section>

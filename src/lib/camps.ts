@@ -1,5 +1,5 @@
 // 冬夏令營頁面：伺服器端讀取資料（官網與後台共用）。只能在伺服器使用。
-import { authHeaders, sbGet, supabaseConfig } from "./supabase";
+import { authHeaders, isUuid, sbGet, supabaseConfig } from "./supabase";
 import { slotsWithUsage, type SlotWithUsage } from "./events";
 import type { Run } from "./eventTypes";
 import { campDays, CAMP_SLOTS } from "./plans";
@@ -111,10 +111,49 @@ export function toCard(b: ProgramBundle, i: number, today = todayTw()): CampCard
     venue: slots[0]?.venue ?? null,
     seat,
     left,
-    signup_href: run && (seat === "open" || seat === "few" || seat === "waitlist") ? `/signup/${run.id}` : null,
+    signup_href: run && (seat === "open" || seat === "few" || seat === "waitlist") ? campSignupHref(p.id) : null,
     notify_href: `/contact?type=workshop&activity=${encodeURIComponent(p.title)}`,
     deadline: run?.deadline ?? null,
   };
+}
+
+// 營隊的報名頁（2026-11-29 使用者決定：冬夏令營報名不和活動工作坊混在一起，用營隊頁的樣子）
+export const campSignupHref = (programId: string) => `/camp/signup/${programId}`;
+
+// 營隊報名頁要的資料：這一季、這個營隊、同一季的其他營隊（只算已發布的）
+export async function getProgramSignup(programId: string) {
+  if (!isUuid(programId)) return null;
+  const p = (await sbGet<CampProgram[]>(`camp_programs?id=eq.${programId}&published=eq.true&select=season_id`).catch(() => []))[0];
+  if (!p) return null;
+  const season = (await sbGet<CampSeason[]>(`camp_seasons?id=eq.${p.season_id}&select=*`).catch(() => []))[0];
+  if (!season) return null;
+  const bundles = await loadPrograms(season.id, true);
+  const index = bundles.findIndex((b) => b.program.id === programId);
+  if (index < 0) return null;
+  return { season, bundles, index, bundle: bundles[index] };
+}
+
+// 這個開課是不是冬夏令營的報名（是的話回營隊與這一季的網址代號，舊的 /signup/開課 連結會轉到營隊報名頁）
+export async function getCampOfRun(runId: string): Promise<{ programId: string; slug: string; title: string; season: CampSeason["season"]; published: boolean } | null> {
+  if (!isUuid(runId)) return null;
+  type Row = { id: string; published: boolean; camp_seasons: { slug: string; title: string; season: CampSeason["season"]; status: string } | null };
+  const r = (
+    await sbGet<Row[]>(`camp_programs?run_id=eq.${runId}&select=id,published,camp_seasons(slug,title,season,status)`).catch(() => [])
+  )[0];
+  if (!r?.camp_seasons) return null;
+  return {
+    programId: r.id,
+    slug: r.camp_seasons.slug,
+    title: r.camp_seasons.title,
+    season: r.camp_seasons.season,
+    published: r.published && r.camp_seasons.status === "published",
+  };
+}
+
+// 所有連到冬夏令營的開課（活動與工作坊頁、公告列要排除）
+export async function campRunIds(): Promise<Set<string>> {
+  const rows = await sbGet<{ run_id: string }[]>("camp_programs?run_id=not.is.null&select=run_id").catch(() => []);
+  return new Set(rows.map((r) => r.run_id));
 }
 
 export const lastDayOf = (bundles: ProgramBundle[]) =>

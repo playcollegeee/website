@@ -1838,7 +1838,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cp-card-hit:focus-visible { outline: 4px solid var(--c); outline-offset: 3px; }
 .cp-card-cta { position: relative; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
 .cp-c-yellow { --c: var(--yellow); } .cp-c-green { --c: var(--green); } .cp-c-red { --c: var(--red); } .cp-c-blue { --c: var(--blue); }
-.cp-card-img { position: relative; aspect-ratio: 4 / 3; background: var(--c); border-bottom: 2px solid var(--ink); }
+.cp-card-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c); border-bottom: 2px solid var(--ink); }
 .cp-card-img img { width: 100%; height: 100%; object-fit: cover; }
 .cp-card-ph { height: 100%; display: grid; place-items: center; }
 .cp-card-ph img { width: 34%; height: auto; opacity: 0.9; }
@@ -2163,3 +2163,38 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
   .pbd img.on { transform: none; }
 }
 .pln-agenda-owners { display: grid; gap: 4px; }
+
+/* ---------- 冬夏令營報名頁（/camp/signup/[id]，2026-11-29：和營隊頁同一套樣式）---------- */
+.cp-su-hero { padding: 28px 0 40px; }
+.cp-su-head { position: relative; }
+.cp-su-head h1 { font-size: clamp(32px, 5vw, 56px); }
+.cp-back { margin: 0 0 14px; font-weight: 700; }
+.cp-back a { text-decoration: none; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; display: inline-block; min-height: 44px; line-height: 28px; }
+.cp-back a:hover { background: var(--cp-soft); }
+.cp-facts li.cp-fact-major { color: #fff; border-color: transparent; }
+.cp-facts li.cp-seat { position: static; font-size: 15px; padding: 6px 14px; }
+.cp-su { padding-top: 40px; }
+.cp-su-poster { width: 100%; border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--c); }
+.cp-su-block { margin: 26px 0 0; }
+.cp-su-block h2 { font-size: 21px; margin-bottom: 12px; }
+.cp-su-block h3 { font-size: 17px; margin: 0 0 8px; }
+.cp-su-block .cp-hl { list-style: none; padding: 0; }
+.cp-su-facts { margin-top: 22px; }
+.cp-su-prep { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.cp-su-form { border: 3px solid var(--ink); box-shadow: 0 8px 0 var(--c); border-radius: 22px; }
+.cp-su-form-tag { margin: -4px 0 14px; display: inline-block; background: var(--c); color: #fff; font-weight: 800; font-size: 14px; padding: 4px 12px; border-radius: 999px; }
+.cp-c-yellow .cp-su-form-tag { color: var(--ink); }
+.cp-su-others .cp-cards { margin-top: 8px; }
+.cp-su-sticky { display: none; }
+@media (max-width: 960px) {
+  .cp-su-sticky { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 10px; align-items: center;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink); font-weight: 700; font-size: 14px; }
+  .cp-su-sticky span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cp-su-sticky .btn { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; flex-shrink: 0; }
+  .cp-su { padding-bottom: 80px; }
+}
+/* 報名查詢頁（冬夏令營）：上方帶營隊顏色 */
+.cp-done { background: linear-gradient(180deg, var(--cp-soft) 0, #fdfbf2 320px); }
+/* 活動與工作坊頁：營隊入口條 */
+.cp-wk-banner { background: var(--blue-soft); border-block: 2px solid var(--ink); }
+.cp-wk-banner .container { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: center; padding: 12px 0; font-weight: 700; text-align: center; }

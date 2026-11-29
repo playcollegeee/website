@@ -61,6 +61,13 @@ export async function getOpenRunSummaries(): Promise<OpenRunSummary[]> {
       300,
     ),
   ]);
+  // 冬夏令營的開課直接連到營隊報名頁
+  const campRows = await cachedGet<{ id: string; run_id: string }[]>(
+    `camp_programs?run_id=in.(${ids})&published=eq.true&select=id,run_id`,
+    tags,
+    300,
+  );
+  const campOf = new Map((campRows ?? []).map((c) => [c.run_id, c.id]));
   const actIds = [...new Set((themes ?? []).map((t) => t.activity_id).filter(Boolean))];
   const acts = actIds.length
     ? await cachedGet<{ id: string; image_url: string | null }[]>(`activities?id=in.(${actIds.join(",")})&select=id,image_url`, tags, 300)
@@ -82,7 +89,7 @@ export async function getOpenRunSummaries(): Promise<OpenRunSummary[]> {
       time: rest.join(" "),
       area: slot?.label?.trim() || slot?.area?.trim() || "",
       image: run.cover_url || theme.cover_url || (theme.activity_id ? am.get(theme.activity_id) ?? null : null),
-      href: `/signup/${run.id}`,
+      href: campOf.has(run.id) ? `/camp/signup/${campOf.get(run.id)}` : `/signup/${run.id}`,
       sortKey: slot?.first_start ?? "9",
     });
   }

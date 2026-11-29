@@ -1,0 +1,263 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { FlowImage, RichList } from "@/components/RichText";
+import SignupForm from "@/components/SignupForm";
+import { site } from "@/lib/content";
+import { fmtTimes, getRunBundle, getSettings } from "@/lib/events";
+import {
+  MAJOR_INFO,
+  SEAT_TEXT,
+  STAGE_NAME,
+  campSignupHref,
+  earlyDaysLeft,
+  fmtDays,
+  fmtMd,
+  getProgramSignup,
+  isPending,
+  toCard,
+  todayTw,
+} from "@/lib/camps";
+
+export const dynamic = "force-dynamic"; // 名額要即時
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const d = await getProgramSignup(id).catch(() => null);
+  if (!d || d.season.status !== "published") return { title: "營隊報名", robots: { index: false, follow: false } };
+  const p = d.bundle.program;
+  return {
+    title: `報名｜${d.season.title}｜${p.title}`,
+    description: p.tagline || d.season.headline || undefined,
+    alternates: { canonical: campSignupHref(id) },
+  };
+}
+
+// 官網：冬夏令營的報名頁（2026-11-29 使用者決定：營隊報名和活動工作坊分開，版面跟營隊頁一致）
+// 報名表、名額、對帳仍然沿用活動報名（SignupForm → /api/signup → book_activity）
+export default async function CampSignupPage({ params }: Props) {
+  const { id } = await params;
+  const d = await getProgramSignup(id).catch(() => null);
+  if (!d || d.season.status !== "published") notFound();
+  const { season: s, bundles, index, bundle: b } = d;
+  const today = todayTw();
+  const card = toCard(b, index, today);
+  const runB = b.run && b.run.status !== "draft" ? await getRunBundle(b.run.id).catch(() => null) : null;
+  const settings = await getSettings();
+  const slots = (runB?.slots ?? []).filter((x) => x.state !== "cancelled");
+  const run = runB?.run ?? null;
+  const theme = runB?.theme ?? null;
+  const open = !!run && run.status === "open" && slots.length > 0 && run.prices.length > 0 && !(run.deadline && today > run.deadline);
+  const poster = run?.cover_url || b.program.cover_url;
+  const early = earlyDaysLeft(s, today);
+  const bring = s.bring.split("\n").map((x) => x.trim()).filter(Boolean);
+  const others = bundles.map((x, i) => toCard(x, i, today)).filter((c) => c.id !== card.id);
+  const seatText = card.seat === "few" && card.left ? `剩 ${card.left} 位` : SEAT_TEXT[card.seat];
+
+  return (
+    <div className={`cp cp-${s.season}`}>
+      {/* 上方：和營隊頁同一套首屏樣式 */}
+      <section className="cp-hero cp-su-hero">
+        <span className="cp-flakes" aria-hidden="true" />
+        <div className="container cp-su-head">
+          <p className="cp-back">
+            <Link href={`/camp/${s.slug}`}>← {s.title} 全部營隊</Link>
+          </p>
+          <p className="eyebrow">{s.title}｜{bundles.length > 1 ? `第 ${index + 1} 梯・` : ""}營隊報名</p>
+          <h1>{card.title}</h1>
+          {card.tagline && <p className="cp-headline">{card.tagline}</p>}
+          <ul className="cp-facts">
+            <li><span aria-hidden="true">📅</span>{fmtDays(card.days)}（{card.days.length} 天）</li>
+            <li><span aria-hidden="true">⏰</span>{card.time_text}・全天</li>
+            <li>
+              <span aria-hidden="true">🧒</span>
+              {card.grade_text || card.stages.map((x) => STAGE_NAME[x]).join("、") || "—"}
+            </li>
+            <li className={`cp-m-${card.major} cp-fact-major`}>{MAJOR_INFO[card.major].short}</li>
+            <li className={`cp-seat cp-s-${card.seat} inline`}>{seatText}</li>
+          </ul>
+        </div>
+      </section>
+
+      {early !== null && (
+        <div className="cp-early" role="note">
+          <div className="container cp-early-inner">
+            <strong>🐣 早鳥優惠</strong>
+            <span>{s.early_text || `${fmtMd(s.early_until!)} 前完成報名享早鳥優惠`}</span>
+            <span className="cp-count">{early === 0 ? "今天截止！" : <>還剩 <b>{early}</b> 天</>}</span>
+          </div>
+        </div>
+      )}
+
+      <section className="cp-su">
+        <div className={`container su-layout cp-c-${card.color}`}>
+          {/* 左：營隊內容 */}
+          <div className="su-info cp-su-info">
+            {poster && (
+              <div className="su-cover cp-su-poster">
+                <Image src={poster} alt={`${card.title}海報`} width={1200} height={1500} sizes="(max-width: 960px) 100vw, 520px" priority />
+              </div>
+            )}
+
+            {card.highlights.length > 0 && (
+              <div className="cp-su-block">
+                <h2>營隊重點</h2>
+                <RichList items={card.highlights} className="cp-hl" />
+              </div>
+            )}
+
+            {card.schedule.length > 0 && (
+              <div className="cp-su-block">
+                <h2>每天做什麼</h2>
+                <ol className="cp-sched">
+                  {card.schedule.map((x, i) => (
+                    <li key={x.day}>
+                      <span className="cp-sched-day">Day {i + 1}<small>{fmtMd(x.day)}</small></span>
+                      <span className="cp-sched-slots">
+                        {x.am && <span><em>上午</em>{x.am}</span>}
+                        {x.pm && <span><em>下午</em>{x.pm}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {theme?.flow_url && (
+              <div className="cp-su-block">
+                <h2>課程安排</h2>
+                <FlowImage url={theme.flow_url} width={theme.flow_width} height={theme.flow_height} title={card.title} />
+              </div>
+            )}
+
+            {card.takeaway && <p className="cp-take"><span aria-hidden="true">🎁</span> 帶回家：{card.takeaway}</p>}
+
+            <dl className="cp-info cp-su-facts">
+              {slots[0] && (slots[0].venue || slots[0].address) && (
+                <div><dt>地點</dt><dd>{[slots[0].venue, slots[0].address].filter(Boolean).join("，")}</dd></div>
+              )}
+              {run && run.prices.length > 0 && (
+                <div>
+                  <dt>費用</dt>
+                  <dd>
+                    {run.prices.map((p) => (
+                      <span key={p.key} className="su-fee">{p.label} ${p.amount.toLocaleString("en-US")}</span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {run?.deadline && <div><dt>報名截止</dt><dd>{fmtMd(run.deadline)}</dd></div>}
+            </dl>
+            {slots.some((x) => x.min_seats > 0) && (
+              <p className="hint">最低開課人數 {slots[0].min_seats} 人，未達開課人數會在開課前通知並全額退費。</p>
+            )}
+
+            {(bring.length > 0 || (s.pickup && !isPending(s.pickup))) && (
+              <div className="cp-su-block cp-su-prep">
+                {bring.length > 0 && (
+                  <div>
+                    <h3>🎒 要帶什麼</h3>
+                    <ul className="cp-bring">{bring.map((x) => <li key={x}>{x}</li>)}</ul>
+                  </div>
+                )}
+                {s.pickup && !isPending(s.pickup) && (
+                  <div>
+                    <h3>📍 地點與接送</h3>
+                    <p className="cp-pre">{s.pickup}</p>
+                  </div>
+                )}
+              </div>
+            )}
+            <p className="hint">
+              還有疑問？看看 <Link href={`/camp/${s.slug}#faq`}>家長 Q&A</Link>，或私訊{" "}
+              <a href={site.facebook} target="_blank" rel="noopener noreferrer">FB 粉專</a>、
+              <a href={site.instagram} target="_blank" rel="noopener noreferrer">IG</a>。
+            </p>
+          </div>
+
+          {/* 右：報名表（沿用活動報名） */}
+          <div id="form" className="su-form-wrap card cp-su-form">
+            <p className="cp-su-form-tag">{s.title}・{card.title}</p>
+            {open && run && theme ? (
+              <SignupForm
+                runId={run.id}
+                who={run.who}
+                unit={run.unit}
+                payMode={run.pay_mode}
+                prices={run.prices}
+                questions={run.questions ?? []}
+                refundText={run.refund_text || settings.refund || ""}
+                gradeMin={theme.grade_min}
+                gradeMax={theme.grade_max}
+                slots={slots.map((x) => ({
+                  id: x.id,
+                  label: x.label,
+                  timesText: fmtTimes(x.times),
+                  place: [x.venue, x.area].filter(Boolean).join("・"),
+                  left: x.left,
+                  capacity: x.capacity,
+                  waitlist: x.waitlist,
+                  confirmed: x.state === "confirmed",
+                }))}
+              />
+            ) : (
+              <div>
+                <h2>{card.seat === "closed" ? "這一梯報名已截止" : "這一梯即將開放報名"}</h2>
+                <p className="hint">
+                  {card.seat === "closed" ? "看看其他梯次，或留言讓我們知道你想參加下一次。" : "留下聯絡方式，開放報名時第一時間通知您。"}
+                </p>
+                <div className="btn-row">
+                  <Link className="btn primary" href={card.notify_href}>開放時通知我</Link>
+                  <Link className="btn" href={`/camp/${s.slug}#camps`}>看其他營隊</Link>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 其他梯次 */}
+      {others.length > 0 && (
+        <section className="cp-su-others bg-yellow">
+          <div className="container">
+            <div className="section-head">
+              <p className="eyebrow">MORE CAMPS</p>
+              <h2>{s.title}的其他營隊</h2>
+            </div>
+            <div className="cp-cards">
+              {others.map((c) => (
+                <article key={c.id} className={`cp-card cp-c-${c.color}`}>
+                  <Link href={c.signup_href ?? `/camp/${s.slug}#camp-${c.id}`} className="cp-card-hit" aria-label={`${c.title}`} />
+                  <div className="cp-card-img">
+                    {c.cover_url ? (
+                      <Image src={c.cover_url} alt="" width={640} height={480} sizes="(max-width: 700px) 100vw, 360px" />
+                    ) : (
+                      <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
+                    )}
+                    <span className={`cp-seat cp-s-${c.seat}`}>{c.seat === "few" && c.left ? `剩 ${c.left} 位` : SEAT_TEXT[c.seat]}</span>
+                  </div>
+                  <div className="cp-card-body">
+                    <p className="cp-date">{fmtDays(c.days)}<span>・{c.days.length} 天</span></p>
+                    <h3>{c.title}</h3>
+                    {c.tagline && <p className="cp-tagline">{c.tagline}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 手機底部：直接跳到報名表 */}
+      {open && (
+        <div className="cp-sticky show cp-su-sticky">
+          <span>{card.title}</span>
+          <a href="#form" className="btn primary btn-sm">填報名表</a>
+        </div>
+      )}
+    </div>
+  );
+}

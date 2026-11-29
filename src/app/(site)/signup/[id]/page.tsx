@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import RichText, { FlowImage, RichList } from "@/components/RichText";
 import SignupForm from "@/components/SignupForm";
 import { site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings, plainText, runTitle, WHO_LABEL } from "@/lib/events";
 import { isUuid } from "@/lib/supabase";
+import { campSignupHref, getCampOfRun } from "@/lib/camps";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SignupPage({ params }: Props) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
+  // 冬夏令營的開課改到營隊報名頁（2026-11-29 使用者決定：營隊報名不和活動工作坊混在一起）
+  const camp = await getCampOfRun(id);
+  if (camp?.published) redirect(campSignupHref(camp.programId));
   const bundle = await getRunBundle(id).catch(() => null);
   if (!bundle || bundle.run.status === "draft") notFound();
   const { run, theme, slots: allSlots } = bundle;
