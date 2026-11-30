@@ -2,16 +2,19 @@
 
 import { useState, useTransition } from "react";
 import { shrinkImage } from "@/lib/imageShrink";
-import { DEFAULT_DAY_FLOW, DEFAULT_FAQ, MENU_MODE_LABEL, isPending, type CampSeason, type FaqItem, type FlowStep, type MenuMode } from "@/lib/campTypes";
+import { DEFAULT_DAY_FLOW, DEFAULT_FAQ, MENU_MODE_LABEL, isPending, normCrop, type CoverCrop, type CampSeason, type FaqItem, type FlowStep, type MenuMode } from "@/lib/campTypes";
 import { saveSeason } from "../actions";
+import CoverCropper, { CENTER } from "./CoverCropper";
 
 // 後台：一季的頁面內容（首屏、頂端選單、早鳥、一天流程、Q&A、要帶什麼、接送）
-export default function SeasonForm({ season: s }: { season: CampSeason }) {
+export default function SeasonForm({ season: s, programCovers }: { season: CampSeason; programCovers: number }) {
   const [menu, setMenu] = useState<MenuMode>(s.menu_mode);
   const [flow, setFlow] = useState<FlowStep[]>(s.day_flow.length ? s.day_flow : DEFAULT_DAY_FLOW);
   const [faq, setFaq] = useState<FaqItem[]>(s.faq.length ? s.faq : DEFAULT_FAQ);
   const [img, setImg] = useState<{ blob: Blob; width: number; height: number; url: string } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [crop, setCrop] = useState<CoverCrop>(normCrop(s.cover_crop) ?? CENTER);
+  const [removed, setRemoved] = useState(false); // 按了「拿掉照片」，存檔後改回只放各梯封面
   const [busy, start] = useTransition();
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -20,6 +23,8 @@ export default function SeasonForm({ season: s }: { season: CampSeason }) {
     try {
       const out = await shrinkImage(f, 1600);
       setImg({ ...out, url: URL.createObjectURL(out.blob) });
+      setCrop(CENTER);
+      setRemoved(false);
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : "照片處理失敗" });
     }
@@ -31,6 +36,8 @@ export default function SeasonForm({ season: s }: { season: CampSeason }) {
     fd.delete("picker");
     fd.set("day_flow", JSON.stringify(flow));
     fd.set("faq", JSON.stringify(faq));
+    fd.set("cover_crop", JSON.stringify(crop));
+    if (removed && !img) fd.set("remove_cover", "1");
     if (img) {
       fd.set("file", img.blob, `cover.${img.blob.type === "image/webp" ? "webp" : "jpg"}`);
       fd.set("width", String(img.width));
@@ -53,7 +60,7 @@ export default function SeasonForm({ season: s }: { season: CampSeason }) {
       [c[i], c[j]] = [c[j], c[i]];
       return c;
     });
-  const cover = img?.url ?? s.cover_url ?? undefined;
+  const cover = img?.url ?? (removed ? null : s.cover_url) ?? null;
 
   return (
     <form onSubmit={submit} className="cmp-form" aria-busy={busy}>
@@ -62,11 +69,24 @@ export default function SeasonForm({ season: s }: { season: CampSeason }) {
       <fieldset className="adm-panel">
         <legend>① 首屏</legend>
         <div className="cmp-grid">
-          <label className="ph-img cmp-cover">
-            {cover ? <img src={cover} alt="" /> : <span className="ph-empty">＋ 首屏主視覺照片（可不放，會用營隊封面）</span>}
-            <span className="ph-img-btn">{cover ? "更換照片" : "選擇照片"}</span>
-            <input type="file" name="picker" accept="image/*" onChange={pick} className="sr-only" />
-          </label>
+          <div className="cmp-hero-pic">
+            <CoverCropper
+              src={cover}
+              crop={crop}
+              onChange={setCrop}
+              onPick={pick}
+              onRemove={() => { setImg(null); setRemoved(true); setCrop(CENTER); }}
+              emptyText="＋ 首屏照片（直式，可不放）"
+            />
+            <p className="hint">
+              {cover
+                ? `放在首屏最前面，後面再接各梯封面（最多 3 張）。按「拿掉照片」再儲存，就只顯示各梯封面。`
+                : programCovers > 0
+                  ? `沒放的話，首屏直接顯示各梯封面（目前 ${Math.min(programCovers, 3)} 張）。`
+                  : "沒放的話，首屏會顯示各梯封面；目前營隊都還沒有封面。"}
+              {removed && s.cover_url && !img ? "（按「儲存」後生效）" : ""}
+            </p>
+          </div>
           <div className="ph-fields">
             <label className="ph-wide">
               標題

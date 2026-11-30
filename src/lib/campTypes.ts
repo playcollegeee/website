@@ -44,6 +44,7 @@ export type CampSeason = {
   intro: string;
   cover_url: string | null;
   cover_path: string | null;
+  cover_crop: CoverCrop | null; // 首屏照片在 4:5 框裡的位置
   status: "draft" | "published";
   menu_mode: MenuMode;
   promo_from: string | null;
