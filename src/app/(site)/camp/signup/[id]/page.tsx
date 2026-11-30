@@ -21,6 +21,7 @@ import {
   activePrices,
   toCard,
   todayTw,
+  cropStyle,
 } from "@/lib/camps";
 
 export const dynamic = "force-dynamic"; // 名額要即時
@@ -251,7 +252,7 @@ export default async function CampSignupPage({ params }: Props) {
                   <Link href={c.signup_href ?? `/camp/${s.slug}#camp-${c.id}`} className="cp-card-hit" aria-label={`${c.title}`} />
                   <div className="cp-card-img">
                     {c.cover_url ? (
-                      <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" />
+                      <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" style={cropStyle(c.cover_crop)} />
                     ) : (
                       <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
                     )}

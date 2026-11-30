@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { shrinkImage } from "@/lib/imageShrink";
-import { CAMP_STAGES, MAJOR_INFO, fmtMd, type CampDay, type CampProgram } from "@/lib/campTypes";
+import { CAMP_STAGES, MAJOR_INFO, fmtMd, normCrop, type CoverCrop, type CampDay, type CampProgram } from "@/lib/campTypes";
 import ConfirmButton from "../../ConfirmButton";
 import PosterField from "./PosterField";
+import CoverCropper, { CENTER } from "./CoverCropper";
 import { createProgramSignup, deleteProgram, moveProgram, saveProgram, type CampResult } from "../actions";
 
 type Signup = { href: string; status: string; open: boolean; priced: boolean; seats: string } | null;
@@ -40,7 +41,8 @@ export default function ProgramEditor({
   // 預設收起，只有剛新增的營隊展開（2026-11-29：原本「一句話介紹」空白也會展開，收起後重新整理又打開）
   const [open, setOpen] = useState(p.title === "新營隊");
   const [busy, start] = useTransition();
-  const cover = img?.url ?? p.cover_url ?? undefined;
+  const cover = img?.url ?? p.cover_url ?? null;
+  const [crop, setCrop] = useState<CoverCrop>(normCrop(p.cover_crop) ?? CENTER);
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -48,6 +50,7 @@ export default function ProgramEditor({
     try {
       const out = await shrinkImage(f, 1600);
       setImg({ ...out, url: URL.createObjectURL(out.blob) });
+      setCrop(CENTER); // 換新照片從置中開始調
     } catch (err) {
       setMsg({ ok: false, text: err instanceof Error ? err.message : "照片處理失敗" });
     }
@@ -57,6 +60,7 @@ export default function ProgramEditor({
     const fd = new FormData(e.currentTarget);
     fd.delete("picker");
     fd.set("day_overrides", JSON.stringify(ov));
+    fd.set("cover_crop", JSON.stringify(crop));
     if (img) {
       fd.set("file", img.blob, `cover.${img.blob.type === "image/webp" ? "webp" : "jpg"}`);
       fd.set("width", String(img.width));
@@ -105,11 +109,7 @@ export default function ProgramEditor({
       {open && (
         <>
           <div className="cmp-grid">
-            <label className="ph-img cmp-cover cmp-cover-tall">
-              {cover ? <img src={cover} alt="" /> : <span className="ph-empty">＋ 營隊封面照片（直式）</span>}
-              <span className="ph-img-btn">{cover ? "更換照片" : "選擇照片"}</span>
-              <input type="file" name="picker" accept="image/*" onChange={pick} className="sr-only" />
-            </label>
+            <CoverCropper src={cover} crop={crop} onChange={setCrop} onPick={pick} />
             <div className="ph-fields">
               <label className="ph-wide">
                 營隊名稱

@@ -2,6 +2,8 @@
 // 資料表見 supabase/migrations/0022_camps.sql
 // 2026-11-15 使用者決定：以梯次報名、一律全天；營隊頁不顯示價格；選單依日期自動出現、也可手動；有早鳥優惠
 
+import type { CSSProperties } from "react";
+
 export const CAMP_TAG = "camps"; // 官網快取標籤（頂端選單）
 
 export type SeasonKind = "winter" | "summer";
@@ -10,6 +12,26 @@ export type CampMajor = "lego" | "3d" | "art" | "mix";
 
 export type FlowStep = { time: string; title: string; note?: string };
 export type FaqItem = { cat: string; q: string; a: string };
+// 營隊封面的顯示位置（2026-11-30）：原圖保留，框固定 4:5。
+// 做法：object-fit: cover＋object-position x% y%，再以同一點為中心放大 z 倍。
+// 原圖上 x%、y% 的那一點會固定在框的 x%、y%，所以後台預覽和官網顯示一模一樣。
+export type CoverCrop = { x: number; y: number; z: number };
+export const COVER_ZOOM_MAX = 3;
+export function normCrop(c: unknown): CoverCrop | null {
+  if (!c || typeof c !== "object") return null;
+  const o = c as Record<string, unknown>;
+  const clamp = (v: unknown, lo: number, hi: number, d: number) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+  };
+  return { x: clamp(o.x, 0, 1, 0.5), y: clamp(o.y, 0, 1, 0.5), z: clamp(o.z, 1, COVER_ZOOM_MAX, 1) };
+}
+export function cropStyle(c: CoverCrop | null | undefined): CSSProperties | undefined {
+  if (!c) return undefined;
+  const pos = `${(c.x * 100).toFixed(2)}% ${(c.y * 100).toFixed(2)}%`;
+  return { objectFit: "cover", objectPosition: pos, transformOrigin: pos, transform: c.z > 1 ? `scale(${c.z.toFixed(3)})` : undefined };
+}
+
 export type CampPhoto = { url: string; path?: string | null; width: number; height: number };
 
 export type CampSeason = {
@@ -53,6 +75,7 @@ export type CampProgram = {
   cover_url: string | null;
   cover_path: string | null;
   poster: CampPhoto | null; // 梯次海報
+  cover_crop: CoverCrop | null; // 封面在 4:5 框裡的位置
   sort: number;
   published: boolean;
 };
@@ -70,6 +93,7 @@ export type CampCard = {
   highlights: string[];
   takeaway: string | null;
   cover_url: string | null;
+  cover_crop: CoverCrop | null;
   poster: CampPhoto | null;
   color: Brand;
   days: string[]; // 上課日 YYYY-MM-DD
