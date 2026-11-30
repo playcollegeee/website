@@ -83,7 +83,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
             <button type="button" className="cp-card-hit" onClick={() => open(c.id)} aria-label={`看「${c.title}」的內容`} />
             <div className="cp-card-img">
               {c.cover_url ? (
-                <Image src={c.cover_url} alt="" width={640} height={480} sizes="(max-width: 700px) 100vw, 360px" />
+                <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" />
               ) : (
                 <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
               )}
@@ -113,13 +113,20 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
 
       <dialog ref={dlg} className="cp-dlg" onClose={close} onClick={(e) => e.target === dlg.current && close()} aria-labelledby="cp-dlg-title">
         {current && (
-          <div className={`cp-dlg-in cp-c-${current.color}`}>
+          <div className={`cp-dlg-in cp-c-${current.color} ${current.poster || current.cover_url ? "has-img" : ""}`}>
             <button type="button" className="cp-dlg-x" onClick={close} aria-label="關閉">✕</button>
-            {current.cover_url && (
+            {/* 詳情最上面：有梯次海報就放海報（不裁切，點一下看大圖），沒有才用封面照片（2026-11-30 使用者要求） */}
+            {current.poster ? (
+              <a href={current.poster.url} target="_blank" rel="noopener noreferrer" className="cp-dlg-img cp-dlg-poster" aria-label={`${current.title}海報，點一下看大圖`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={current.poster.url} alt={`${current.title}海報`} width={current.poster.width} height={current.poster.height} />
+                <span className="su-flow-hint">點海報看大圖</span>
+              </a>
+            ) : current.cover_url ? (
               <div className="cp-dlg-img">
-                <Image src={current.cover_url} alt={`${current.title}照片`} width={960} height={720} sizes="(max-width: 760px) 100vw, 720px" />
+                <Image src={current.cover_url} alt={`${current.title}照片`} width={720} height={900} sizes="(max-width: 760px) 100vw, 320px" />
               </div>
-            )}
+            ) : null}
             <div className="cp-dlg-body">
               <p className="cp-badges">
                 <span className={`cp-major cp-m-${current.major}`}>{MAJOR_INFO[current.major].label}</span>
@@ -168,6 +175,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
               {current.takeaway && (
                 <p className="cp-take"><span aria-hidden="true">🎁</span> 帶回家：{current.takeaway}</p>
               )}
+
 
               <div className="btn-row">
                 <SignupBtn c={current} />

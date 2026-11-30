@@ -170,7 +170,7 @@ export async function deleteSeason(id: string): Promise<CampResult> {
   const n = await sbGet<{ id: string }[]>(`camp_programs?season_id=eq.${id}&select=id&limit=1`);
   if (n.length) return NG("請先刪除這一季的營隊");
   await sbDelete(`camp_seasons?id=eq.${id}`);
-  for (const p of [s.cover_path, ...(s.photos ?? []).map((x) => x.path)]) if (p) await sbRemoveFile(PHOTO_BUCKET, p);
+  for (const p of [s.cover_path, s.poster?.path, ...(s.photos ?? []).map((x) => x.path)]) if (p) await sbRemoveFile(PHOTO_BUCKET, p);
   await audit(actorOf(staff), "camp.season.delete", `camp_seasons:${id}`, { slug: s.slug });
   refresh(s);
   redirect("/admin/camps");
@@ -452,7 +452,61 @@ export async function deleteProgram(id: string): Promise<CampResult> {
   if (!found) return OK("已刪除");
   await sbDelete(`camp_programs?id=eq.${id}`);
   if (found.p.cover_path) await sbRemoveFile(PHOTO_BUCKET, found.p.cover_path);
+  if (found.p.poster?.path) await sbRemoveFile(PHOTO_BUCKET, found.p.poster.path);
   await audit(actorOf(staff), "camp.program.delete", `camp_programs:${id}`, { title: found.p.title, run: found.p.run_id });
   refresh(found.s);
   return OK("已刪除");
+}
+
+// ======================= 海報（2026-11-30） =======================
+// 一季的總海報（官網「選一個營隊」上方）與每個營隊的梯次海報（詳情與報名頁）；選了檔案就直接上傳
+export async function setCampPoster(fd: FormData): Promise<CampResult> {
+  const staff = await requireStaff(true);
+  try {
+    const kind = str(fd, "kind", 10);
+    const id = str(fd, "id", 40);
+    const up = await uploadImage(fd);
+    if (!up) return NG("請選海報圖片");
+    const poster: CampPhoto = { url: up.url, path: up.path, width: up.width, height: up.height };
+    if (kind === "season") {
+      const s = await seasonOf(id);
+      if (!s) return NG("找不到這一季");
+      await sbPatch(`camp_seasons?id=eq.${s.id}`, { poster, updated_by: staff.id });
+      if (s.poster?.path) await sbRemoveFile(PHOTO_BUCKET, s.poster.path);
+      await audit(actorOf(staff), "camp.season.poster", `camp_seasons:${s.id}`);
+      refresh(s);
+    } else if (kind === "program") {
+      const found = await programOf(id);
+      if (!found) return NG("找不到這個營隊");
+      await sbPatch(`camp_programs?id=eq.${found.p.id}`, { poster });
+      if (found.p.poster?.path) await sbRemoveFile(PHOTO_BUCKET, found.p.poster.path);
+      await audit(actorOf(staff), "camp.program.poster", `camp_programs:${found.p.id}`);
+      refresh(found.s);
+      revalidatePath(`/camp/signup/${found.p.id}`);
+    } else return NG("資料不正確");
+    return OK("海報已上傳");
+  } catch (e) {
+    return NG(errMsg(e));
+  }
+}
+
+export async function clearCampPoster(kind: "season" | "program", id: string): Promise<CampResult> {
+  const staff = await requireStaff(true);
+  if (kind === "season") {
+    const s = await seasonOf(id);
+    if (!s) return NG("找不到這一季");
+    await sbPatch(`camp_seasons?id=eq.${s.id}`, { poster: null, updated_by: staff.id });
+    if (s.poster?.path) await sbRemoveFile(PHOTO_BUCKET, s.poster.path);
+    await audit(actorOf(staff), "camp.season.poster.clear", `camp_seasons:${s.id}`);
+    refresh(s);
+  } else {
+    const found = await programOf(id);
+    if (!found) return NG("找不到這個營隊");
+    await sbPatch(`camp_programs?id=eq.${found.p.id}`, { poster: null });
+    if (found.p.poster?.path) await sbRemoveFile(PHOTO_BUCKET, found.p.poster.path);
+    await audit(actorOf(staff), "camp.program.poster.clear", `camp_programs:${found.p.id}`);
+    refresh(found.s);
+    revalidatePath(`/camp/signup/${found.p.id}`);
+  }
+  return OK("已拿掉海報");
 }

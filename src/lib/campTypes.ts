@@ -32,6 +32,7 @@ export type CampSeason = {
   bring: string;
   pickup: string;
   photos: CampPhoto[];
+  poster: CampPhoto | null; // 總海報（2160×2700 直式，等比例縮小顯示）
   updated_at?: string;
 };
 
@@ -51,6 +52,7 @@ export type CampProgram = {
   day_overrides: Record<string, string>;
   cover_url: string | null;
   cover_path: string | null;
+  poster: CampPhoto | null; // 梯次海報
   sort: number;
   published: boolean;
 };
@@ -68,6 +70,7 @@ export type CampCard = {
   highlights: string[];
   takeaway: string | null;
   cover_url: string | null;
+  poster: CampPhoto | null;
   color: Brand;
   days: string[]; // 上課日 YYYY-MM-DD
   schedule: CampDay[]; // 每天上午／下午（show_schedule 關掉就是空的）

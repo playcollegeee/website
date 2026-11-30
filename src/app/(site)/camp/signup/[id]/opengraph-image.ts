@@ -10,6 +10,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   const d = await getProgramSignup(id).catch(() => null);
   const ok = d && d.season.status === "published";
-  const cover = ok ? (d.bundle.run && d.bundle.run.status !== "draft" ? d.bundle.run.cover_url : null) || d.bundle.program.cover_url : null;
+  const cover = ok ? d.bundle.program.poster?.url || (d.bundle.run && d.bundle.run.status !== "draft" ? d.bundle.run.cover_url : null) || d.bundle.program.cover_url : null;
   return posterOg(cover);
 }

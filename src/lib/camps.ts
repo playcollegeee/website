@@ -106,6 +106,7 @@ export function toCard(b: ProgramBundle, i: number, today = todayTw()): CampCard
     highlights: p.highlights,
     takeaway: p.takeaway,
     cover_url: p.cover_url,
+    poster: p.poster ?? null,
     color: BRAND_CYCLE[i % BRAND_CYCLE.length],
     days: b.days,
     schedule: p.show_schedule ? buildSchedule(b).filter((d) => d.am || d.pm) : [],

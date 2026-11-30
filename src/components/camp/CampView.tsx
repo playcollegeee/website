@@ -96,6 +96,13 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
       {/* 2. 營隊（篩選＋卡片＋詳情） */}
       <section id="camps" className="cp-camps">
         <div className="container">
+          {s.poster && (
+            // 總海報（原檔 2160×2700），等比例縮小；點一下開新分頁看大圖
+            <a href={s.poster.url} target="_blank" rel="noopener noreferrer" className="cp-poster" aria-label={`${s.title}海報，點一下看大圖`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.poster.url} alt={`${s.title}海報`} width={s.poster.width} height={s.poster.height} />
+            </a>
+          )}
           <div className="section-head">
             <p className="eyebrow">CAMPS</p>
             <h2>選一個營隊</h2>

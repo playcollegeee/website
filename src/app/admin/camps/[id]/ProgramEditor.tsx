@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { shrinkImage } from "@/lib/imageShrink";
 import { CAMP_STAGES, MAJOR_INFO, fmtMd, type CampDay, type CampProgram } from "@/lib/campTypes";
 import ConfirmButton from "../../ConfirmButton";
+import PosterField from "./PosterField";
 import { createProgramSignup, deleteProgram, moveProgram, saveProgram, type CampResult } from "../actions";
 
 type Signup = { href: string; status: string; open: boolean; priced: boolean; seats: string } | null;
@@ -81,6 +82,7 @@ export default function ProgramEditor({
           <span aria-hidden="true">{open ? "▾" : "▸"}</span> <strong>{p.title}</strong>
           <span className="hint"> {daysText}{p.published ? "" : "（不顯示）"}</span>
           {!p.tagline && <span className="tag cmp-todo">還沒填一句話介紹</span>}
+          {!p.poster && <span className="tag cmp-todo">還沒放梯次海報</span>}
         </button>
         <span className="cmp-signup">
           {signup ? (
@@ -103,8 +105,8 @@ export default function ProgramEditor({
       {open && (
         <>
           <div className="cmp-grid">
-            <label className="ph-img cmp-cover">
-              {cover ? <img src={cover} alt="" /> : <span className="ph-empty">＋ 營隊封面照片</span>}
+            <label className="ph-img cmp-cover cmp-cover-tall">
+              {cover ? <img src={cover} alt="" /> : <span className="ph-empty">＋ 營隊封面照片（直式）</span>}
               <span className="ph-img-btn">{cover ? "更換照片" : "選擇照片"}</span>
               <input type="file" name="picker" accept="image/*" onChange={pick} className="sr-only" />
             </label>
@@ -164,6 +166,8 @@ export default function ProgramEditor({
               </p>
             )}
           </div>
+
+          <PosterField kind="program" id={p.id} poster={p.poster ?? null} label="梯次海報" />
 
           {signup && (
             <fieldset className="cmp-price">

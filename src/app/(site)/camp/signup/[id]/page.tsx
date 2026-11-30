@@ -58,7 +58,7 @@ export default async function CampSignupPage({ params }: Props) {
   const regular = run?.prices.find((p) => p.key === PRICE_KEY_REGULAR) ?? null;
   const earlyPrice = prices.find((p) => p.key === PRICE_KEY_EARLY) ?? null;
   const open = !!run && run.status === "open" && slots.length > 0 && prices.length > 0 && !(run.deadline && today > run.deadline);
-  const poster = run?.cover_url || b.program.cover_url;
+  const poster = b.program.poster?.url || run?.cover_url || b.program.cover_url; // 梯次海報優先
   const early = earlyDaysLeft(s, today);
   const bring = s.bring.split("\n").map((x) => x.trim()).filter(Boolean);
   const others = bundles.map((x, i) => toCard(x, i, today)).filter((c) => c.id !== card.id);
@@ -251,7 +251,7 @@ export default async function CampSignupPage({ params }: Props) {
                   <Link href={c.signup_href ?? `/camp/${s.slug}#camp-${c.id}`} className="cp-card-hit" aria-label={`${c.title}`} />
                   <div className="cp-card-img">
                     {c.cover_url ? (
-                      <Image src={c.cover_url} alt="" width={640} height={480} sizes="(max-width: 700px) 100vw, 360px" />
+                      <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" />
                     ) : (
                       <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
                     )}
