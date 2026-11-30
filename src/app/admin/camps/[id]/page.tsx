@@ -139,7 +139,7 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
       </p>
 
       <h2 className="ph-h">頁面內容與設定</h2>
-      <SeasonForm season={s} />
+      <SeasonForm season={s} programCovers={bundles.filter((b) => b.program.published && b.program.cover_url).length} />
 
       <h2 className="ph-h">營隊照片（{s.photos.length}）</h2>
       <p className="hint">放上以前營隊的照片（已取得家長同意、不拍正臉或已打碼），會出現在官網「創作現場」。</p>

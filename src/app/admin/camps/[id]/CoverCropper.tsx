@@ -12,11 +12,15 @@ export default function CoverCropper({
   crop,
   onChange,
   onPick,
+  onRemove,
+  emptyText = "＋ 營隊封面照片（直式）",
 }: {
   src: string | null;
   crop: CoverCrop;
   onChange: (c: CoverCrop) => void;
   onPick: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRemove?: () => void; // 有給才顯示「拿掉照片」
+  emptyText?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null); // 原圖大小（算拖曳距離用）
@@ -86,7 +90,7 @@ export default function CoverCropper({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" draggable={false} style={cropStyle(crop)} onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
         ) : (
-          <span className="ph-empty">＋ 營隊封面照片（直式）</span>
+          <span className="ph-empty">{emptyText}</span>
         )}
         {src && <span className="cmp-crop-tip" aria-hidden="true">拖曳移動</span>}
       </div>
@@ -105,6 +109,9 @@ export default function CoverCropper({
           </label>
           {src && (crop.x !== 0.5 || crop.y !== 0.5 || crop.z !== 1) && (
             <button type="button" className="btn btn-sm" onClick={() => onChange(CENTER)}>置中</button>
+          )}
+          {src && onRemove && (
+            <button type="button" className="btn btn-sm" onClick={onRemove}>拿掉照片</button>
           )}
         </span>
         <span className="hint">框的大小和官網一樣；調好按「儲存」。</span>

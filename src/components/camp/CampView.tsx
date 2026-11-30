@@ -5,10 +5,12 @@ import { site } from "@/lib/content";
 import {
   CAMP_STAGES,
   SEASON_LABEL,
+  cropStyle,
   earlyDaysLeft,
   fmtDays,
   fmtMd,
   isPending,
+  normCrop,
   todayTw,
   type CampCard,
   type CampSeason,
@@ -25,7 +27,11 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
   const allDays = [...new Set(cards.flatMap((c) => c.days))].sort();
   const early = earlyDaysLeft(s, today);
   const stagesUsed = CAMP_STAGES.filter((st) => cards.some((c) => c.stages.includes(st.slug)));
-  const covers = [s.cover_url, ...cards.map((c) => c.cover_url)].filter(Boolean).slice(0, 3) as string[];
+  // 首屏照片（2026-11-30）：預設放各梯封面；老師另外上傳首屏照片時放最前面。都用直式 4:5 框、照老師拖曳縮放的位置
+  const covers = [
+    ...(s.cover_url ? [{ url: s.cover_url, crop: normCrop(s.cover_crop) }] : []),
+    ...cards.filter((c) => c.cover_url).map((c) => ({ url: c.cover_url!, crop: c.cover_crop })),
+  ].slice(0, 3);
   const faq = s.faq.filter((f) => !isPending(f.a));
   const cats = [...new Set(faq.map((f) => f.cat))];
   const bring = s.bring.split("\n").map((x) => x.trim()).filter(Boolean);
@@ -62,9 +68,9 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
             </div>
           </div>
           <div className="cp-hero-pics" aria-hidden={covers.length === 0}>
-            {covers.map((u, i) => (
-              <div key={u + i} className={`cp-pic cp-pic-${i}`}>
-                <Image src={u} alt="" width={600} height={450} sizes="(max-width: 860px) 70vw, 380px" priority={i === 0} />
+            {covers.map((c, i) => (
+              <div key={c.url + i} className={`cp-pic cp-pic-${i} cp-pics-${covers.length}`}>
+                <Image src={c.url} alt="" width={480} height={600} sizes="(max-width: 760px) 45vw, 260px" priority={i === 0} style={cropStyle(c.crop)} />
               </div>
             ))}
             <img src="/brand/parts/roof.png" alt="" className="cp-part cp-part-a" />

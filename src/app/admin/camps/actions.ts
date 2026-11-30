@@ -139,9 +139,11 @@ export async function saveSeason(fd: FormData): Promise<CampResult> {
       bring: lines(str(fd, "bring", 1000), 20, 40).join("\n"),
       pickup: str(fd, "pickup", 600),
       updated_by: staff.id,
-      ...(up ? { cover_url: up.url, cover_path: up.path } : {}),
+      // 首屏照片（2026-11-30）：換新照片、拖曳縮放的位置、或拿掉（只顯示各梯封面）
+      cover_crop: normCrop(parseJson<unknown>(str(fd, "cover_crop", 200), null)),
+      ...(up ? { cover_url: up.url, cover_path: up.path } : fd.get("remove_cover") === "1" ? { cover_url: null, cover_path: null, cover_crop: null } : {}),
     });
-    if (up && s.cover_path) await sbRemoveFile(PHOTO_BUCKET, s.cover_path);
+    if ((up || fd.get("remove_cover") === "1") && s.cover_path) await sbRemoveFile(PHOTO_BUCKET, s.cover_path);
     await audit(actorOf(staff), "camp.season.update", `camp_seasons:${s.id}`, { title, menu_mode });
     refresh(s);
     return OK();

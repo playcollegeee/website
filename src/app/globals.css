@@ -1800,17 +1800,22 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cp-headline { font-size: clamp(19px, 2.4vw, 24px); font-weight: 700; margin: 0 0 18px; }
 .cp-facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .cp-facts li { display: inline-flex; gap: 6px; align-items: center; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px; }
-.cp-hero-pics { position: relative; min-height: 380px; }
-.cp-pic { position: absolute; width: 62%; border-radius: 18px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14); background: #fff; }
-.cp-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+/* 首屏照片（2026-11-30 改直式 4:5）：容器固定比例，照片用百分比排，大小隨畫面縮放 */
+.cp-hero-pics { position: relative; aspect-ratio: 10 / 9; max-width: 560px; width: 100%; justify-self: center; }
+.cp-pic { position: absolute; width: 44%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14); background: #fff; }
+.cp-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cp-pic-0 { left: 4%; top: 6%; transform: rotate(-5deg); z-index: 2; outline: 4px solid var(--blue); }
-.cp-pic-1 { right: 0; top: 0; transform: rotate(6deg); width: 48%; outline: 4px solid var(--red); }
-.cp-pic-2 { right: 6%; bottom: 0; transform: rotate(-2deg); width: 50%; z-index: 3; outline: 4px solid var(--green); }
-.cp-hero-pics:not(:has(.cp-pic)) { min-height: 260px; }
+.cp-pic-1 { right: 3%; top: 0; transform: rotate(6deg); width: 38%; outline: 4px solid var(--red); }
+.cp-pic-2 { left: 38%; bottom: 0; transform: rotate(-2deg); width: 38%; z-index: 3; outline: 4px solid var(--green); }
+/* 只有一張：放中間大一點；兩張：左右並排 */
+.cp-pic-0.cp-pics-1 { left: 25%; top: 2%; width: 50%; }
+.cp-pic-0.cp-pics-2 { left: 6%; top: 8%; width: 46%; }
+.cp-pic-1.cp-pics-2 { right: 6%; top: 0; width: 42%; }
+.cp-hero-pics:not(:has(.cp-pic)) { aspect-ratio: auto; min-height: 260px; }
 .cp-part { position: absolute; width: 64px; height: auto; animation: cp-bob 5s ease-in-out infinite; z-index: 4; }
 .cp-part-a { left: -4%; bottom: 12%; width: 86px; }
-.cp-part-b { right: 4%; top: -6%; animation-delay: -1.6s; }
-.cp-part-c { left: 46%; bottom: -6%; width: 52px; animation-delay: -3s; }
+.cp-part-b { right: -4%; top: -9%; width: 52px; animation-delay: -1.6s; }
+.cp-part-c { left: 22%; bottom: -4%; width: 46px; animation-delay: -3s; }
 @keyframes cp-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(5deg); } }
 
 /* 早鳥 */
@@ -1956,7 +1961,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 @media (max-width: 760px) {
   .cp-hero { padding: 36px 0 56px; }
   .cp-hero-inner { grid-template-columns: 1fr; gap: 28px; }
-  .cp-hero-pics { min-height: 250px; }
+  .cp-hero-pics { max-width: 420px; }
   .cp-filter-row > span { width: 100%; }
   .cp-sched li { grid-template-columns: 1fr; gap: 4px; }
   .cp-dlg { width: 100%; max-height: 100dvh; margin: auto 0 0; inset-inline: 0; }
@@ -2263,3 +2268,6 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cmp-crop-zoom input { flex: 1; min-width: 0; accent-color: var(--blue); }
 .cmp-crop-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .cmp-crop-btns .btn { cursor: pointer; }
+
+.cmp-hero-pic { display: grid; gap: 6px; align-content: start; }
+.cmp-hero-pic .hint { margin: 0; max-width: 240px; }
