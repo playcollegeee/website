@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CAMP_STAGES, MAJOR_INFO, SEAT_TEXT, STAGE_NAME, fmtDays, fmtMd, type CampCard, type CampMajor } from "@/lib/campTypes";
+import { CAMP_STAGES, MAJOR_INFO, SEAT_TEXT, STAGE_NAME, cropStyle, fmtDays, fmtMd, type CampCard, type CampMajor } from "@/lib/campTypes";
 
 // 營隊卡片：依孩子的階段、主修篩選；點卡片打開詳情（網址 #camp-營隊id 也會打開，行事曆用）
 export default function CampExplorer({ cards }: { cards: CampCard[] }) {
@@ -83,7 +83,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
             <button type="button" className="cp-card-hit" onClick={() => open(c.id)} aria-label={`看「${c.title}」的內容`} />
             <div className="cp-card-img">
               {c.cover_url ? (
-                <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" />
+                <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" style={cropStyle(c.cover_crop)} />
               ) : (
                 <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
               )}
@@ -124,7 +124,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
               </a>
             ) : current.cover_url ? (
               <div className="cp-dlg-img">
-                <Image src={current.cover_url} alt={`${current.title}照片`} width={720} height={900} sizes="(max-width: 760px) 100vw, 320px" />
+                <Image src={current.cover_url} alt={`${current.title}照片`} width={720} height={900} sizes="(max-width: 760px) 100vw, 320px" style={cropStyle(current.cover_crop)} />
               </div>
             ) : null}
             <div className="cp-dlg-body">

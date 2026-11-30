@@ -15,6 +15,7 @@ import {
   DEFAULT_FAQ,
   DEFAULT_PICKUP,
   MAJOR_INFO,
+  normCrop,
   PRICE_KEY_EARLY,
   PRICE_KEY_REGULAR,
   SEASON_LABEL,
@@ -363,6 +364,7 @@ export async function saveProgram(fd: FormData): Promise<CampResult> {
       published: fd.get("published") === "on",
       plan_id,
       day_overrides,
+      cover_crop: normCrop(parseJson<unknown>(str(fd, "cover_crop", 200), null)),
     };
     const up = await uploadImage(fd);
     await sbPatch(`camp_programs?id=eq.${p.id}`, { ...fields, ...(up ? { cover_url: up.url, cover_path: up.path } : {}) });
