@@ -1838,7 +1838,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cp-card-hit:focus-visible { outline: 4px solid var(--c); outline-offset: 3px; }
 .cp-card-cta { position: relative; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
 .cp-c-yellow { --c: var(--yellow); } .cp-c-green { --c: var(--green); } .cp-c-red { --c: var(--red); } .cp-c-blue { --c: var(--blue); }
-.cp-card-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c); border-bottom: 2px solid var(--ink); }
+.cp-card-img { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--c); border-bottom: 2px solid var(--ink); }
 .cp-card-img img { width: 100%; height: 100%; object-fit: cover; }
 .cp-card-ph { height: 100%; display: grid; place-items: center; }
 .cp-card-ph img { width: 34%; height: auto; opacity: 0.9; }
@@ -1978,6 +1978,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cmp-form { display: grid; gap: 0; }
 .cmp-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 10px; }
 .cmp-cover { max-width: 240px; }
+.cmp-cover-tall { aspect-ratio: 4 / 5; max-width: 200px; }
 @media (max-width: 700px) { .cmp-grid { grid-template-columns: minmax(0, 1fr); } }
 .cmp-rows { display: grid; gap: 6px; margin-bottom: 8px; }
 .cmp-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -2211,3 +2212,35 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cmp-price input { width: 140px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }
 .cmp-price .hint { flex-basis: 100%; margin: 0; }
 .cmp-todo { margin-left: 8px; background: var(--yellow-soft); }
+
+/* 冬夏令營海報（2026-11-30）：總海報放在「選一個營隊」上方，等比例縮小；梯次海報在詳情裡 */
+.cp-poster { display: block; width: min(100%, 440px); margin: 0 auto 36px; border-radius: 20px; overflow: hidden; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: #fff; }
+.cp-poster img { display: block; width: 100%; height: auto; }
+.cp-poster:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+.cp-poster:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) { .cp-poster { transition: transform 0.2s, box-shadow 0.2s; } }
+@media (max-width: 640px) { .cp-poster { box-shadow: 4px 4px 0 var(--ink); margin-bottom: 28px; } }
+.cp-dlg-poster { display: block; position: relative; background: #fff; }
+.cp-dlg-in .cp-dlg-poster img { aspect-ratio: auto; height: auto; object-fit: contain; }
+/* 詳情有海報或直式封面：電腦版左邊放圖、右邊放內容；手機上下排 */
+@media (min-width: 761px) {
+  .cp-dlg-in.has-img { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
+  .cp-dlg-in.has-img .cp-dlg-img { position: sticky; top: 0; }
+  .cp-dlg-in.has-img .cp-dlg-img img { aspect-ratio: 4 / 5; border-bottom: 0; border-right: 3px solid var(--ink); }
+  .cp-dlg-in.has-img .cp-dlg-poster img { aspect-ratio: auto; }
+  .cp-dlg:has(.has-img) { width: min(920px, 100% - 24px); }
+  .cp-dlg-in.has-img > .cp-dlg-img { grid-area: 1 / 1; }
+  .cp-dlg-in.has-img > .cp-dlg-body { grid-area: 1 / 2; }
+  .cp-dlg-in.has-img > .cp-dlg-x { grid-area: 1 / 2; justify-self: end; float: none; margin: 10px 10px 0 0; }
+}
+@media (max-width: 760px) { .cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) img { aspect-ratio: 4 / 5; max-height: 60dvh; } }
+/* 後台海報上傳 */
+.cmp-poster { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; margin: 12px 0; }
+.cmp-poster-img { position: relative; display: block; cursor: pointer; border-radius: 12px; overflow: hidden; background: var(--paper); aspect-ratio: 4 / 5; border: 2px dashed var(--line); }
+.cmp-poster-img img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+.cmp-poster-img .ph-empty { text-align: center; padding: 8px; align-content: center; }
+.cmp-poster-img .ph-empty small { display: block; font-weight: 400; font-size: 12px; margin-top: 4px; }
+.cmp-poster-img:focus-within { outline: 3px solid var(--blue); }
+.cmp-poster-side { display: grid; gap: 6px; }
+.cmp-poster-side p { margin: 0; }
+@media (max-width: 520px) { .cmp-poster { grid-template-columns: 130px minmax(0, 1fr); } }

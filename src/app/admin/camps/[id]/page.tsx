@@ -26,6 +26,7 @@ import SeasonForm from "./SeasonForm";
 import PlanImport from "./PlanImport";
 import ProgramEditor from "./ProgramEditor";
 import PhotoManager from "./PhotoManager";
+import PosterField from "./PosterField";
 
 export const metadata = { title: "冬夏令營頁面" };
 
@@ -87,6 +88,11 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
           ⚠ 有 {notOpen} 個營隊還沒開放報名，官網會顯示「即將開放報名」。在下面每個營隊填好正常價格與早鳥價，再按「到活動報名開放」。
         </p>
       )}
+
+      <h2 className="ph-h">總海報</h2>
+      <div className="adm-panel">
+        <PosterField kind="season" id={s.id} poster={s.poster ?? null} label="這一季的總海報" />
+      </div>
 
       <h2 className="ph-h">營隊（{bundles.length}）</h2>
       <PlanImport
