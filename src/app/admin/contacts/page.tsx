@@ -101,7 +101,8 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
           phone: r.family.phone,
           social: r.family.social_name,
           marketing: r.family.marketing,
-          auto: [...r.series, ...r.themes, ...r.areas, ...(r.returning ? ["舊生"] : [])],
+          // 系列和主題名稱常常一樣（只差空格），忽略空白後只留一個
+          auto: [...new Map([...r.series, ...r.themes, ...r.areas, ...(r.returning ? ["舊生"] : [])].reverse().map((t) => [t.replace(/\s+/g, ""), t])).values()].reverse(),
           manual: r.manual,
         }))}
       />
