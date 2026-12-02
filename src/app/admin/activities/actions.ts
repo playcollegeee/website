@@ -15,6 +15,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 function refresh() {
   updateTag(ACTIVITY_TAG); // 官網活動快取立即更新
   revalidatePath("/workshops");
+  revalidatePath("/workshops/all");
   revalidatePath("/admin/activities");
 }
 
@@ -29,7 +30,7 @@ export async function saveActivity(fd: FormData): Promise<ActResult> {
     const signup = str(fd, "signup", 20);
     let signup_url = str(fd, "signup_url", 300) || null;
     if (id && !isUuid(id)) return { ok: false, message: "資料不正確" };
-    if (!title) return { ok: false, message: "請填活動名稱" };
+    if (!title) return { ok: false, message: "請填系列名稱" };
     if (!(kind in KIND_LABEL)) return { ok: false, message: "活動類型不正確" };
     if (!(audience in AUDIENCE_LABEL)) return { ok: false, message: "對象不正確" };
     if (!["contact", "link", "none"].includes(signup)) return { ok: false, message: "報名方式不正確" };

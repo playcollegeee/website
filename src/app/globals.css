@@ -2260,6 +2260,14 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
   .cp-dlg-in .cp-dlg-poster img { border-bottom: 3px solid var(--ink); }
   .cp-dlg-in .cp-dlg-poster .su-flow-hint { right: 26px; bottom: 16px; }
 }
+/* 沒有海報時的封面照片：一樣加框、圓角、底影（2026-12-02 使用者要求） */
+.cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--c); background: #fff; }
+@media (min-width: 761px) {
+  .cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { margin: 22px 0 27px 22px; top: 22px; }
+}
+@media (max-width: 760px) {
+  .cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { width: min(100% - 32px, 50dvh); margin: 56px auto 9px; }
+}
 
 /* 後台海報上傳 */
 .cmp-poster { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; margin: 12px 0; }
@@ -2288,3 +2296,16 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 
 .cmp-hero-pic { display: grid; gap: 6px; align-content: start; }
 .cmp-hero-pic .hint { margin: 0; max-width: 240px; }
+
+/* ---------- 活動與工作坊：一個系列一張卡（2026-12-02） ---------- */
+.ser-card.is-open { border-color: var(--red); }
+.ser-open { margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--blue-soft); display: grid; gap: 12px; }
+.ser-open-h { margin: 0 !important; font-weight: 800; color: #1c6aa8; }
+.ser-run { display: grid; gap: 6px; justify-items: start; }
+.ser-run + .ser-run { padding-top: 12px; border-top: 2px dashed rgba(80, 152, 210, 0.35); }
+.ser-run h4 { margin: 0; font-size: 17px; }
+.ser-run .hint { margin: 0; }
+.ser-run .wk-slots { width: 100%; padding-left: 0; }
+.ser-themes { margin: 12px 0 0 !important; color: var(--ink-soft); font-size: 15px; }
+.ser-themes a { font-weight: 700; }
+.ser-lead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

@@ -37,11 +37,41 @@ export async function slotsWithUsage(runIds: string[]): Promise<SlotWithUsage[]>
   });
 }
 
-// 官網：工作坊總覽（只列出有分類、顯示中的主題）
-export async function getShowcaseThemes(): Promise<{ themes: Theme[]; openRunThemeIds: Set<string> }> {
-  const themes = await sbGet<Theme[]>("activity_themes?published=eq.true&showcase=neq.none&select=*&order=sort,created_at").catch(() => []);
+// 官網：工作坊總覽（列在總覽、顯示中的主題；依系列分區由頁面處理）
+// 讀不到資料庫（本機預覽、資料庫暫時連不上）時用內建的 4 個主題，官網不會開天窗
+export async function getGalleryThemes(): Promise<{ themes: Theme[]; openRunThemeIds: Set<string> }> {
+  const themes = await sbGet<Theme[]>("activity_themes?published=eq.true&in_gallery=eq.true&select=*&order=sort,created_at").catch(() => null);
+  if (!themes) return { themes: builtinThemes(), openRunThemeIds: new Set() };
   const runs = await sbGet<{ theme_id: string }[]>("activity_runs?status=eq.open&select=theme_id").catch(() => []);
   return { themes, openRunThemeIds: new Set(runs.map((r) => r.theme_id)) };
+}
+
+// 內建主題：activity_id 對應 activities.ts 內建系列的 id（builtin-順序）
+function builtinThemes(): Theme[] {
+  const base = {
+    showcase: "none" as const,
+    series: null,
+    in_gallery: true,
+    highlights: [],
+    duration_text: null,
+    includes_text: null,
+    notes_text: null,
+    cover_path: null,
+    published: true,
+  };
+  return [
+    { id: "builtin-t1", activity_id: "builtin-2", title: "萬聖節積木派對", slug: "halloween-party", audience_text: "3–6 歲幼兒（親子）", summary: "親子一起動手組裝獨一無二的「積木南瓜桶」，完成後提著自己做的南瓜桶「不給糖就搗蛋」，派對結束直接帶回家。", cover_url: "/workshops/halloween-1.webp", sort: 3 },
+    { id: "builtin-t2", activity_id: "builtin-3", title: "小小調飲師", slug: "little-barista", audience_text: "3–7 歲幼兒（親子）", summary: "從繪本出發，親手組裝「積木攪拌機」，再變身小小調飲師，調出一杯真的飲品，從想像到實現。", cover_url: "/workshops/drink-1.webp", sort: 4 },
+    { id: "builtin-t3", activity_id: "builtin-4", title: "飆速遙控計畫", slug: "rc-car", audience_text: "國小三年級以上", summary: "用三週的時間，從車體設計、3D 列印到組裝馬達與遙控器，親手打造一台專屬遙控車，最後來場競速對戰。", cover_url: "/workshops/rc-1.webp", sort: 1 },
+    { id: "builtin-t4", activity_id: "builtin-4", title: "我的微縮城市計畫", slug: "mini-city", audience_text: "國小三年級以上", summary: "從觀察城市、畫草圖開始，用 3D 建模設計建築與街道，再列印、上色、組合成一座屬於自己的微縮城市。", cover_url: "/workshops/city-1.webp", sort: 2 },
+  ].map((t) => ({ ...base, ...t }));
+}
+
+// 官網：一個主題屬於哪個系列（顯示中的才算）
+export async function getSeriesOf(theme: Pick<Theme, "activity_id">): Promise<{ id: string; title: string } | null> {
+  if (!theme.activity_id || !/^[0-9a-f-]{36}$/.test(theme.activity_id)) return null;
+  const rows = await sbGet<{ id: string; title: string }[]>(`activities?id=eq.${theme.activity_id}&published=eq.true&select=id,title`).catch(() => []);
+  return rows[0] ?? null;
 }
 
 // 官網：正在報名的活動（每一個開課＋場次）

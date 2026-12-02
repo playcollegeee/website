@@ -12,11 +12,12 @@ export type PersonKind = "child" | "adult";
 
 export type Theme = {
   id: string;
-  activity_id: string | null;
+  activity_id: string | null; // 屬於哪個系列（activities；0030 起官網一個系列一張卡）
   title: string;
   slug: string;
-  showcase: Showcase;
-  series: string | null;
+  showcase: Showcase; // 舊分類，0030 起不再使用（改用 activity_id＋in_gallery）
+  series: string | null; // 舊的系列文字欄，0030 起不再使用
+  in_gallery?: boolean; // 列在官網工作坊總覽（0030）
   summary: string;
   highlights: string[];
   audience_text: string | null;
@@ -151,11 +152,6 @@ export type Interest = {
 };
 
 // ---------- 顯示文字 ----------
-export const SHOWCASE_LABEL: Record<Showcase, string> = { none: "不列在工作坊總覽", "3d": "3D 造物工作坊", kids: "幼兒主題活動" };
-export const SHOWCASE_LEAD: Record<"3d" | "kids", string> = {
-  "3d": "國小三年級以上。從設計、3D 列印到組裝，用幾週時間完成一件真正會動、能用的作品。",
-  kids: "3–7 歲親子。從繪本和角色扮演出發，和爸爸媽媽一起動手做，作品直接帶回家。",
-};
 export const WHO_LABEL: Record<Who, string> = { kids: "孩子參加", family: "親子一起（記錄孩子）", adult: "大人自己參加", any: "大人小孩都可以" };
 export const UNIT_LABEL: Record<Unit, string> = { person: "人", group: "組" };
 export const PAY_MODE_LABEL: Record<PayMode, string> = { now: "填單後就匯款", after_confirm: "確定開課後才匯款" };

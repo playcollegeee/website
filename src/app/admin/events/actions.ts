@@ -61,9 +61,7 @@ export async function saveTheme(fd: FormData): Promise<EvResult> {
     let slug = str(fd, "slug", 60).toLowerCase();
     if (!slug) slug = `w-${Math.random().toString(36).slice(2, 8)}`;
     if (!/^[a-z0-9-]{2,60}$/.test(slug)) return NG("網址代稱只能用英文小寫、數字和 -，例如 rc-car");
-    const showcase = str(fd, "showcase", 10);
-    if (!["none", "3d", "kids"].includes(showcase)) return NG("分類不正確");
-    const activity_id = str(fd, "activity_id", 40);
+    const activity_id = str(fd, "activity_id", 40); // 系列（0030 起取代 showcase、series）
     const gradeOf = (k: string) => {
       const v = str(fd, k, 4);
       const n = Number(v);
@@ -77,9 +75,8 @@ export async function saveTheme(fd: FormData): Promise<EvResult> {
       slug,
       grade_min,
       grade_max,
-      showcase,
       activity_id: isUuid(activity_id) ? activity_id : null,
-      series: str(fd, "series", 40) || null,
+      in_gallery: fd.get("in_gallery") === "on",
       summary: str(fd, "summary", 2000),
       // 課程特色：每一點之間空一行；每點可以多行（第一行標題、其他行說明）
       highlights: str(fd, "highlights", 3000)
@@ -247,13 +244,18 @@ export async function createRun(fd: FormData): Promise<void> {
   const themeId = str(fd, "theme_id", 40);
   if (!isUuid(themeId)) redirect("/admin/events?err=請選擇主題");
   const prev = (await sbGet<Run[]>(`activity_runs?theme_id=eq.${themeId}&select=*&order=created_at.desc&limit=1`))[0];
-  const theme = (await sbGet<Theme[]>(`activity_themes?id=eq.${themeId}&select=showcase`))[0];
+  // 第一次開課：親子系列（例：積木故事屋、節慶派對）預設親子一起、以組計
+  const theme = (await sbGet<Theme[]>(`activity_themes?id=eq.${themeId}&select=activity_id`))[0];
+  const series = theme?.activity_id
+    ? (await sbGet<{ audience: string }[]>(`activities?id=eq.${theme.activity_id}&select=audience`).catch(() => []))[0]
+    : undefined;
+  const family = series?.audience === "family";
   const row = await sbInsert<Run>("activity_runs", {
     theme_id: themeId,
     title: str(fd, "title", 80) || null,
     status: "draft",
-    who: prev?.who ?? (theme?.showcase === "kids" ? "family" : "kids"),
-    unit: prev?.unit ?? (theme?.showcase === "kids" ? "group" : "person"),
+    who: prev?.who ?? (family ? "family" : "kids"),
+    unit: prev?.unit ?? (family ? "group" : "person"),
     pay_mode: prev?.pay_mode ?? "now",
     prices: prev?.prices ?? [{ key: "p1", label: "單人", amount: 0, seats: 1 }],
     questions: prev?.questions ?? [],

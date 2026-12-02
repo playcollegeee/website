@@ -3,6 +3,7 @@ export type ActivityKind = "workshop" | "camp" | "class" | "talk" | "event";
 export type Audience = "kids" | "family" | "adult" | "all";
 export type SignupMode = "contact" | "link" | "none";
 
+// 一筆＝一個活動系列（0030 起；官網一個系列一張卡，對象 audience 只當小標籤）
 export type Activity = {
   id: string;
   title: string;
@@ -40,11 +41,4 @@ export const AUDIENCE_LABEL: Record<Audience, string> = {
   adult: "成人",
   all: "大人小孩都可以",
 };
-
-// 官網分組顯示的順序與標題
-export const AUDIENCE_GROUPS: { title: string; lead: string; audiences: Audience[] }[] = [
-  { title: "給孩子與親子", lead: "從一次體驗開始，帶著自己完成的作品回家。", audiences: ["kids", "family"] },
-  { title: "大人小孩都能參加", lead: "親子一起來，或大人自己來玩都可以。", audiences: ["all"] },
-  { title: "給大人", lead: "大人也需要動手玩：療癒、造物、親職，給自己一段專心的時間。", audiences: ["adult"] },
-];
 
