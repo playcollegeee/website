@@ -2299,11 +2299,9 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 
 /* ---------- 活動與工作坊：一個系列一張卡（2026-12-02） ---------- */
 .ser-card.is-open { border-color: var(--red); }
-.ser-open { margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--blue-soft); display: grid; gap: 12px; }
-.ser-open-h { margin: 0 !important; font-weight: 800; color: #1c6aa8; }
 .ser-run { display: grid; gap: 6px; justify-items: start; }
-.ser-run + .ser-run { padding-top: 12px; border-top: 2px dashed rgba(80, 152, 210, 0.35); }
-.ser-run h4 { margin: 0; font-size: 17px; }
+.act-badges a.act-badge { text-decoration: none; }
+.ser-run h4 { margin: 0; font-size: 20px; }
 .ser-run .hint { margin: 0; }
 .ser-run .wk-slots { width: 100%; padding-left: 0; }
 .ser-themes { margin: 12px 0 0 !important; color: var(--ink-soft); font-size: 15px; }

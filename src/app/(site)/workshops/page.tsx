@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic"; // 正在報名的名額要即時
 
-// 官網「活動與工作坊」（2026-12-02 改版）：一個系列一張卡，正在報名的場次直接顯示在系列卡片上
+// 官網「活動與工作坊」（2026-12-02 改版）：最上面「正在報名」，下面一個系列一張卡（有報名的系列標「報名中」並排前面）
 // 系列＝後台「活動系列」（activities）；主題在後台「活動報名 → 主題」選一個系列
 export default async function WorkshopsPage() {
   const [all, allRuns, campIds, gallery] = await Promise.all([
@@ -27,7 +27,6 @@ export default async function WorkshopsPage() {
   // 冬夏令營的報名在營隊頁，這裡不列（2026-11-29 使用者決定），只放一條入口
   const openRuns = allRuns.filter((r) => !campIds.has(r.run.id));
   const campOpen = allRuns.length > openRuns.length;
-  const ids = new Set(all.map((a) => a.id));
   const cards = all
     .map((a) => ({
       a,
@@ -36,10 +35,7 @@ export default async function WorkshopsPage() {
     }))
     // 有正在報名的系列排前面，其他照後台順序
     .sort((x, y) => Number(y.runs.length > 0) - Number(x.runs.length > 0));
-  // 主題還沒選系列（或系列沒顯示）的報名，放在最下面，不會漏掉
-  const otherRuns = openRuns.filter((r) => !r.theme.activity_id || !ids.has(r.theme.activity_id));
-  const firstOpen = cards.find((c) => c.runs.length > 0);
-  const openHref = firstOpen ? `#act-${firstOpen.a.id}` : otherRuns.length > 0 ? "#open-other" : null;
+  const seriesTitle = new Map(all.map((a) => [a.id, a.title]));
 
   return (
     <>
@@ -51,7 +47,7 @@ export default async function WorkshopsPage() {
           <h1>從一次體驗開始</h1>
           <p className="lead">每個系列都有新主題。在一次活動裡，從想法、設計到完成作品，帶著成就感回家。</p>
           <nav className="btn-row ser-nav" aria-label="活動系列">
-            {openHref && <a href={openHref} className="btn primary">正在報名</a>}
+            {openRuns.length > 0 && <a href="#open" className="btn primary">正在報名</a>}
             {cards.length > 1 &&
               cards.map(({ a }) => (
                 <a key={a.id} href={`#act-${a.id}`} className="btn btn-sm">
@@ -72,11 +68,44 @@ export default async function WorkshopsPage() {
         </div>
       )}
 
+      {/* 正在報名：放在最上面，一進頁面就看得到（2026-12-02 使用者要求維持原本的位置） */}
+      {openRuns.length > 0 && (
+        <section id="open" className="bg-blue">
+          <div className="container">
+            <div className="section-head">
+              <h2>正在報名</h2>
+              <p className="lead">名額有限，報名後依指示匯款，並私訊粉專「已報名」。</p>
+            </div>
+            <div className="grid cols-2">
+              {openRuns.map((r) => {
+                const cover = r.run.cover_url || r.theme.cover_url;
+                const series = r.theme.activity_id ? seriesTitle.get(r.theme.activity_id) : undefined;
+                return (
+                  <article key={r.run.id} id={`run-${r.run.id}`} className="card act-card">
+                    {cover && (
+                      <div className="card-img wk-cover">
+                        <Image src={cover} alt={`${r.theme.title}活動照片`} width={800} height={600} sizes="(max-width: 860px) 100vw, 560px" />
+                      </div>
+                    )}
+                    {series && (
+                      <p className="act-badges">
+                        <a href={`#act-${r.theme.activity_id}`} className="act-badge">{series}系列</a>
+                      </p>
+                    )}
+                    <OpenRun bundle={r} />
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="bg-yellow">
         <div className="container">
           <div className="section-head">
             <h2>活動系列</h2>
-            <p className="lead">標示「報名中」的系列可以直接選場次報名；其他系列歡迎留言詢問下一場。</p>
+            <p className="lead">每個系列都會推出新主題。標示「報名中」的系列，報名場次在上面「正在報名」；其他系列歡迎詢問下一場。</p>
           </div>
           <div className="grid cols-2">
             {cards.map((c) => (
@@ -85,28 +114,6 @@ export default async function WorkshopsPage() {
           </div>
         </div>
       </section>
-
-      {otherRuns.length > 0 && (
-        <section id="open-other" className="bg-blue">
-          <div className="container">
-            <div className="section-head">
-              <h2>其他正在報名的活動</h2>
-            </div>
-            <div className="grid cols-2">
-              {otherRuns.map((r) => (
-                <article key={r.run.id} className="card act-card">
-                  {(r.run.cover_url || r.theme.cover_url) && (
-                    <div className="card-img wk-cover">
-                      <Image src={(r.run.cover_url || r.theme.cover_url) as string} alt={`${r.theme.title}活動照片`} width={800} height={600} sizes="(max-width: 860px) 100vw, 560px" />
-                    </div>
-                  )}
-                  <OpenRun bundle={r} />
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section>
         <div className="container">
@@ -126,7 +133,7 @@ export default async function WorkshopsPage() {
   );
 }
 
-// 一個系列一張卡：照片、對象小標籤、介紹、正在報名的場次、這個系列的主題
+// 一個系列一張卡：照片、對象小標籤、介紹、這個系列的主題
 function SeriesCard({ a, runs, themes }: { a: Activity; runs: RunBundle[]; themes: Theme[] }) {
   const href = signupHref(a);
   const external = a.signup === "link";
@@ -172,15 +179,6 @@ function SeriesCard({ a, runs, themes }: { a: Activity; runs: RunBundle[]; theme
         </div>
       )}
 
-      {runs.length > 0 && (
-        <div className="ser-open">
-          <p className="ser-open-h">🔔 正在報名</p>
-          {runs.map((r) => (
-            <OpenRun key={r.run.id} bundle={r} />
-          ))}
-        </div>
-      )}
-
       {themes.length > 0 && (
         <p className="ser-themes">
           <span>這個系列的主題：</span>
@@ -196,8 +194,10 @@ function SeriesCard({ a, runs, themes }: { a: Activity; runs: RunBundle[]; theme
       <div className="btn-row act-cta">
         {isCamp ? (
           <Link href="/camp" className="btn primary">看冬夏令營</Link>
+        ) : runs.length > 0 ? (
+          // 報名場次在頁面上方「正在報名」，這裡只放一顆跳過去的按鈕，同一個活動不重複出現
+          <a href={`#run-${runs[0].run.id}`} className="btn primary">看報名場次 ↑</a>
         ) : (
-          runs.length === 0 &&
           href &&
           (external ? (
             <a href={href} className="btn primary" target="_blank" rel="noopener noreferrer">
@@ -233,7 +233,7 @@ function OpenRun({ bundle: { run, theme, slots } }: { bundle: RunBundle }) {
           </li>
         ))}
       </ul>
-      <Link href={`/signup/${run.id}`} className="btn btn-sm primary">我要報名</Link>
+      <Link href={`/signup/${run.id}`} className="btn primary">我要報名</Link>
     </div>
   );
 }
