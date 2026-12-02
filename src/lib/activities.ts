@@ -1,4 +1,5 @@
-// 官網「活動與工作坊」：優先讀資料庫 activities，讀不到就用 content.ts 的內建資料（官網不會開天窗）
+// 官網「活動與工作坊」：一筆 activities＝一個系列（0030 起），一個系列一張卡
+// 優先讀資料庫 activities，讀不到就用 content.ts 的內建資料（官網不會開天窗）
 import { programs } from "./content";
 import { authHeaders, supabaseConfig } from "./supabase";
 
@@ -9,8 +10,8 @@ function fallback(): Activity[] {
   return programs.map((p, i) => ({
     id: `builtin-${i}`,
     title: p.name,
-    kind: p.name.includes("營隊") ? "camp" : "workshop",
-    audience: p.name === "積木故事屋" ? "family" : "kids",
+    kind: "workshop",
+    audience: ["積木故事屋", "節慶派對", "小小職人"].includes(p.name) ? "family" : "kids",
     audience_text: p.audience,
     summary: p.summary,
     tags: p.tags,

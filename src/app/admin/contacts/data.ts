@@ -1,6 +1,6 @@
 // 活動名單：讀取並算出自動標籤（參加過的系列、主題、地區、階段、舊生）
 import { sbGet } from "@/lib/supabase";
-import { currentGrade, gradeLabel, SHOWCASE_LABEL, stageOf, type ContactTag, type Family, type Person } from "@/lib/eventTypes";
+import { currentGrade, gradeLabel, stageOf, type ContactTag, type Family, type Person } from "@/lib/eventTypes";
 
 export type PersonRow = Person & {
   family: Family;
@@ -38,7 +38,7 @@ export async function loadContacts(familyId?: string): Promise<{ rows: PersonRow
     : [];
   const runIds = [...new Set(bookings.map((b) => b.run_id))];
   const runs = runIds.length ? await sbGet<{ id: string; theme_id: string }[]>(`activity_runs?id=in.(${runIds.join(",")})&select=id,theme_id`) : [];
-  const themes = await sbGet<{ id: string; title: string; showcase: string; activity_id: string | null }[]>("activity_themes?select=id,title,showcase,activity_id");
+  const themes = await sbGet<{ id: string; title: string; activity_id: string | null }[]>("activity_themes?select=id,title,activity_id");
   const acts = await sbGet<{ id: string; title: string }[]>("activities?select=id,title").catch(() => []);
   const slotIds = [...new Set(bookings.map((b) => b.slot_id))];
   const slots = slotIds.length ? await sbGet<{ id: string; area: string | null }[]>(`activity_slots?id=in.(${slotIds.join(",")})&select=id,area`) : [];
@@ -65,7 +65,7 @@ export async function loadContacts(familyId?: string): Promise<{ rows: PersonRow
       const t = runTheme.get(b.run_id);
       if (t) {
         ths.add(t.title);
-        const s = (t.activity_id && actTitle.get(t.activity_id)) || (t.showcase !== "none" ? SHOWCASE_LABEL[t.showcase as "3d" | "kids"] : null);
+        const s = t.activity_id && actTitle.get(t.activity_id); // 系列（0030 起統一用 activities）
         if (s) series.add(s);
       }
       const a = slotArea.get(b.slot_id);

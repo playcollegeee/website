@@ -116,7 +116,7 @@ export default async function SignupPage({ params }: Props) {
           <p className="hint">
             有問題歡迎私訊 <a href={site.facebook} target="_blank" rel="noopener noreferrer">FB 粉專</a> 或{" "}
             <a href={site.instagram} target="_blank" rel="noopener noreferrer">IG</a>。
-            {theme.showcase !== "none" && <> 看看<Link href={`/workshops/${theme.slug}`}>這個主題的更多照片</Link>。</>}
+            {theme.in_gallery && <> 看看<Link href={`/workshops/${theme.slug}`}>這個主題的更多照片</Link>。</>}
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export default async function SignupPage({ params }: Props) {
               <h2>{run.status === "done" ? "這個活動已經結束了" : "目前沒有開放報名"}</h2>
               <p className="hint">想參加下一場嗎？</p>
               <div className="btn-row">
-                {theme.showcase !== "none" ? (
+                {theme.in_gallery ? (
                   <Link className="btn primary" href={`/workshops/${theme.slug}#interest`}>我想上這堂</Link>
                 ) : (
                   <Link className="btn primary" href="/workshops">看其他活動</Link>

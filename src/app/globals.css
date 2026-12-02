@@ -2296,3 +2296,14 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 
 .cmp-hero-pic { display: grid; gap: 6px; align-content: start; }
 .cmp-hero-pic .hint { margin: 0; max-width: 240px; }
+
+/* ---------- 活動與工作坊：一個系列一張卡（2026-12-02） ---------- */
+.ser-card.is-open { border-color: var(--red); }
+.ser-run { display: grid; gap: 6px; justify-items: start; }
+.act-badges a.act-badge { text-decoration: none; }
+.ser-run h4 { margin: 0; font-size: 20px; }
+.ser-run .hint { margin: 0; }
+.ser-run .wk-slots { width: 100%; padding-left: 0; }
+.ser-themes { margin: 12px 0 0 !important; color: var(--ink-soft); font-size: 15px; }
+.ser-themes a { font-weight: 700; }
+.ser-lead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

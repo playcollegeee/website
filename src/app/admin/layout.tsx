@@ -87,7 +87,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             items: [
               { href: "/admin/leads", label: "官網詢問", icon: "💬", badge: newLeads },
               { href: "/admin/site-sections", label: "公告與區塊開關", icon: "🎛️" },
-              { href: "/admin/activities", label: "活動卡片", icon: "🎪" },
+              { href: "/admin/activities", label: "活動系列", icon: "🎪" },
               { href: "/admin/photos", label: "官網照片", icon: "🖼️" },
             ],
           },

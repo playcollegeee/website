@@ -9,7 +9,7 @@ import { featured, site, stats, valueProps } from "@/lib/content";
 import { Quests, Ribbon } from "@/components/HomeExtras";
 import TrialCta from "@/components/TrialCta";
 import { getHeroCardCount, getSiteFlags } from "@/lib/siteFlags";
-import { AUDIENCE_LABEL, KIND_LABEL, getPublishedActivities } from "@/lib/activities";
+import { AUDIENCE_LABEL, getPublishedActivities } from "@/lib/activities";
 import { getBackdropPhotos, getPublishedPhotos } from "@/lib/sitePhotos";
 import PhotoBackdrop from "@/components/PhotoBackdrop";
 import PhotoMarquee, { fillTo } from "@/components/PhotoMarquee";
@@ -52,14 +52,14 @@ export default async function HomePage() {
   ]);
   // 快速找課程的背景：教室現場與成果紀錄裡的橫式照片
   const quizPhotos = await getBackdropPhotos();
-  // 首屏飄浮小卡：後台「活動卡片」裡有照片的活動，張數在後台「官網區塊開關」調整；點了連到活動頁的那張卡
+  // 首屏飄浮小卡：後台「活動系列」裡有照片的系列，張數在後台「官網區塊開關」調整；點了連到活動頁的那張卡
   const heroCards: HeroCard[] = activities
     .filter((a) => a.image_url)
     .slice(0, heroCount)
     .map((a) => ({
       id: a.id,
       title: a.title,
-      tag: `${AUDIENCE_LABEL[a.audience]}・${KIND_LABEL[a.kind]}`,
+      tag: AUDIENCE_LABEL[a.audience],
       image: a.image_url as string,
       href: `/workshops#act-${a.id}`,
     }));

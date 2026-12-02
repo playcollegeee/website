@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import InterestForm from "@/components/InterestForm";
 import RichText, { FlowImage, RichList } from "@/components/RichText";
-import { fmtTimes, getThemeBySlug, plainText, runTitle, SHOWCASE_LABEL } from "@/lib/events";
+import { fmtTimes, getSeriesOf, getThemeBySlug, plainText, runTitle } from "@/lib/events";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -22,6 +22,7 @@ export default async function ThemePage({ params }: Props) {
   const d = await getThemeBySlug(slug).catch(() => null);
   if (!d) notFound();
   const { theme, photos, runs } = d;
+  const series = await getSeriesOf(theme);
 
   return (
     <>
@@ -29,8 +30,7 @@ export default async function ThemePage({ params }: Props) {
         <div className="container">
           <p className="eyebrow">
             <Link href="/workshops/all">工作坊總覽</Link>
-            {theme.showcase !== "none" && <> ／ {SHOWCASE_LABEL[theme.showcase]}</>}
-            {theme.series && <> ／ {theme.series}</>}
+            {series && <> ／ <Link href={`/workshops/all#s-${series.id}`}>{series.title}</Link></>}
           </p>
           <h1>{theme.title}</h1>
           <RichText text={theme.summary} className="su-intro" />

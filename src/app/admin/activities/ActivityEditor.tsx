@@ -5,7 +5,7 @@ import { AUDIENCE_LABEL, KIND_LABEL, type Activity } from "@/lib/activityTypes";
 import { shrinkImage } from "@/lib/imageShrink";
 import type { ActResult } from "./actions";
 
-// 後台：一張活動卡片的新增／編輯表單（照片在瀏覽器先縮到 1600px 再上傳）
+// 後台：一個活動系列的新增／編輯表單（照片在瀏覽器先縮到 1600px 再上傳）
 export default function ActivityEditor({
   activity,
   save,
@@ -89,8 +89,8 @@ export default function ActivityEditor({
 
       <div className="ph-fields">
         <label className="ph-wide">
-          活動名稱
-          <input name="title" defaultValue={a?.title ?? ""} placeholder="例：樂高療癒班" maxLength={60} required />
+          系列名稱
+          <input name="title" defaultValue={a?.title ?? ""} placeholder="例：成人療癒工作坊" maxLength={60} required />
         </label>
         <label>
           對象
@@ -131,7 +131,7 @@ export default function ActivityEditor({
         <label>
           報名按鈕
           <select name="signup" value={signup} onChange={(e) => setSignup(e.target.value as Activity["signup"])}>
-            <option value="contact">帶到官網詢問表單（自動填好活動名稱）</option>
+            <option value="contact">帶到官網詢問表單（自動填好系列名稱；沒有報名中的場次時顯示）</option>
             <option value="link">外部報名連結（例：Google 表單、合作單位報名頁）</option>
             <option value="none">不顯示報名按鈕</option>
           </select>

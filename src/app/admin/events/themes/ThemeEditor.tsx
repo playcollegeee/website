@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { shrinkImage } from "@/lib/imageShrink";
-import { GRADES, SHOWCASE_LABEL, type Theme, type ThemePhoto } from "@/lib/eventTypes";
+import { GRADES, type Theme, type ThemePhoto } from "@/lib/eventTypes";
 import ActBtn from "../ActBtn";
 import RichTextarea from "../RichTextarea";
 import { addThemePhoto, clearThemeFlow, deleteTheme, setThemeFlow, deleteThemePhoto, moveThemePhoto, saveTheme, setThemeCover, type EvResult } from "../actions";
@@ -78,7 +78,7 @@ export default function ThemeEditor({ theme, activities, photos }: { theme?: The
           {t.cover_url && <img src={t.cover_url} alt="" />}
           <span>
             <strong>{t.title}</strong>
-            <span className="hint">{SHOWCASE_LABEL[t.showcase]}{t.series ? `・${t.series}` : ""}・{photos.length} 張照片{t.published ? "" : "・未顯示"}</span>
+            <span className="hint">{t.in_gallery ? "列在工作坊總覽" : "不列在總覽"}・{photos.length} 張照片{t.published ? "" : "・未顯示"}</span>
           </span>
           <span className="adm-link">{open ? "收起" : "編輯"}</span>
         </button>
@@ -97,19 +97,9 @@ export default function ThemeEditor({ theme, activities, photos }: { theme?: The
                 <input name="slug" defaultValue={t?.slug ?? ""} maxLength={60} placeholder="例：robot-figure（空白自動產生）" pattern="[a-z0-9\-]*" />
               </label>
               <label>
-                工作坊總覽分類
-                <select name="showcase" defaultValue={t?.showcase ?? "3d"}>
-                  {Object.entries(SHOWCASE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              </label>
-              <label>
-                系列（可不填）
-                <input name="series" defaultValue={t?.series ?? ""} maxLength={40} placeholder="例：小小職人系列" />
-              </label>
-              <label>
-                屬於哪個活動卡片（可不選）
+                系列（選一個）
                 <select name="activity_id" defaultValue={t?.activity_id ?? ""}>
-                  <option value="">不選</option>
+                  <option value="">不屬於任何系列（例：冬夏令營）</option>
                   {activities.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
                 </select>
               </label>
@@ -161,6 +151,10 @@ export default function ThemeEditor({ theme, activities, photos }: { theme?: The
               <label className="adm-check">
                 <input type="checkbox" name="published" defaultChecked={t?.published ?? true} />
                 顯示在官網
+              </label>
+              <label className="adm-check">
+                <input type="checkbox" name="in_gallery" defaultChecked={t?.in_gallery ?? true} />
+                列在官網「工作坊總覽」（照片與介紹，可按「我想上這堂」）
               </label>
             </div>
             <div className="ph-actions">
