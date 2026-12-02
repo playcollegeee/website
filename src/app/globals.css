@@ -2260,6 +2260,14 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
   .cp-dlg-in .cp-dlg-poster img { border-bottom: 3px solid var(--ink); }
   .cp-dlg-in .cp-dlg-poster .su-flow-hint { right: 26px; bottom: 16px; }
 }
+/* 沒有海報時的封面照片：一樣加框、圓角、底影（2026-12-02 使用者要求） */
+.cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--c); background: #fff; }
+@media (min-width: 761px) {
+  .cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { margin: 22px 0 27px 22px; top: 22px; }
+}
+@media (max-width: 760px) {
+  .cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { width: min(100% - 32px, 50dvh); margin: 56px auto 9px; }
+}
 
 /* 後台海報上傳 */
 .cmp-poster { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; margin: 12px 0; }
