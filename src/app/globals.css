@@ -2244,6 +2244,23 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 @media (max-width: 760px) {
   .cp-dlg-in.has-img .cp-dlg-img:not(.cp-dlg-poster) { width: min(100%, 50dvh); margin: 0 auto; border-bottom: 3px solid var(--ink); }
 }
+/* 詳情彈窗淡色底（跟著營隊顏色）＋海報加框，避免海報直接貼邊顯得突兀（2026-12-02 使用者要求） */
+.cp-dlg-in { background: color-mix(in srgb, var(--c) 9%, #fff); }
+.cp-dlg-in .cp-info div { background: #fff; }
+.cp-dlg-in .cp-dlg-poster { background: transparent; padding: 18px; }
+.cp-dlg-in .cp-dlg-poster img { border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--c); background: #fff; display: block; }
+.cp-dlg-in .cp-dlg-poster .su-flow-hint { right: 28px; bottom: 30px; }
+@media (min-width: 761px) {
+  .cp-dlg-in.has-img .cp-dlg-poster { border-right: 0; padding: 22px 0 22px 22px; }
+  .cp-dlg-in.has-img .cp-dlg-poster img { border-bottom: 3px solid var(--ink); }
+  .cp-dlg-in.has-img .cp-dlg-poster .su-flow-hint { right: 12px; bottom: 34px; }
+}
+@media (max-width: 760px) {
+  .cp-dlg-in .cp-dlg-poster { padding: 56px 16px 4px; }
+  .cp-dlg-in .cp-dlg-poster img { border-bottom: 3px solid var(--ink); }
+  .cp-dlg-in .cp-dlg-poster .su-flow-hint { right: 26px; bottom: 16px; }
+}
+
 /* 後台海報上傳 */
 .cmp-poster { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; margin: 12px 0; }
 .cmp-poster-img { position: relative; display: block; cursor: pointer; border-radius: 12px; overflow: hidden; background: var(--paper); aspect-ratio: 4 / 5; border: 2px dashed var(--line); }
