@@ -2336,7 +2336,8 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-strip > .ser-feat { flex-basis: calc(var(--ser-col) * 2 + var(--ser-gap)); }
 .ser-feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; border-color: var(--yellow); border-width: 3px; }
 .ser-feat-cover { margin: -8px 0 -8px -8px; }
-.ser-feat-cover img { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--paper); }
+.ser-feat-cover { display: grid; place-items: center; }
+.ser-feat-cover img { display: block; width: auto; max-width: 100%; height: auto; max-height: 480px; border-radius: 14px; background: var(--paper); }
 .ser-feat-body { display: grid; gap: 8px; align-content: start; justify-items: start; }
 .ser-feat-body p { margin: 0; }
 .ser-feat-body h3 { margin: 0; font-size: 26px; }

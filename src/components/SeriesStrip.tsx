@@ -25,7 +25,12 @@ export default function SeriesStrip({ children, label }: { children: React.React
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
+    // 一次移一張卡：找下一張（或上一張）卡片的左邊位置
+    const first = (el.children[0] as HTMLElement | undefined)?.offsetLeft ?? 0;
+    const lefts = [...el.children].map((c) => (c as HTMLElement).offsetLeft - first);
+    const x = el.scrollLeft;
+    const target = dir > 0 ? lefts.find((l) => l > x + 8) : [...lefts].reverse().find((l) => l < x - 8);
+    el.scrollTo({ left: target ?? (dir > 0 ? el.scrollWidth : 0), behavior: reduce ? "auto" : "smooth" });
   };
 
   return (
