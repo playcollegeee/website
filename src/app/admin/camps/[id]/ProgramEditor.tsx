@@ -132,7 +132,7 @@ export default function ProgramEditor({
                 <input name="grade_text" defaultValue={p.grade_text ?? ""} maxLength={40} placeholder="例：國小一～三年級" />
               </label>
               <fieldset className="ph-wide cmp-stages">
-                <legend>適合階段（家長篩選用）</legend>
+                <legend>適合階段（家長篩選用，也決定報名表能選的年級）</legend>
                 {CAMP_STAGES.map((st) => (
                   <label key={st.slug} className="ph-check">
                     <input type="checkbox" name="stages" value={st.slug} defaultChecked={p.stages.includes(st.slug)} />
