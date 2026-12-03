@@ -52,17 +52,13 @@ export default async function WorkshopsPage() {
           <p className="eyebrow">活動與工作坊</p>
           <h1>從一次體驗開始</h1>
           <p className="lead">每個系列都有新主題。在一次活動裡，從想法、設計到完成作品，帶著成就感回家。</p>
-          <nav className="btn-row ser-nav" aria-label="活動系列">
-            {openRuns.length > 0 && <a href="#open" className="btn primary">正在報名</a>}
-            {featured && <a href="#start" className="btn btn-sm">第一次來？從這裡開始</a>}
-            {cards.length > 1 &&
-              cards.map(({ a }) => (
-                <a key={a.id} href={`#act-${a.id}`} className="btn btn-sm">
-                  {a.title}
-                </a>
-              ))}
-            <Link href="/workshops/all" className="btn btn-sm">工作坊總覽</Link>
-          </nav>
+          {/* 上方只留兩顆（2026-12-03 使用者要求：系列按鈕會越來越多，改由下面的活動系列左右滑動找） */}
+          {(openRuns.length > 0 || featured) && (
+            <nav className="btn-row ser-nav" aria-label="快速前往">
+              {openRuns.length > 0 && <a href="#open" className="btn primary">正在報名</a>}
+              {featured && <a href="#start" className="btn">第一次來？從這裡開始</a>}
+            </nav>
+          )}
         </div>
       </section>
 
