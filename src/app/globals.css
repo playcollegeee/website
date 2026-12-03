@@ -2307,3 +2307,17 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-themes { margin: 12px 0 0 !important; color: var(--ink-soft); font-size: 15px; }
 .ser-themes a { font-weight: 700; }
 .ser-lead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ---------- 後台：縮網址與 QR 碼（2026-12-03） ---------- */
+.sl-h { font-size: 17px; margin: 0 0 10px; }
+.sl-box { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.sl-qr { flex: none; display: block; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px; line-height: 0; }
+.sl-qr img { display: block; }
+.sl-info { flex: 1; min-width: 220px; display: grid; gap: 8px; }
+.sl-url { font-size: 22px; font-weight: 800; color: #1c6aa8; word-break: break-all; }
+.sl-compact .sl-url { font-size: 18px; }
+.sl-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-clicks { margin: 0; }
+.sl-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+.sl-item { margin: 0; }
+.sl-item-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
