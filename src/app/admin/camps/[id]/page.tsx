@@ -20,6 +20,8 @@ import {
   PRICE_KEY_REGULAR,
   type CampSeason,
 } from "@/lib/camps";
+import { shortLinkForTarget, shortLinksForRuns } from "@/lib/shortLinks";
+import ShortLinkBox from "../../ShortLinkBox";
 import ActBtn from "../../events/ActBtn";
 import { addProgram, deleteSeason, setSeasonStatus } from "../actions";
 import SeasonForm from "./SeasonForm";
@@ -42,6 +44,10 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
     loadPrograms(s.id, false),
     sbGet<PlanOpt[]>("plans?kind=eq.camp&select=id,title,theme,start_date,end_date&order=start_date.desc.nullslast&limit=60"),
     sbGet<{ plan_id: string; season_id: string }[]>("camp_programs?plan_id=not.is.null&select=plan_id,season_id"),
+  ]);
+  const [links, seasonLink] = await Promise.all([
+    shortLinksForRuns(bundles.map((b) => b.run?.id).filter((x): x is string => !!x)),
+    shortLinkForTarget(`/camp/${s.slug}`),
   ]);
   const usedPlans = new Set(linked.map((l) => l.plan_id));
   // 可以帶入的：同年、同類（5～9 月開始算夏令營），還沒帶入過的營隊規劃
@@ -137,6 +143,23 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
       <p>
         <ActBtn run={addProgram.bind(null, s.id)} label="＋ 手動新增營隊（不從課程規劃帶入）" />
       </p>
+
+      <h2 className="ph-h">縮網址與 QR 碼（做海報用）</h2>
+      <div className="adm-panel">
+        <h3 className="sl-h">這一季的營隊頁（放總海報）</h3>
+        <ShortLinkBox link={seasonLink} name={s.title} />
+      </div>
+      <div className="sl-list">
+        {bundles.map((b) => (
+          <div key={b.program.id} className="adm-panel sl-item">
+            <div className="sl-item-head">
+              <strong>{b.program.title}</strong>
+              <span className="hint">梯次報名頁</span>
+            </div>
+            {b.run ? <ShortLinkBox link={links.get(b.run.id)} name={b.program.title} compact /> : <p className="hint">這個營隊還沒有連到報名，先「從課程規劃帶入」或到活動報名開課。</p>}
+          </div>
+        ))}
+      </div>
 
       <h2 className="ph-h">頁面內容與設定</h2>
       <SeasonForm season={s} programCovers={bundles.filter((b) => b.program.published && b.program.cover_url).length} />

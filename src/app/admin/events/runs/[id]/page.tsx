@@ -18,6 +18,8 @@ import {
   WHO_LABEL,
   PAY_MODE_LABEL,
 } from "@/lib/events";
+import { shortLinksForRuns } from "@/lib/shortLinks";
+import ShortLinkBox from "../../../ShortLinkBox";
 import ActBtn from "../../ActBtn";
 import { deleteRun, saveRun, saveSlot, setRunStatus } from "../../actions";
 import { buildQueue, loadRunDetail } from "../../data";
@@ -35,7 +37,7 @@ export default async function RunPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { edit } = await searchParams;
   if (!isUuid(id)) notFound();
-  const [d, settings] = await Promise.all([loadRunDetail(id), getSettings()]);
+  const [d, settings, short] = await Promise.all([loadRunDetail(id), getSettings(), shortLinksForRuns([id])]);
   if (!d) notFound();
   const { run, theme, slots, bookings } = d;
   const title = runTitle(run, theme);
@@ -68,14 +70,12 @@ export default async function RunPage({ params, searchParams }: Props) {
         主題：{theme.title}・{WHO_LABEL[run.who]}・名額算「{unitLabel}」・{PAY_MODE_LABEL[run.pay_mode]}
         {run.prices.length > 0 && <>・{run.prices.map((p) => `${p.label} $${money(p.amount)}`).join("、")}</>}
       </p>
-      {run.status !== "draft" && (
-        <div className="adm-panel ev-share">
-          <span>報名網址（放海報、廣告、貼文）：</span>
-          <code>{publicUrl}</code>
-          <CopyButton text={publicUrl} label="複製網址" />
-          <span className="hint">QR Code 可以用 Canva 或手機把這個網址轉成圖片。</span>
-        </div>
-      )}
+      <div className="adm-panel">
+        <h2 className="sl-h">報名縮網址與 QR 碼（放海報、廣告、貼文）</h2>
+        {run.status === "draft" && <p className="hint">還沒開放報名：可以先下載 QR 碼做海報，開放報名前掃到的人會看到「目前沒有開放報名」。</p>}
+        <ShortLinkBox link={short.get(run.id)} name={title} />
+        <p className="hint">原本的長網址：<code>{publicUrl}</code></p>
+      </div>
       {!settings.bank?.trim() && <p className="adm-warn">⚠ 還沒有填匯款資訊，家長報名後看不到匯款帳號。請到 <Link href="/admin/events/settings">活動報名設定</Link> 填寫。</p>}
 
       <div className="ev-stats">

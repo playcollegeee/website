@@ -56,6 +56,7 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
         <h1>活動報名</h1>
         <div className="adm-actions">
           <Link className="btn btn-sm primary" href="/admin/events/messages">💬 要傳的私訊{queue.length > 0 ? `（${queue.length}）` : ""}</Link>
+          <Link className="btn btn-sm" href="/admin/events/links">🔗 縮網址與 QR 碼</Link>
           <Link className="btn btn-sm" href="/admin/events/themes">主題與工作坊總覽</Link>
           <Link className="btn btn-sm" href="/admin/events/interests">我想上這堂{interests.length > 0 ? `（${interests.length}）` : ""}</Link>
           <Link className="btn btn-sm" href="/admin/contacts">活動名單</Link>
