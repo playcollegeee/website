@@ -20,6 +20,7 @@ import {
   PRICE_KEY_REGULAR,
   SEASON_LABEL,
   fmtDays,
+  stageGradeRange,
   type CampPhoto,
   type CampProgram,
   type CampSeason,
@@ -236,6 +237,7 @@ async function createSignup(staffId: string, s: CampSeason, p: CampProgram, plan
     summary: p.tagline,
     highlights: p.highlights,
     audience_text: p.grade_text,
+    ...stageGradeRange(p.stages ?? []), // 報名表的年級選項跟著勾選的階段
     duration_text: days.length ? `${days.length} 天全天（${CAMP_SLOTS[0].time.split("–")[0]}–${CAMP_SLOTS[1].time.split("–")[1]}）` : null,
     includes_text: p.takeaway ? `帶回作品：${p.takeaway}` : null,
     cover_url: p.cover_url,
@@ -398,6 +400,7 @@ export async function saveProgram(fd: FormData): Promise<CampResult> {
           summary: fields.tagline,
           highlights: fields.highlights,
           audience_text: fields.grade_text,
+          ...stageGradeRange(stages), // 報名表的年級選項跟著勾選的階段（例：玩樂以上＝小三以上）
           includes_text: fields.takeaway ? `帶回作品：${fields.takeaway}` : null,
           ...(up ? { cover_url: up.url } : {}),
         });

@@ -123,12 +123,22 @@ export const MAJOR_INFO: Record<CampMajor, { label: string; short: string; color
 
 // 五階段（與 content.ts 的 levels 一致，不可自行更改）
 export const CAMP_STAGES = [
-  { slug: "wanbao", name: "玩寶", grades: "幼幼～大班" },
-  { slug: "wantong", name: "玩童", grades: "小一～小二" },
-  { slug: "wanle", name: "玩樂", grades: "小三～小五" },
-  { slug: "wanchuang", name: "玩創", grades: "小六～國二" },
-  { slug: "wanjia", name: "玩家", grades: "國三以上" },
+  { slug: "wanbao", name: "玩寶", grades: "幼幼～大班", min: -3, max: 0 },
+  { slug: "wantong", name: "玩童", grades: "小一～小二", min: 1, max: 2 },
+  { slug: "wanle", name: "玩樂", grades: "小三～小五", min: 3, max: 5 },
+  { slug: "wanchuang", name: "玩創", grades: "小六～國二", min: 6, max: 8 },
+  { slug: "wanjia", name: "玩家", grades: "國三以上", min: 9, max: 12 },
 ] as const;
+
+// 營隊勾選的階段 → 報名表的年級範圍（年級：-3 幼幼…0 大班、1–6 小一～小六、7–9 國中、10–12 高中）
+// 沒勾階段＝不限；最低是幼幼或最高是高三時存空白（不限）
+export function stageGradeRange(stages: readonly string[]): { grade_min: number | null; grade_max: number | null } {
+  const picked = CAMP_STAGES.filter((c) => stages.includes(c.slug));
+  if (!picked.length) return { grade_min: null, grade_max: null };
+  const min = Math.min(...picked.map((c) => c.min));
+  const max = Math.max(...picked.map((c) => c.max));
+  return { grade_min: min <= -3 ? null : min, grade_max: max >= 12 ? null : max };
+}
 export const STAGE_NAME: Record<string, string> = Object.fromEntries(CAMP_STAGES.map((s) => [s.slug, s.name]));
 
 export const MENU_MODE_LABEL: Record<MenuMode, string> = {
