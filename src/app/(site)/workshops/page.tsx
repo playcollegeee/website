@@ -42,6 +42,9 @@ export default async function WorkshopsPage() {
   // 主打入門（後台「活動主題」設定）：系列最前面一張大卡片，所屬系列的卡片改成「入門 → 進階」
   const featuredRuns = featured ? openRuns.filter((r) => r.theme.id === featured.id) : [];
   const featuredSeries = featured?.activity_id ? seriesTitle.get(featured.activity_id) : undefined;
+  // 主打的場次已經在主打區塊，「正在報名」不再重複列（2026-12-03 使用者：主打不要跟系列混在一起）
+  const featuredRunIds = new Set(featuredRuns.map((r) => r.run.id));
+  const otherRuns = openRuns.filter((r) => !featuredRunIds.has(r.run.id));
 
   return (
     <>
@@ -53,7 +56,8 @@ export default async function WorkshopsPage() {
           <h1>從一次體驗開始</h1>
           <p className="lead">每個系列都有新主題。在一次活動裡，從想法、設計到完成作品，帶著成就感回家。</p>
           <nav className="btn-row ser-nav" aria-label="活動系列">
-            {openRuns.length > 0 && <a href="#open" className="btn primary">正在報名</a>}
+            {featured && <a href="#start" className="btn primary">第一次來？從這裡開始</a>}
+            {otherRuns.length > 0 && <a href="#open" className={`btn ${featured ? "btn-sm" : "primary"}`}>正在報名</a>}
             {cards.length > 1 &&
               cards.map(({ a }) => (
                 <a key={a.id} href={`#act-${a.id}`} className="btn btn-sm">
@@ -74,8 +78,17 @@ export default async function WorkshopsPage() {
         </div>
       )}
 
-      {/* 正在報名：放在最上面，一進頁面就看得到（2026-12-02 使用者要求維持原本的位置） */}
-      {openRuns.length > 0 && (
+      {/* 主打入門：自己一個區塊、一張大卡，不放在系列的左右滑動裡（2026-12-03 使用者要求） */}
+      {featured && (
+        <section id="start" className="ser-feat-sec">
+          <div className="container">
+            <FeaturedCard theme={featured} runs={featuredRuns} series={featuredSeries} />
+          </div>
+        </section>
+      )}
+
+      {/* 正在報名：放在最上面，一進頁面就看得到（2026-12-02 使用者要求維持原本的位置）；主打的場次不重複列 */}
+      {otherRuns.length > 0 && (
         <section id="open" className="bg-blue">
           <div className="container">
             <div className="section-head">
@@ -83,7 +96,7 @@ export default async function WorkshopsPage() {
               <p className="lead">名額有限，報名後依指示匯款，並私訊粉專「已報名」。</p>
             </div>
             <div className="grid cols-2">
-              {openRuns.map((r) => {
+              {otherRuns.map((r) => {
                 const cover = r.run.cover_url || r.theme.cover_url;
                 const series = r.theme.activity_id ? seriesTitle.get(r.theme.activity_id) : undefined;
                 return (
@@ -111,10 +124,9 @@ export default async function WorkshopsPage() {
         <div className="container">
           <div className="section-head">
             <h2>活動系列</h2>
-            <p className="lead">每個系列都會推出新主題，往右滑看更多。標示「報名中」的系列，報名場次在上面「正在報名」；其他系列歡迎詢問下一場。</p>
+            <p className="lead">每個系列都會推出新主題，往右滑看更多。標示「報名中」的系列可以直接看報名場次；其他系列歡迎詢問下一場。</p>
           </div>
           <SeriesStrip label="活動系列">
-            {featured && <FeaturedCard theme={featured} runs={featuredRuns} series={featuredSeries} />}
             {cards.map((c) => (
               <SeriesCard key={c.a.id} {...c} featured={featured && featured.activity_id === c.a.id ? featured : null} />
             ))}
@@ -282,7 +294,7 @@ function FeaturedCard({ theme, runs, series }: { theme: Theme; runs: RunBundle[]
         )}
         {runs.length > 0 ? (
           runs.map((r) => (
-            <div key={r.run.id} className="ser-feat-run">
+            <div key={r.run.id} id={`run-${r.run.id}`} className="ser-feat-run">
               {runs.length > 1 && <h4>{runTitle(r.run, r.theme)}</h4>}
               <ul className="wk-slots">
                 {r.slots.map((s) => (

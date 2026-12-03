@@ -2337,13 +2337,14 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-strip-btn:disabled { opacity: 0.3; cursor: default; }
 @media (max-width: 860px) {
   .ser-strip-wrap { --ser-gap: 14px; --ser-col: 84%; }
-  .ser-strip { align-items: flex-start; } /* 主打卡比較高，其他卡不要跟著拉長留白 */
   .ser-strip-nav { display: none; } /* 手機用手指滑 */
 }
 @media (prefers-reduced-motion: reduce) { .ser-strip { scroll-behavior: auto; } }
 
 /* 主打入門大卡片：寬度跨兩欄（手機全寬），封面照原比例不裁切 */
-.ser-strip > .ser-feat { flex-basis: calc(var(--ser-col) * 2 + var(--ser-gap)); }
+/* 主打入門自己一個區塊（不在系列滑動裡），系列卡大小一致 */
+.ser-feat-sec { padding-top: 32px; padding-bottom: 32px; }
+.ser-feat { box-shadow: var(--shadow); }
 .ser-feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; border-color: var(--yellow); border-width: 3px; }
 .ser-feat-cover { margin: -8px 0 -8px -8px; }
 .ser-feat-cover { display: grid; place-items: center; }
@@ -2358,7 +2359,6 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-feat-run .wk-slots { width: 100%; }
 .ser-feat-more { font-weight: 800; color: #1c6aa8; min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 860px) {
-  .ser-strip > .ser-feat { flex-basis: 100%; }
   .ser-feat { grid-template-columns: 1fr; }
   .ser-feat-cover { margin: -8px -8px 0; }
 }
