@@ -1272,6 +1272,8 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 .wk-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: transform 0.2s; }
 .wk-card:hover { transform: translateY(-3px); }
 .wk-cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+/* 正在報名：海報照原比例完整顯示，不裁切（2026-12-03 使用者要求） */
+#open .wk-cover img { aspect-ratio: auto; height: auto; object-fit: contain; }
 .wk-open { background: var(--red) !important; border-color: var(--red) !important; color: #fff !important; }
 .wk-more { margin-top: auto; padding-top: 8px; font-weight: 800; color: #1c6aa8; }
 .wk-photos-sec { padding-top: 0; }
