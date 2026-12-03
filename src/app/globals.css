@@ -1272,6 +1272,9 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 .wk-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; transition: transform 0.2s; }
 .wk-card:hover { transform: translateY(-3px); }
 .wk-cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+/* 正在報名：海報照原比例完整顯示，不裁切（2026-12-03 使用者要求） */
+#open .card .card-img.wk-cover { aspect-ratio: auto; }
+#open .card .card-img.wk-cover img { display: block; aspect-ratio: auto; height: auto; object-fit: contain; }
 .wk-open { background: var(--red) !important; border-color: var(--red) !important; color: #fff !important; }
 .wk-more { margin-top: auto; padding-top: 8px; font-weight: 800; color: #1c6aa8; }
 .wk-photos-sec { padding-top: 0; }
@@ -1418,7 +1421,7 @@ details.pln-meet-new > summary { cursor: pointer; font-weight: 700; }
 }
 /* 手指點擊區至少 44px（手機與平板） */
 @media (max-width: 860px) {
-  .btn-sm { min-height: 44px; }
+  .btn-sm { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } /* 文字上下置中 */
   .ac-swatch { width: 44px; height: 44px; }
   .ac-chip { min-height: 44px; padding: 4px 16px; font-size: 15px; }
   .ac-lessons .btn { min-width: 44px; }
@@ -2342,6 +2345,8 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 @media (prefers-reduced-motion: reduce) { .ser-strip { scroll-behavior: auto; } }
 
 /* 主打入門大卡片：寬度跨兩欄（手機全寬），封面照原比例不裁切 */
+/* 活動頁上方按鈕：同一排高度一樣、文字上下左右置中（2026-12-03 使用者要求） */
+.ser-nav .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 /* 主打入門自己一個區塊（不在系列滑動裡），系列卡大小一致 */
 .ser-feat-sec { padding-top: 32px; padding-bottom: 32px; }
 .ser-feat { box-shadow: var(--shadow); }
