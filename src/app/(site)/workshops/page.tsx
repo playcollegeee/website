@@ -52,13 +52,12 @@ export default async function WorkshopsPage() {
           <p className="eyebrow">活動與工作坊</p>
           <h1>從一次體驗開始</h1>
           <p className="lead">每個系列都有新主題。在一次活動裡，從想法、設計到完成作品，帶著成就感回家。</p>
-          {/* 上方只留兩顆（2026-12-03 使用者要求：系列按鈕會越來越多，改由下面的活動系列左右滑動找） */}
-          {(openRuns.length > 0 || featured) && (
-            <nav className="btn-row ser-nav" aria-label="快速前往">
-              {openRuns.length > 0 && <a href="#open" className="btn primary">正在報名</a>}
-              {featured && <a href="#start" className="btn">第一次來？從這裡開始</a>}
-            </nav>
-          )}
+          {/* 上方只留正在報名、第一次來、工作坊總覽三顆（2026-12-03 使用者要求：系列按鈕會越來越多，改由下面的活動系列左右滑動找） */}
+          <nav className="btn-row ser-nav" aria-label="快速前往">
+            {openRuns.length > 0 && <a href="#open" className="btn primary">正在報名</a>}
+            {featured && <a href="#start" className="btn">第一次來？從這裡開始</a>}
+            <Link href="/workshops/all" className="btn">工作坊總覽</Link>
+          </nav>
         </div>
       </section>
 
