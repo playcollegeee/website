@@ -124,7 +124,7 @@ export default async function WorkshopsPage() {
         <div className="container">
           <div className="section-head">
             <h2>活動系列</h2>
-            <p className="lead">每個系列都會推出新主題，往右滑看更多。標示「報名中」的系列，報名場次在上面「正在報名」；其他系列歡迎詢問下一場。</p>
+            <p className="lead">每個系列都會推出新主題，往右滑看更多。標示「報名中」的系列可以直接看報名場次；其他系列歡迎詢問下一場。</p>
           </div>
           <SeriesStrip label="活動系列">
             {cards.map((c) => (
