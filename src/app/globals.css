@@ -1418,7 +1418,7 @@ details.pln-meet-new > summary { cursor: pointer; font-weight: 700; }
 }
 /* 手指點擊區至少 44px（手機與平板） */
 @media (max-width: 860px) {
-  .btn-sm { min-height: 44px; }
+  .btn-sm { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } /* 文字上下置中 */
   .ac-swatch { width: 44px; height: 44px; }
   .ac-chip { min-height: 44px; padding: 4px 16px; font-size: 15px; }
   .ac-lessons .btn { min-width: 44px; }
@@ -2342,6 +2342,8 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 @media (prefers-reduced-motion: reduce) { .ser-strip { scroll-behavior: auto; } }
 
 /* 主打入門大卡片：寬度跨兩欄（手機全寬），封面照原比例不裁切 */
+/* 活動頁上方按鈕：同一排高度一樣、文字上下左右置中（2026-12-03 使用者要求） */
+.ser-nav .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 /* 主打入門自己一個區塊（不在系列滑動裡），系列卡大小一致 */
 .ser-feat-sec { padding-top: 32px; padding-bottom: 32px; }
 .ser-feat { box-shadow: var(--shadow); }
