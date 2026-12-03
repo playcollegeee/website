@@ -2328,6 +2328,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-strip-btn:disabled { opacity: 0.3; cursor: default; }
 @media (max-width: 860px) {
   .ser-strip-wrap { --ser-gap: 14px; --ser-col: 84%; }
+  .ser-strip { align-items: flex-start; } /* 主打卡比較高，其他卡不要跟著拉長留白 */
   .ser-strip-nav { display: none; } /* 手機用手指滑 */
 }
 @media (prefers-reduced-motion: reduce) { .ser-strip { scroll-behavior: auto; } }
