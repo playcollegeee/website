@@ -130,7 +130,7 @@ export default function SeasonForm({ season: s, programCovers }: { season: CampS
             早鳥說明（不寫金額，例：12/15 前完成報名享早鳥優惠，詳見報名頁）
             <input name="early_text" defaultValue={s.early_text ?? ""} maxLength={80} />
           </label>
-          <p className="hint ph-wide">頁面只在發布後才會出現在選單。早鳥的折扣請在「活動報名」的方案裡設定（例如加一個「早鳥」方案）。</p>
+          <p className="hint ph-wide">頁面只在發布後才會出現在選單。早鳥價和正常價格在下面每個營隊的「💰 報名價格」填；過了早鳥截止日，報名頁會自動改收正常價格。</p>
         </div>
       </fieldset>
 

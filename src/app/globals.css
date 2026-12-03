@@ -1943,6 +1943,15 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cp-bring { list-style: none; padding: 0 !important; display: flex; flex-wrap: wrap; gap: 8px; }
 .cp-bring li { background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 4px 14px; font-weight: 700; color: var(--ink); }
 .cp-pre { white-space: pre-line; }
+/* 後台冬夏令營：報名總覽（2026-12-03） */
+.cmp-stats-wrap { overflow-x: auto; }
+.cmp-stats { width: 100%; border-collapse: collapse; font-size: 15px; white-space: nowrap; }
+.cmp-stats th, .cmp-stats td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.cmp-stats thead th { font-size: 13px; color: var(--ink-soft); }
+.cmp-stats tbody th { font-weight: 800; }
+/* Google 地圖連結（2026-12-03） */
+.cp-map { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; min-height: 40px; }
+.cp-map-inline { font-weight: 700; white-space: nowrap; }
 .cp-faq-group { max-width: 820px; margin: 0 0 22px; }
 .cp-faq-group h3 { font-size: 16px; color: var(--ink-soft); margin-bottom: 8px; }
 .cp-faq details { background: #fff; border: 2px solid var(--line); border-radius: 14px; margin-bottom: 8px; }

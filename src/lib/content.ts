@@ -10,11 +10,16 @@ export const site = {
   city: "台中",
   // 教室地址（2026-11-19 確認是 238 巷）：結構化資料、隱私權政策用
   address: { region: "台中市", locality: "北屯區", street: "四平路238巷15號", postal: "406" },
+  // Google 地圖搜尋字（2026-12-03 使用者決定）：立案審核、招牌掛上前先用社區名稱；之後改成「玩學院」即可
+  mapQuery: "台中市北屯區 太府天寶B區",
   email: "playcollegeee@gmail.com",
   line: "", // TODO: LINE 官方帳號連結
   facebook: "https://www.facebook.com/profile.php?id=61578868228214",
   instagram: "https://www.instagram.com/play_collegeee/",
 };
+
+/** 教室的 Google 地圖連結（用 site.mapQuery 搜尋） */
+export const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`;
 
 export type Level = {
   slug: string;

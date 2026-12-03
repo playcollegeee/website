@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import PhotoMarquee, { fillTo } from "@/components/PhotoMarquee";
-import { site } from "@/lib/content";
+import { mapUrl, site } from "@/lib/content";
 import {
+  CAMP_PROMISE,
   CAMP_STAGES,
   SEASON_LABEL,
   cropStyle,
@@ -61,6 +62,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
               {stagesUsed.length > 0 && (
                 <li><span aria-hidden="true">🧒</span>{stagesUsed.map((x) => `${x.name}`).join("、")}</li>
               )}
+              <li><span aria-hidden="true">👩‍🏫</span>{CAMP_PROMISE}</li>
             </ul>
             <div className="btn-row">
               <a href="#camps" className="btn primary">看營隊{anyOpen ? "・立即報名" : ""}</a>
@@ -186,32 +188,30 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
       </section>
 
       {/* 7. 準備與接送 */}
-      {(bring.length > 0 || (s.pickup && !isPending(s.pickup))) && (
-        <section className="cp-prep bg-green">
-          <div className="container">
-            <div className="section-head">
-              <p className="eyebrow">BEFORE CAMP</p>
-              <h2>出發前的準備</h2>
-            </div>
-            <div className="grid cols-2">
-              {bring.length > 0 && (
-                <div className="card">
-                  <h3>🎒 要帶什麼</h3>
-                  <ul className="cp-bring">
-                    {bring.map((b) => <li key={b}>{b}</li>)}
-                  </ul>
-                </div>
-              )}
-              {s.pickup && !isPending(s.pickup) && (
-                <div className="card">
-                  <h3>📍 地點與接送</h3>
-                  <p className="cp-pre">{s.pickup}</p>
-                </div>
-              )}
+      {/* 地點卡一定顯示（至少有 Google 地圖連結） */}
+      <section className="cp-prep bg-green">
+        <div className="container">
+          <div className="section-head">
+            <p className="eyebrow">BEFORE CAMP</p>
+            <h2>出發前的準備</h2>
+          </div>
+          <div className="grid cols-2">
+            {bring.length > 0 && (
+              <div className="card">
+                <h3>🎒 要帶什麼</h3>
+                <ul className="cp-bring">
+                  {bring.map((b) => <li key={b}>{b}</li>)}
+                </ul>
+              </div>
+            )}
+            <div className="card">
+              <h3>📍 地點與接送</h3>
+              {s.pickup && !isPending(s.pickup) && <p className="cp-pre">{s.pickup}</p>}
+              <a className="btn btn-sm cp-map" href={mapUrl} target="_blank" rel="noopener noreferrer">🗺️ 用 Google 地圖導航 ↗</a>
             </div>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* 8. 家長 Q&A */}
       {faq.length > 0 && (
