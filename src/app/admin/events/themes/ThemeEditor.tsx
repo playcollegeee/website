@@ -5,10 +5,22 @@ import { shrinkImage } from "@/lib/imageShrink";
 import { GRADES, type Theme, type ThemePhoto } from "@/lib/eventTypes";
 import ActBtn from "../ActBtn";
 import RichTextarea from "../RichTextarea";
-import { addThemePhoto, clearThemeFlow, deleteTheme, setThemeFlow, deleteThemePhoto, moveThemePhoto, saveTheme, setThemeCover, type EvResult } from "../actions";
+import { addThemePhoto, setFeaturedTheme, clearThemeFlow, deleteTheme, setThemeFlow, deleteThemePhoto, moveThemePhoto, saveTheme, setThemeCover, type EvResult } from "../actions";
 
 // 後台：一個主題的介紹＋照片管理（照片在瀏覽器縮到 1600px 再一張一張上傳）
-export default function ThemeEditor({ theme, activities, photos }: { theme?: Theme; activities: { id: string; title: string }[]; photos: ThemePhoto[] }) {
+export default function ThemeEditor({
+  theme,
+  activities,
+  photos,
+  featured = false,
+  hasFeatured = false,
+}: {
+  theme?: Theme;
+  activities: { id: string; title: string }[];
+  photos: ThemePhoto[];
+  featured?: boolean; // 這個主題是主打入門
+  hasFeatured?: boolean; // 已經有其他主題是主打（設這個會取代它）
+}) {
   const t = theme;
   const formRef = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(!t);
@@ -78,10 +90,24 @@ export default function ThemeEditor({ theme, activities, photos }: { theme?: The
           {t.cover_url && <img src={t.cover_url} alt="" />}
           <span>
             <strong>{t.title}</strong>
+            {featured && <span className="ev-feat-tag">★ 主打入門</span>}
             <span className="hint">{t.in_gallery ? "列在工作坊總覽" : "不列在總覽"}・{photos.length} 張照片{t.published ? "" : "・未顯示"}</span>
           </span>
           <span className="adm-link">{open ? "收起" : "編輯"}</span>
         </button>
+      )}
+      {t && (
+        <div className="ev-feat-row">
+          {featured ? (
+            <ActBtn run={() => setFeaturedTheme(null)} label="取消主打入門" ask="取消後官網「活動系列」最前面的大卡片會拿掉，確定？" />
+          ) : (
+            <ActBtn
+              run={() => setFeaturedTheme(t.id)}
+              label="★ 設為主打入門"
+              ask={hasFeatured ? "全站只能有一個主打入門，會取代目前的主打，確定？" : undefined}
+            />
+          )}
+        </div>
       )}
       {open && (
         <>

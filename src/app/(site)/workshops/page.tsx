@@ -4,7 +4,9 @@ import { pageBackdrops } from "@/lib/content";
 import Image from "next/image";
 import Link from "next/link";
 import { AUDIENCE_LABEL, getPublishedActivities, signupHref, type Activity } from "@/lib/activities";
-import { fmtTimes, getGalleryThemes, getOpenRuns, runTitle, type RunBundle, type Theme } from "@/lib/events";
+import { fmtTimes, getGalleryThemes, getOpenRuns, plainText, runTitle, type RunBundle, type Theme } from "@/lib/events";
+import { getFeaturedTheme } from "@/lib/featured";
+import SeriesStrip from "@/components/SeriesStrip";
 import { campRunIds } from "@/lib/camps";
 
 export const metadata: Metadata = {
@@ -18,11 +20,12 @@ export const dynamic = "force-dynamic"; // 正在報名的名額要即時
 // 官網「活動與工作坊」（2026-12-02 改版）：最上面「正在報名」，下面一個系列一張卡（有報名的系列標「報名中」並排前面）
 // 系列＝後台「活動系列」（activities）；主題在後台「活動報名 → 主題」選一個系列
 export default async function WorkshopsPage() {
-  const [all, allRuns, campIds, gallery] = await Promise.all([
+  const [all, allRuns, campIds, gallery, featured] = await Promise.all([
     getPublishedActivities(),
     getOpenRuns().catch(() => []),
     campRunIds(),
     getGalleryThemes(),
+    getFeaturedTheme(),
   ]);
   // 冬夏令營的報名在營隊頁，這裡不列（2026-11-29 使用者決定），只放一條入口
   const openRuns = allRuns.filter((r) => !campIds.has(r.run.id));
@@ -36,6 +39,9 @@ export default async function WorkshopsPage() {
     // 有正在報名的系列排前面，其他照後台順序
     .sort((x, y) => Number(y.runs.length > 0) - Number(x.runs.length > 0));
   const seriesTitle = new Map(all.map((a) => [a.id, a.title]));
+  // 主打入門（後台「活動主題」設定）：系列最前面一張大卡片，所屬系列的卡片改成「入門 → 進階」
+  const featuredRuns = featured ? openRuns.filter((r) => r.theme.id === featured.id) : [];
+  const featuredSeries = featured?.activity_id ? seriesTitle.get(featured.activity_id) : undefined;
 
   return (
     <>
@@ -105,13 +111,14 @@ export default async function WorkshopsPage() {
         <div className="container">
           <div className="section-head">
             <h2>活動系列</h2>
-            <p className="lead">每個系列都會推出新主題。標示「報名中」的系列，報名場次在上面「正在報名」；其他系列歡迎詢問下一場。</p>
+            <p className="lead">每個系列都會推出新主題，往右滑看更多。標示「報名中」的系列，報名場次在上面「正在報名」；其他系列歡迎詢問下一場。</p>
           </div>
-          <div className="grid cols-2">
+          <SeriesStrip label="活動系列">
+            {featured && <FeaturedCard theme={featured} runs={featuredRuns} series={featuredSeries} />}
             {cards.map((c) => (
-              <SeriesCard key={c.a.id} {...c} />
+              <SeriesCard key={c.a.id} {...c} featured={featured && featured.activity_id === c.a.id ? featured : null} />
             ))}
-          </div>
+          </SeriesStrip>
         </div>
       </section>
 
@@ -134,7 +141,8 @@ export default async function WorkshopsPage() {
 }
 
 // 一個系列一張卡：照片、對象小標籤、介紹、這個系列的主題
-function SeriesCard({ a, runs, themes }: { a: Activity; runs: RunBundle[]; themes: Theme[] }) {
+function SeriesCard({ a, runs, themes, featured }: { a: Activity; runs: RunBundle[]; themes: Theme[]; featured: Theme | null }) {
+  const advanced = featured ? themes.filter((t) => t.id !== featured.id) : themes;
   const href = signupHref(a);
   const external = a.signup === "link";
   const isCamp = a.kind === "camp"; // 冬夏令營維持獨立，按鈕帶到營隊頁
@@ -179,7 +187,31 @@ function SeriesCard({ a, runs, themes }: { a: Activity; runs: RunBundle[]; theme
         </div>
       )}
 
-      {themes.length > 0 && (
+      {featured ? (
+        // 有主打入門的系列：① 入門（主打）→ ② 進階（同系列其他主題）
+        <ol className="ser-path">
+          <li>
+            <span className="ser-step">① 入門</span>
+            <Link href={`/workshops/${featured.slug}`}>
+              {featured.title}
+              {featured.duration_text && `・${featured.duration_text}`}
+            </Link>
+          </li>
+          {advanced.length > 0 && (
+            <li>
+              <span className="ser-step adv">② 進階</span>
+              <span>
+                {advanced.map((t, i) => (
+                  <span key={t.id}>
+                    {i > 0 && "、"}
+                    <Link href={`/workshops/${t.slug}`}>{t.title}</Link>
+                  </span>
+                ))}
+              </span>
+            </li>
+          )}
+        </ol>
+      ) : themes.length > 0 && (
         <p className="ser-themes">
           <span>這個系列的主題：</span>
           {themes.map((t, i) => (
@@ -214,6 +246,61 @@ function SeriesCard({ a, runs, themes }: { a: Activity; runs: RunBundle[]; theme
             看照片與介紹
           </Link>
         )}
+      </div>
+    </article>
+  );
+}
+
+// 主打入門大卡片：第一次來就從這裡開始（比系列卡寬，手機全寬）；不寫價格，報名頁才有
+function FeaturedCard({ theme, runs, series }: { theme: Theme; runs: RunBundle[]; series?: string }) {
+  const intro = plainText(theme.summary);
+  return (
+    <article className="card act-card ser-feat">
+      {theme.cover_url && (
+        <div className="ser-feat-cover">
+          <Image src={theme.cover_url} alt={`${theme.title}活動照片`} width={1200} height={900} sizes="(max-width: 860px) 90vw, 560px" />
+        </div>
+      )}
+      <div className="ser-feat-body">
+        <p className="ser-feat-eyebrow">
+          第一次來就從這裡開始
+          {series && <span className="act-badge">{series}系列</span>}
+        </p>
+        <h3>{theme.title}</h3>
+        {intro && <p className="ser-feat-sum">{intro}</p>}
+        {theme.audience_text && (
+          <p>
+            <strong>適合對象：</strong>
+            {theme.audience_text}
+          </p>
+        )}
+        {theme.duration_text && (
+          <p>
+            <strong>時間長度：</strong>
+            {theme.duration_text}
+          </p>
+        )}
+        {runs.length > 0 ? (
+          runs.map((r) => (
+            <div key={r.run.id} className="ser-feat-run">
+              {runs.length > 1 && <h4>{runTitle(r.run, r.theme)}</h4>}
+              <ul className="wk-slots">
+                {r.slots.map((s) => (
+                  <li key={s.id}>
+                    <strong>{s.label}</strong> {fmtTimes(s.times)}
+                    <span className={`su-left ${s.left <= 0 ? "full" : ""}`}>{s.left <= 0 ? "額滿・可候補" : s.left <= 3 ? `剩 ${s.left}` : "可報名"}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href={`/signup/${r.run.id}`} className="btn primary">我要報名</Link>
+            </div>
+          ))
+        ) : (
+          <div className="btn-row">
+            <Link href={`/workshops/${theme.slug}`} className="btn primary">我想上這堂</Link>
+          </div>
+        )}
+        <Link href={`/workshops/${theme.slug}`} className="ser-feat-more">看課程介紹 →</Link>
       </div>
     </article>
   );

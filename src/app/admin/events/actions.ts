@@ -2,6 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { OPEN_RUNS_TAG } from "@/lib/siteNotice";
+import { SITE_FLAGS_TAG } from "@/lib/siteFlags";
+import { FEATURED_KEY } from "@/lib/featured";
 import { redirect } from "next/navigation";
 import { actorOf, requireStaff } from "@/lib/staff";
 import { audit, isUuid, sbDelete, sbGet, sbInsert, sbPatch, sbRemoveFile, sbUpload } from "@/lib/supabase";
@@ -35,6 +37,28 @@ function refreshPublic(slug?: string) {
   revalidatePath("/workshops");
   revalidatePath("/workshops/all");
   if (slug) revalidatePath(`/workshops/${slug}`);
+}
+
+// 主打入門（2026-12-03）：全站只有一個，設新的會自動取代舊的；themeId = null 取消
+export async function setFeaturedTheme(themeId: string | null): Promise<EvResult> {
+  const staff = await requireStaff(true);
+  try {
+    let title = "";
+    if (themeId) {
+      if (!isUuid(themeId)) return NG("資料不正確");
+      const t = (await sbGet<{ title: string }[]>(`activity_themes?id=eq.${themeId}&select=title`))[0];
+      if (!t) return NG("找不到這個主題");
+      title = t.title;
+    }
+    await sbInsert("site_settings", { key: FEATURED_KEY, value: { themeId }, updated_by: staff.id, updated_at: new Date().toISOString() }, "key");
+    await audit(actorOf(staff), "site.featured_theme", `site_settings:${FEATURED_KEY}`, { themeId, title });
+    updateTag(SITE_FLAGS_TAG);
+    refreshPublic();
+    revalidatePath("/admin/events/themes");
+    return OK(themeId ? `已把「${title}」設成主打入門` : "已取消主打入門");
+  } catch (e) {
+    return NG(errMsg(e));
+  }
 }
 
 async function uploadImage(fd: FormData, folder: string): Promise<{ url: string; path: string; width: number; height: number } | null> {
