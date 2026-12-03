@@ -162,7 +162,10 @@ export const DEFAULT_FAQ: FaqItem[] = [
 export const DEFAULT_BRING = "水壺\n室內鞋\n薄外套\n個人藥品（需要時）";
 export const DEFAULT_PICKUP = "【待填】上下課地點、停車與接送方式。";
 
-export const isPending = (s: string | null | undefined) => !!s && s.includes("【待填】");
+/** 營隊頁與報名頁首屏的師資與人數說明（2026-12-03 使用者指定文字） */
+export const CAMP_PROMISE = "小班 12 人・玩學院超專業師資全程陪伴";
+
+export const isPending =(s: string | null | undefined) => !!s && s.includes("【待填】");
 
 // ---------- 日期（台灣時間） ----------
 const TZ = "Asia/Taipei";

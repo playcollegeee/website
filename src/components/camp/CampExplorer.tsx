@@ -51,7 +51,8 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
 
   return (
     <>
-      {(stages.length > 1 || majors.length > 1) && (
+      {/* 營隊少時一眼就看完，篩選先藏起來（2026-12-03 使用者決定）；5 個營隊以上才顯示 */}
+      {cards.length >= 5 && (stages.length > 1 || majors.length > 1) && (
         <div className="cp-filter" role="group" aria-label="篩選營隊">
           {stages.length > 1 && (
             <div className="cp-filter-row">

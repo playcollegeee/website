@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlowImage, RichList } from "@/components/RichText";
 import SignupForm from "@/components/SignupForm";
-import { site } from "@/lib/content";
+import { mapUrl, site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings } from "@/lib/events";
 import {
+  CAMP_PROMISE,
   MAJOR_INFO,
   SEAT_TEXT,
   STAGE_NAME,
@@ -86,6 +87,7 @@ export default async function CampSignupPage({ params }: Props) {
             </li>
             <li className={`cp-m-${card.major} cp-fact-major`}>{MAJOR_INFO[card.major].short}</li>
             <li className={`cp-seat cp-s-${card.seat} inline`}>{seatText}</li>
+            <li><span aria-hidden="true">👩‍🏫</span>{CAMP_PROMISE}</li>
           </ul>
         </div>
       </section>
@@ -145,7 +147,7 @@ export default async function CampSignupPage({ params }: Props) {
 
             <dl className="cp-info cp-su-facts">
               {slots[0] && (slots[0].venue || slots[0].address) && (
-                <div><dt>地點</dt><dd>{[slots[0].venue, slots[0].address].filter(Boolean).join("，")}</dd></div>
+                <div><dt>地點</dt><dd>{[slots[0].venue, slots[0].address].filter(Boolean).join("，")} <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="cp-map-inline">地圖 ↗</a></dd></div>
               )}
               {prices.length > 0 && (
                 <div>
@@ -186,6 +188,7 @@ export default async function CampSignupPage({ params }: Props) {
                   <div>
                     <h3>📍 地點與接送</h3>
                     <p className="cp-pre">{s.pickup}</p>
+                    <a className="btn btn-sm cp-map" href={mapUrl} target="_blank" rel="noopener noreferrer">🗺️ 用 Google 地圖導航 ↗</a>
                   </div>
                 )}
               </div>

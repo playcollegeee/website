@@ -60,6 +60,30 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
   const early = earlyDaysLeft(s, today);
   const pendingFaq = s.faq.filter((f) => isPending(f.a)).length + (isPending(s.pickup) ? 1 : 0);
   const notOpen = bundles.filter((b) => b.program.published && b.run?.status !== "open").length;
+  // 報名總覽（2026-12-03 使用者要求）：每一梯的報名、待匯款、待對帳、候補，一頁看完
+  const runIds = bundles.map((b) => b.run?.id).filter((x): x is string => !!x);
+  const bookings = runIds.length
+    ? await sbGet<{ run_id: string; status: string; seats: number; amount: number; pay_last5: string | null }[]>(
+        `activity_bookings?run_id=in.(${runIds.join(",")})&status=in.(registered,pending,paid,waitlist)&select=run_id,status,seats,amount,pay_last5&limit=5000`,
+      )
+    : [];
+  const stats = bundles.flatMap((b) => {
+    if (!b.run) return [];
+    const mine = bookings.filter((x) => x.run_id === b.run!.id);
+    return [
+      {
+        id: b.program.id,
+        title: b.program.title,
+        href: `/admin/events/runs/${b.run.id}`,
+        capacity: b.slots.reduce((n, x) => n + x.capacity, 0),
+        paid: mine.filter((x) => x.status === "paid").reduce((n, x) => n + x.seats, 0),
+        unpaid: mine.filter((x) => x.status === "pending" || x.status === "registered").length,
+        verify: mine.filter((x) => x.status === "pending" && x.pay_last5).length,
+        waitlist: mine.filter((x) => x.status === "waitlist").length,
+        income: mine.filter((x) => x.status === "paid").reduce((n, x) => n + x.amount, 0),
+      },
+    ];
+  });
 
   return (
     <>
@@ -93,6 +117,33 @@ export default async function CampSeasonPage({ params }: { params: Promise<{ id:
         <p className="adm-warn">
           ⚠ 有 {notOpen} 個營隊還沒開放報名，官網會顯示「即將開放報名」。在下面每個營隊填好正常價格與早鳥價，再按「到活動報名開放」。
         </p>
+      )}
+
+      {stats.length > 0 && (
+        <>
+          <h2 className="ph-h">📊 報名總覽</h2>
+          <div className="adm-panel cmp-stats-wrap">
+            <table className="cmp-stats">
+              <thead>
+                <tr><th>營隊</th><th>報名完成</th><th>待匯款</th><th>待對帳</th><th>候補</th><th>已收款</th><th></th></tr>
+              </thead>
+              <tbody>
+                {stats.map((x) => (
+                  <tr key={x.id}>
+                    <th scope="row">{x.title}</th>
+                    <td><b>{x.paid}</b> / {x.capacity} 人</td>
+                    <td>{x.unpaid} 筆</td>
+                    <td>{x.verify > 0 ? <span className="tag tag-red">{x.verify} 筆</span> : "—"}</td>
+                    <td>{x.waitlist > 0 ? `${x.waitlist} 筆` : "—"}</td>
+                    <td>${x.income.toLocaleString("en-US")}</td>
+                    <td><Link href={x.href} className="adm-inline">看名單、對帳 →</Link></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="hint">「待對帳」是家長已回填帳號末五碼、等老師確認入帳的報名。</p>
+          </div>
+        </>
       )}
 
       <h2 className="ph-h">總海報</h2>
