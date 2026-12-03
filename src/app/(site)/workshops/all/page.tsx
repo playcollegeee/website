@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AUDIENCE_LABEL, getPublishedActivities } from "@/lib/activities";
 import { getGalleryThemes, plainText } from "@/lib/events";
+import { getFeaturedThemeId } from "@/lib/featured";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,7 +15,9 @@ export const metadata: Metadata = {
 // 官網：所有開過的工作坊，依系列分區（2026-12-02 改版，和「活動與工作坊」頁同一套系列）
 // 主題在後台「活動報名 → 主題」管理：選一個系列、勾「列在工作坊總覽」
 export default async function WorkshopGalleryPage() {
-  const [{ themes, openRunThemeIds }, series] = await Promise.all([getGalleryThemes(), getPublishedActivities()]);
+  const [{ themes: list, openRunThemeIds }, series, featuredId] = await Promise.all([getGalleryThemes(), getPublishedActivities(), getFeaturedThemeId()]);
+  // 主打入門排在所屬系列的第一個，標「入門」（2026-12-03）
+  const themes = [...list].sort((a, b) => Number(b.id === featuredId) - Number(a.id === featuredId));
   const ids = new Set(series.map((s) => s.id));
   const groups = [
     ...series.map((s) => ({ key: `s-${s.id}`, title: s.title, lead: s.audience_text, audience: s.audience, items: themes.filter((t) => t.activity_id === s.id) })),
@@ -59,9 +62,10 @@ export default async function WorkshopGalleryPage() {
                       <Image src={t.cover_url} alt={`${t.title}活動照片`} width={800} height={600} sizes="(max-width: 860px) 100vw, 560px" />
                     </div>
                   )}
-                  {openRunThemeIds.has(t.id) && (
+                  {(t.id === featuredId || openRunThemeIds.has(t.id)) && (
                     <p className="act-badges">
-                      <span className="act-badge wk-open">報名中</span>
+                      {t.id === featuredId && <span className="act-badge wk-intro">入門・第一次來從這堂開始</span>}
+                      {openRunThemeIds.has(t.id) && <span className="act-badge wk-open">報名中</span>}
                     </p>
                   )}
                   <h3>{t.title}</h3>
