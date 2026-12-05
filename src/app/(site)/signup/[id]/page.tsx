@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import RichText, { FlowImage, RichList } from "@/components/RichText";
 import SignupForm from "@/components/SignupForm";
+import SignupJumpBar from "@/components/SignupJumpBar";
 import { site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings, plainText, runTitle, WHO_LABEL } from "@/lib/events";
 import { isUuid } from "@/lib/supabase";
@@ -120,7 +121,7 @@ export default async function SignupPage({ params }: Props) {
           </p>
         </div>
 
-        <div className="su-form-wrap card">
+        <div className="su-form-wrap card" id="form">
           {open && slots.length > 0 && run.prices.length > 0 ? (
             <SignupForm
               runId={run.id}
@@ -158,6 +159,8 @@ export default async function SignupPage({ params }: Props) {
           )}
         </div>
       </div>
+      {/* 手機底部：直接跳到報名表（2026-12-06 使用者要求） */}
+      {open && slots.length > 0 && run.prices.length > 0 && <SignupJumpBar title={theme.title} />}
     </section>
   );
 }

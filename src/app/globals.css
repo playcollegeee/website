@@ -2395,3 +2395,16 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .sl-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
 .sl-item { margin: 0; }
 .sl-item-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+/* 活動報名頁：手機底部「我要報名」（SignupJumpBar） */
+.su-jump { display: none; }
+@media (max-width: 760px) {
+  .su-jump { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 10px; align-items: center;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink, #222);
+    font-weight: 800; transition: transform .25s ease; }
+  .su-jump span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .su-jump .btn { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; flex-shrink: 0; }
+  .su-jump.off { transform: translateY(110%); }
+  .su-form-wrap { scroll-margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .su-jump { transition: none; } }
