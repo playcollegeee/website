@@ -3,7 +3,6 @@ import PhotoBackdrop from "@/components/PhotoBackdrop";
 import { getBackdropPhotos } from "@/lib/sitePhotos";
 import Link from "next/link";
 import TrialCta from "@/components/TrialCta";
-import { getSiteFlags } from "@/lib/siteFlags";
 import { site } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -20,7 +19,7 @@ const values = [
 ];
 
 export default async function AboutPage() {
-  const [aboutPhotos, flags] = await Promise.all([getBackdropPhotos(), getSiteFlags()]);
+  const aboutPhotos = await getBackdropPhotos();
   return (
     <>
       {/* 最上面：刷淡的背景照片輪播（PhotoBackdrop） */}
@@ -56,11 +55,7 @@ export default async function AboutPage() {
           </div>
           <div className="card bar-blue">
             <h3>想更認識我們？</h3>
-            <p>
-              {flags.trial
-                ? "歡迎帶孩子來試聽一堂課，親自看看孩子在玩學院的樣子。"
-                : "歡迎帶孩子來參加一場活動或工作坊，親自看看孩子在玩學院的樣子。"}
-            </p>
+            <p>歡迎帶孩子來試聽一堂課，親自看看孩子在玩學院的樣子。</p>
             <div className="btn-row">
               <TrialCta />
             </div>

@@ -273,11 +273,7 @@ export default async function HomePage() {
           <div className="cta-card cta-parent">
             <p className="eyebrow">給家長</p>
             <h2>帶孩子來玩一次</h2>
-            <p>
-              {flags.trial
-                ? "告訴我們孩子的年級與興趣，我們推薦合適的試聽課程與時段。"
-                : "告訴我們孩子的年級與興趣，我們推薦適合的課程與活動。"}
-            </p>
+            <p>告訴我們孩子的年級與興趣，我們推薦合適的試聽課程與時段。</p>
             <div className="btn-row">
               <TrialCta />
             </div>
