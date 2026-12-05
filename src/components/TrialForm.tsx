@@ -117,7 +117,7 @@ export default function TrialForm({
       <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
         <input type="checkbox" name="consent" required style={{ width: "auto", marginTop: 6 }} />
         <span className="hint">
-          我同意{site.name}使用以上資料聯絡我、安排試聽與提供課程資訊；資料不會提供給第三方。詳見
+          我同意{site.name} {site.nameEn}使用以上資料與我聯絡、安排試聽並提供課程資訊。資料不會出售或出租，僅由受我們委託的系統服務商在必要範圍內處理。詳見
           <Link href="/privacy" target="_blank">隱私權政策</Link>。
         </span>
       </label>

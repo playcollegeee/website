@@ -446,6 +446,7 @@ h3 { font-size: 20px; }
 /* ---------- 文章型頁面（隱私權政策等） ---------- */
 .prose { max-width: 760px; }
 .prose h2 { font-size: 22px; margin-top: 36px; }
+.prose h3 { font-size: 17px; margin: 18px 0 4px; }
 .prose p, .prose li { color: var(--ink-soft); line-height: 1.8; }
 .prose ul { padding-left: 22px; }
 .prose li { margin-bottom: 6px; }
