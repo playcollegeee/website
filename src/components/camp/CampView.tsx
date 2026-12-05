@@ -3,7 +3,6 @@ import Link from "next/link";
 import PhotoMarquee, { fillTo } from "@/components/PhotoMarquee";
 import { mapUrl, site } from "@/lib/content";
 import {
-  CAMP_PROMISE,
   CAMP_STAGES,
   SEASON_LABEL,
   cropStyle,
@@ -62,7 +61,6 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
               {stagesUsed.length > 0 && (
                 <li><span aria-hidden="true">🧒</span>{stagesUsed.map((x) => `${x.name}`).join("、")}</li>
               )}
-              <li><span aria-hidden="true">👩‍🏫</span>{CAMP_PROMISE}</li>
             </ul>
             <div className="btn-row">
               <a href="#camps" className="btn primary">看營隊{anyOpen ? "・立即報名" : ""}</a>
