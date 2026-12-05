@@ -5,7 +5,11 @@ export const PLAN_KINDS = [
   { value: "camp", label: "冬夏令營", icon: "🏕️", hint: "分週排每天上午、下午的課程、流程與材料" },
 ] as const;
 export type PlanKind = (typeof PLAN_KINDS)[number]["value"];
-export const PLAN_KIND_LABEL: Record<string, string> = Object.fromEntries(PLAN_KINDS.map((k) => [k.value, k.label]));
+// 資料庫裡的 kind 多一種 admin（行政會議，0032），不在課程規劃的分頁裡
+export type PlanKindAll = PlanKind | "admin";
+export const PLAN_KIND_LABEL: Record<string, string> = { ...Object.fromEntries(PLAN_KINDS.map((k) => [k.value, k.label])), admin: "行政會議" };
+// 行政會議（0032）：plans 裡唯一一份 kind = admin，當作不屬於課程規劃的會議容器；不出現在課程規劃的分頁
+export const OFFICE_KIND = "admin";
 
 export const PLAN_STATUS = [
   { value: "idea", label: "構想" },
@@ -50,7 +54,7 @@ export const namesOf = (ids: string[], teachers: { id: string; name: string; nic
 };
 
 export type Plan = {
-  id: string; kind: PlanKind; title: string; theme: string | null; start_date: string | null; end_date: string | null; status: string;
+  id: string; kind: PlanKindAll; title: string; theme: string | null; start_date: string | null; end_date: string | null; status: string;
   summary: string | null; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null; created_at: string; updated_at: string;
   owner?: Person;
 };

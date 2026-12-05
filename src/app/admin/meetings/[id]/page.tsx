@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OFFICE_KIND } from "@/lib/plans";
 import Refs from "../../plans/Refs";
 import type { PlanRef } from "@/lib/planRefs";
 import Linkify from "@/components/Linkify";
@@ -80,7 +81,9 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
   const decisions = comments.filter((c) => c.is_decision)
     .sort((a, b) => Number(b.meeting_id === m.id) - Number(a.meeting_id === m.id) || (a.decided_at ?? "").localeCompare(b.decided_at ?? ""));
   const talk = comments.filter((c) => !c.item_id && !c.idea_id);
-  const back = plan ? { href: `/admin/plans/${plan.id}`, label: `回到「${plan.theme || plan.title}」` } : { href: "/admin", label: "回到後台" };
+  const office = plan?.kind === OFFICE_KIND; // 行政會議（0032）：沒有時程安排、點子牆
+  const back = office ? { href: "/admin/office", label: "回到行政會議" }
+    : plan ? { href: `/admin/plans/${plan.id}`, label: `回到「${plan.theme || plan.title}」` } : { href: "/admin", label: "回到後台" };
 
   return (
     <div className="room">
@@ -102,7 +105,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
               canManage={canManage} showResults={m.status === "ready"} />
           </details>
 
-          {plan && (
+          {plan && !office && (
             <details className="adm-panel room-sec room-schedule">
               <summary><h2>📅 時程安排 <small>和規劃頁同步，點開可以直接排課</small></h2></summary>
               <PlanSchedule plan={plan} items={items} comments={comments} teachers={teachers} lessons={lessonOpts}
@@ -113,7 +116,8 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
           <section className="adm-panel room-board">
             <h2>🧩 討論白板</h2>
             <Board meetingId={m.id} me={staff.id} teachers={teachersAll} title={m.title}
-              planId={pid} canDecide={editable} activeTeachers={teachers} />
+              planId={pid} canDecide={editable} activeTeachers={teachers}
+              ideas={office ? [] : (ideasSafe ?? []).map((i) => ({ id: i.id, kind: i.kind, title: i.title, detail: i.detail, status: i.status, votes: i.votes?.length ?? 0 }))} />
           </section>
 
           {plan && refs !== null && (
@@ -160,7 +164,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
               <h2>💬 討論 <small>{talk.length} 則</small></h2>
               <Discussion planId={plan.id} meetingId={m.id} comments={talk} me={staff.id} isAdmin={staff.is_admin} canDecide={editable} />
             </section>
-            {ideasSafe !== null && (
+            {ideasSafe !== null && !office && (
               <IdeaBoard planId={plan.id} ideas={ideasSafe} comments={comments.filter((c) => c.idea_id)} me={staff.id}
                 isAdmin={staff.is_admin} canEditPlan={editable} hasTheme={!!plan.theme} />
             )}

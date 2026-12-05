@@ -10,11 +10,14 @@ import {
   type BoardColor, type BoardItem, type BoardOp, type InkColor, type Presence, type SyncResult,
 } from "@/lib/board";
 import Linkify from "@/components/Linkify";
+import { boardToPng } from "@/lib/boardImage";
 
 // 會議討論白板：便利貼＋分區框＋箭頭＋塗鴉（2026-11-19），多人約 2 秒同步一次。
 // 畫面座標 = 白板座標 × 縮放 + 平移。自己的變更先畫上去（樂觀更新），再排隊送到伺服器。
 
 type T = { id: string; name: string; nickname: string | null };
+// 點子牆的點子（會議室傳進來，白板第 3 批「貼上點子牆」用）
+export type BoardIdea = { id: string; kind: string; title: string; detail: string | null; status: string; votes: number };
 type View = { x: number; y: number; s: number };
 type Drag =
   | { mode: "move"; pointerId: number; sx: number; sy: number; moved: boolean; targets: { id: string; ox: number; oy: number }[]; mainId: string }
@@ -29,10 +32,11 @@ const r = Math.round;
 const HANDLES = ".bd-note, .bd-sec-head, .bd-resize, .bd-ink-hit";
 
 export default function Board({
-  meetingId, me, teachers, title, planId = null, canDecide = false, activeTeachers,
+  meetingId, me, teachers, title, planId = null, canDecide = false, activeTeachers, ideas = [],
 }: {
   meetingId: string; me: string; teachers: T[]; title: string;
   planId?: string | null; canDecide?: boolean; activeTeachers?: T[]; // AI 整理套用決議與待辦用
+  ideas?: BoardIdea[]; // 點子牆（白板第 3 批：一鍵貼到白板）
 }) {
   const [items, setItems] = useState<Record<string, BoardItem>>({});
   const [loaded, setLoaded] = useState(false);
@@ -310,6 +314,62 @@ export default function Board({
     if (list) setList(false);
     fitted.current = false;
     setTimeout(fitAll, 50);
+  };
+
+  // ---------- 白板第 3 批：點子牆貼到白板、存成圖片 ----------
+  // 每則點子一張便利貼（標題、說明、票數），票多的排前面，放進右邊新的「💡 點子牆」分區框；白板上已經有同標題的便利貼就略過
+  const pasteIdeas = () => {
+    const cur = Object.values(itemsRef.current);
+    const has = new Set(cur.filter((i) => i.kind === "note").map((n) => (n.text.split("\n")[0] ?? "").trim()));
+    const todo = ideas.filter((i) => i.status !== "dropped" && !has.has(i.title.trim()))
+      .sort((a, b) => b.votes - a.votes);
+    if (!todo.length) { setNotice("點子牆的點子都已經在白板上了"); return; }
+    if (cur.length + todo.length + 1 > BOARD_MAX_ITEMS) { setNotice(`一塊白板最多 ${BOARD_MAX_ITEMS} 個項目`); return; }
+    const boxes = cur.filter((i) => i.kind !== "arrow");
+    const x = boxes.length ? Math.max(...boxes.map((i) => i.x + i.w)) + 120 : 0;
+    const y = boxes.length ? Math.min(...boxes.map((i) => i.y)) : 0;
+    const cols = Math.min(4, todo.length), rows = Math.ceil(todo.length / cols);
+    const w = 48 + cols * NOTE_W + (cols - 1) * 16, h = 72 + rows * NOTE_H + (rows - 1) * 16;
+    const changes: Record<string, BoardItem> = {};
+    const sec: BoardItem = { id: crypto.randomUUID(), kind: "section", x: r(x), y: r(y), w: r(w), h: r(h), z: 0, color: "white", text: "💡 點子牆", author_id: me, updated_by: me, rev: 0 };
+    changes[sec.id] = sec;
+    push({ op: "add", id: sec.id, kind: "section", x: sec.x, y: sec.y, w: sec.w, h: sec.h, z: 0, color: "white", text: sec.text });
+    let z = maxZ();
+    todo.forEach((idea, i) => {
+      const text = [idea.title, idea.detail?.trim(), idea.votes ? `♥ ${idea.votes}` : ""].filter(Boolean).join("\n").slice(0, NOTE_MAX);
+      const c: BoardColor = idea.kind === "theme" ? "yellow" : idea.kind === "activity" ? "green" : "blue";
+      z += 1;
+      const n: BoardItem = {
+        id: crypto.randomUUID(), kind: "note", x: r(x + 24 + (i % cols) * (NOTE_W + 16)), y: r(y + 56 + Math.floor(i / cols) * (NOTE_H + 16)),
+        w: NOTE_W, h: NOTE_H, z, color: c, text, author_id: me, updated_by: me, rev: 0,
+      };
+      changes[n.id] = n;
+      push({ op: "add", id: n.id, kind: "note", x: n.x, y: n.y, w: n.w, h: n.h, z, color: c, text });
+    });
+    setItems((p) => ({ ...p, ...changes }));
+    if (list) setList(false);
+    setNotice(`已把 ${todo.length} 則點子貼到白板右邊的「💡 點子牆」`);
+    fitted.current = false;
+    setTimeout(fitAll, 50);
+  };
+
+  const [saving, setSaving] = useState(false);
+  const saveImage = async () => {
+    setSaving(true);
+    try {
+      const blob = await boardToPng(Object.values(itemsRef.current), title);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `白板_${title}_${new Date().toISOString().slice(0, 10)}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "存成圖片失敗");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const runAi = async () => {
@@ -626,6 +686,10 @@ export default function Board({
             </button>
           )}
           <button type="button" className="btn btn-sm" disabled={aiBusy} onClick={() => void runAi()}>{aiBusy ? "AI 整理中…（約 10–30 秒）" : "✨ AI 整理"}</button>
+          {ideas.length > 0 && (
+            <button type="button" className="btn btn-sm" onClick={pasteIdeas} title="把點子牆的點子貼成便利貼">💡 貼上點子牆（{ideas.filter((i) => i.status !== "dropped").length}）</button>
+          )}
+          <button type="button" className="btn btn-sm" disabled={saving || !loaded} onClick={() => void saveImage()}>{saving ? "存檔中…" : "🖼️ 存成圖片"}</button>
           {!list && (
             <span className="bd-zoom">
               <button type="button" className="btn btn-sm" aria-label="縮小" onClick={() => zoomBy(1 / 1.25)}>−</button>
@@ -704,7 +768,7 @@ export default function Board({
           </div>
         )}
         {connectFrom && <p className="notice ok bd-notice" role="status">連線中：點另一張便利貼或分區框，就會畫出箭頭（點空白處取消）</p>}
-        {notice && <p className="notice err bd-notice" role="status">{notice}</p>}
+        {notice && <p className={`notice ${/^(已把|點子牆的點子都)/.test(notice) ? "ok" : "err"} bd-notice`} role="status">{notice}</p>}
       </div>
 
       {ai && (
