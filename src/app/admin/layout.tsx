@@ -68,6 +68,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/classes", label: "開班與排課", icon: "🏫" },
         { href: "/admin/lessons", label: "教案庫", icon: "📚" },
         { href: "/admin/plans", label: "課程規劃與會議", icon: "🗓️", badge: myTasks, also: ["/admin/meetings"] },
+        { href: "/admin/office", label: "行政會議", icon: "🗂️" },
       ],
     },
     ...(staff.is_admin
