@@ -108,6 +108,11 @@ export const majors: Major[] = [
       { level: "玩創", text: "進階創作、設計思考、跨域作品" },
       { level: "玩家", text: "自主創作、系列作品、作品集及個人風格" },
     ],
+    // 2026-12-06 使用者提供的美術課照片，挑沒有老師入鏡、作品最清楚的一張，裁成 4:3
+    image: "/images/art-works.webp",
+    imageW: 1100,
+    imageH: 825,
+    imageAlt: "美術主修：孩子們躺在色塊地墊上，身旁擺滿自己的繪畫與立體作品",
     color: "blue",
   },
 ];
