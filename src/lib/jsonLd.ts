@@ -55,6 +55,7 @@ export function runEventsJsonLd(b: RunBundle): object[] {
           ? { "@type": "Place", name: s.venue || s.address, address: s.address || [s.area, s.venue].filter(Boolean).join("") }
           : { "@type": "Place", name: `${site.name} ${site.nameEn}`, address: postalAddress },
         organizer: orgRef,
+        performer: orgRef,
         url,
         offers: prices.length
           ? prices.map((p) => ({
