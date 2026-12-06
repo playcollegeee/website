@@ -99,6 +99,8 @@ h3 { font-size: 20px; }
 }
 .btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
 .btn.primary { background: var(--yellow); }
+/* LINE 加好友按鈕：LINE 官方綠 */
+.btn.line { background: #06c755; color: #fff; }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 
 /* ---------- Hero ---------- */

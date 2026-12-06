@@ -115,7 +115,7 @@ export default async function SignupPage({ params }: Props) {
             </>
           )}
           <p className="hint">
-            有問題歡迎私訊 <a href={site.facebook} target="_blank" rel="noopener noreferrer">FB 粉專</a> 或{" "}
+            有問題歡迎私訊 <a href={site.line} target="_blank" rel="noopener noreferrer">LINE</a>、<a href={site.facebook} target="_blank" rel="noopener noreferrer">FB 粉專</a> 或{" "}
             <a href={site.instagram} target="_blank" rel="noopener noreferrer">IG</a>。
             {theme.in_gallery && <> 看看<Link href={`/workshops/${theme.slug}`}>這個主題的更多照片</Link>。</>}
           </p>

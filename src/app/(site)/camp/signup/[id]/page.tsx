@@ -195,6 +195,7 @@ export default async function CampSignupPage({ params }: Props) {
             )}
             <p className="hint">
               還有疑問？看看 <Link href={`/camp/${s.slug}#faq`}>家長 Q&A</Link>，或私訊{" "}
+              <a href={site.line} target="_blank" rel="noopener noreferrer">LINE</a>、
               <a href={site.facebook} target="_blank" rel="noopener noreferrer">FB 粉專</a>、
               <a href={site.instagram} target="_blank" rel="noopener noreferrer">IG</a>。
             </p>

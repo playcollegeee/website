@@ -39,7 +39,7 @@ const orgJsonLd = {
     postalCode: site.address.postal,
   },
   areaServed: ["台中市", "新竹市", "新竹縣", "彰化縣"],
-  sameAs: [site.facebook, site.instagram].filter(Boolean),
+  sameAs: [site.facebook, site.instagram, site.line].filter(Boolean),
 };
 
 export default async function HomePage() {

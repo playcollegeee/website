@@ -242,6 +242,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
           <div className="btn-row">
             {anyOpen && <a href="#camps" className="btn primary">立即報名</a>}
             <Link href={`/contact?type=workshop&activity=${encodeURIComponent(s.title)}`} className="btn">留言詢問</Link>
+            <a href={site.line} className="btn line" target="_blank" rel="noopener noreferrer">LINE 問我們 ↗</a>
             <a href={site.facebook} className="btn" target="_blank" rel="noopener noreferrer">Facebook 私訊 ↗</a>
           </div>
         </div>

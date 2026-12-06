@@ -37,7 +37,7 @@ export default function Footer({ trial = false }: { trial?: boolean }) {
             )}
             {site.line && (
               <a href={site.line} target="_blank" rel="noopener noreferrer">
-                LINE
+                LINE 加好友
               </a>
             )}
           </p>
