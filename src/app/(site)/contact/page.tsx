@@ -46,7 +46,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             </p>
             {site.line && (
               <p>
-                LINE 官方帳號：<a href={site.line}>加入好友</a>
+                <a href={site.line} className="btn line btn-sm" target="_blank" rel="noopener noreferrer">LINE 加好友・直接私訊</a>
               </p>
             )}
           </div>

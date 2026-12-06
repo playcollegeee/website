@@ -24,7 +24,8 @@ export default async function BookingDonePage({ params, searchParams }: Props) {
           <h1>找不到這筆報名</h1>
           <p className="lead">請確認連結是否完整（從私訊或 Email 裡的連結點進來），或直接私訊我們。</p>
           <div className="btn-row">
-            <a className="btn primary" href={site.facebook} target="_blank" rel="noopener noreferrer">私訊 FB 粉專</a>
+            <a className="btn line" href={site.line} target="_blank" rel="noopener noreferrer">LINE 私訊</a>
+            <a className="btn" href={site.facebook} target="_blank" rel="noopener noreferrer">私訊 FB 粉專</a>
             <a className="btn" href={site.instagram} target="_blank" rel="noopener noreferrer">私訊 IG</a>
           </div>
         </div>
@@ -100,11 +101,12 @@ export default async function BookingDonePage({ params, searchParams }: Props) {
         {["registered", "pending", "waitlist", "paid"].includes(b.status) && (
           <div className="card su-receipt">
             <h2 className="su-h">別忘了私訊我們「已報名」</h2>
-            <p className="hint">私訊後我們才能傳送匯款確認與上課提醒給您。可以直接複製下面這段：</p>
+            <p className="hint">私訊後我們才能傳送匯款確認與上課提醒給您，建議加 LINE，之後的通知都從 LINE 傳。可以直接複製下面這段：</p>
             <p className="su-dm">{dmText}</p>
             <div className="btn-row">
               <CopyButton text={dmText} label="複製訊息" className="btn" />
-              <a className="btn primary" href={site.facebook} target="_blank" rel="noopener noreferrer">私訊 FB 粉專</a>
+              <a className="btn line" href={site.line} target="_blank" rel="noopener noreferrer">加 LINE 並私訊</a>
+              <a className="btn" href={site.facebook} target="_blank" rel="noopener noreferrer">私訊 FB 粉專</a>
               <a className="btn" href={site.instagram} target="_blank" rel="noopener noreferrer">私訊 IG</a>
             </div>
           </div>
