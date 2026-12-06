@@ -13,6 +13,7 @@ import { AUDIENCE_LABEL, getPublishedActivities } from "@/lib/activities";
 import { getBackdropPhotos, getPublishedPhotos } from "@/lib/sitePhotos";
 import PhotoBackdrop from "@/components/PhotoBackdrop";
 import PhotoMarquee, { fillTo } from "@/components/PhotoMarquee";
+import { ldJson, postalAddress, websiteJsonLd } from "@/lib/jsonLd";
 
 // 教室現場照片在這個數量以內用兩排固定排列，超過就改成兩排跑馬燈
 const GALLERY_STATIC_MAX = 6;
@@ -25,19 +26,12 @@ const orgJsonLd = {
   "@type": ["EducationalOrganization", "LocalBusiness"],
   name: `${site.name} ${site.nameEn}`,
   alternateName: [site.name, site.nameEn],
-  description: `${site.taglineShort}。台中兒童 STEAM 教室：LEGO 樂高機器人、3D 列印造物、美術創作與多元探索課程。`,
+  description: `${site.taglineShort}。台中北屯兒童 STEAM 教室：LEGO 樂高機器人、3D 列印造物、美術創作與多元探索課程。`,
   url: "https://playcollegeee.com",
   logo: "https://playcollegeee.com/brand/logo-icon.png",
   image: "https://playcollegeee.com/opengraph-image.jpg",
   email: site.email,
-  address: {
-    "@type": "PostalAddress",
-    addressCountry: "TW",
-    addressRegion: site.address.region,
-    addressLocality: site.address.locality,
-    streetAddress: site.address.street,
-    postalCode: site.address.postal,
-  },
+  address: postalAddress,
   areaServed: ["台中市", "新竹市", "新竹縣", "彰化縣"],
   sameAs: [site.facebook, site.instagram, site.line].filter(Boolean),
 };
@@ -65,7 +59,7 @@ export default async function HomePage() {
     }));
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([orgJsonLd, websiteJsonLd]) }} />
       {/* 1. 首屏：飄浮活動小卡（HeroCards） */}
       <HeroCards cards={heroCards} count={heroCount}>
         <p className="eyebrow">台中・兒童 STEAM 探索學院</p>

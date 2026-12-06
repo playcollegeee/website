@@ -11,7 +11,7 @@ import { campRunIds } from "@/lib/camps";
 
 export const metadata: Metadata = {
   title: "活動與工作坊",
-  description: "積木故事屋、樂高動滋動、節慶派對、小小職人、3D造物工作坊，每個系列都有新主題。",
+  description: "台中親子與兒童假日工作坊：積木故事屋、樂高動滋動、節慶派對、小小職人、3D造物工作坊，每個系列都有新主題。",
   alternates: { canonical: "/workshops" },
 };
 

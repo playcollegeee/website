@@ -9,6 +9,7 @@ import { site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings, plainText, runTitle, WHO_LABEL } from "@/lib/events";
 import { isUuid } from "@/lib/supabase";
 import { campSignupHref, getCampOfRun } from "@/lib/camps";
+import { ldJson, runEventsJsonLd } from "@/lib/jsonLd";
 
 export const dynamic = "force-dynamic";
 
@@ -41,8 +42,10 @@ export default async function SignupPage({ params }: Props) {
   const cover = run.cover_url || theme.cover_url;
   const open = run.status === "open";
 
+  const events = runEventsJsonLd({ ...bundle, slots });
   return (
     <section>
+      {events.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(events) }} />}
       <div className="container su-layout">
         <div className="su-info">
           <p className="eyebrow">活動報名</p>
