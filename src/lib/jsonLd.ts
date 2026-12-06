@@ -31,7 +31,8 @@ export function runEventsJsonLd(b: RunBundle): object[] {
   const { run, theme } = b;
   const name = runTitle(run, theme);
   const url = `${BASE}/signup/${run.id}`;
-  const description = plainText(run.intro || theme.summary).slice(0, 300) || undefined;
+  // 連續的表情符號（例如主題介紹裡當分隔線的一排 🔧）不放進給 Google 的描述
+  const description = plainText(run.intro || theme.summary).replace(/(\p{Extended_Pictographic}\uFE0F?\s*){3,}/gu, "").trim().slice(0, 300) || undefined;
   const image = [run.cover_url || theme.cover_url].filter(Boolean);
   const prices = run.prices.filter((p) => !p.returning_only && p.amount > 0);
   return b.slots
