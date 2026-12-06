@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getCurrentSeason } from "@/lib/camps";
-import { getGalleryThemes } from "@/lib/events";
+import { getGalleryThemes, getOpenRuns } from "@/lib/events";
+import { sbGet } from "@/lib/supabase";
 
-// 網站地圖：固定頁面＋工作坊主題頁；冬夏令營要有公開的一季才列（準備中的空頁不給搜尋引擎）
+// 網站地圖：固定頁面＋工作坊主題頁＋報名中的活動報名頁（營隊的開課走營隊頁，不重複列）；冬夏令營要有公開的一季才列（準備中的空頁不給搜尋引擎）
 const base = "https://playcollegeee.com";
 const paths = ["", "/courses", "/workshops", "/workshops/all", "/schools", "/about", "/contact", "/enroll", "/privacy"];
 
@@ -14,5 +15,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (season) out.push({ url: `${base}/camp`, changeFrequency: "weekly", priority: 0.8 });
   const themes = await getGalleryThemes().then((r) => r.themes.filter((t) => !t.id.startsWith("builtin-"))).catch(() => []);
   for (const t of themes) out.push({ url: `${base}/workshops/${t.slug}`, changeFrequency: "monthly", priority: 0.5 });
+  const [runs, campRuns] = await Promise.all([
+    getOpenRuns().catch(() => []),
+    sbGet<{ run_id: string | null }[]>("camp_programs?select=run_id").catch(() => []),
+  ]);
+  const inCamp = new Set(campRuns.map((r) => r.run_id));
+  for (const b of runs) {
+    if (!inCamp.has(b.run.id)) out.push({ url: `${base}/signup/${b.run.id}`, changeFrequency: "daily", priority: 0.8 });
+  }
   return out;
 }
