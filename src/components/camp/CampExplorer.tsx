@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import HoverVideo, { type HoverVideoHandle } from "./HoverVideo";
 import { CAMP_STAGES, MAJOR_INFO, SEAT_TEXT, STAGE_NAME, cropStyle, fmtDays, fmtMd, type CampCard, type CampMajor } from "@/lib/campTypes";
 
 // 營隊卡片：依孩子的階段、主修篩選；點卡片打開詳情（網址 #camp-營隊id 也會打開，行事曆用）
@@ -11,6 +12,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
   const [major, setMajor] = useState<CampMajor | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const dlg = useRef<HTMLDialogElement>(null);
+  const hv = useRef<HoverVideoHandle>(null);
 
   const stages = CAMP_STAGES.filter((s) => cards.some((c) => c.stages.includes(s.slug)));
   const majors = (Object.keys(MAJOR_INFO) as CampMajor[]).filter((m) => cards.some((c) => c.major === m));
@@ -80,7 +82,20 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
 
       <div className="cp-cards">
         {list.map((c) => (
-          <article key={c.id} id={`card-${c.id}`} className={`cp-card cp-c-${c.color}`}>
+          <article
+            key={c.id}
+            id={`card-${c.id}`}
+            className={`cp-card cp-c-${c.color}`}
+            // 有預覽影片的卡片：滑鼠移上去鼠標旁跳出影片，離開或點一下就消失（2026-12-08 使用者要求）
+            {...(c.video_id
+              ? {
+                  onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && hv.current?.show(c.video_id!, e.clientX, e.clientY),
+                  onPointerMove: (e: React.PointerEvent) => e.pointerType === "mouse" && hv.current?.move(e.clientX, e.clientY),
+                  onPointerLeave: () => hv.current?.hide(),
+                  onPointerDown: () => hv.current?.hide(),
+                }
+              : {})}
+          >
             <button type="button" className="cp-card-hit" onClick={() => open(c.id)} aria-label={`看「${c.title}」的內容`} />
             <div className="cp-card-img">
               {c.cover_url ? (
@@ -111,6 +126,8 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
           </p>
         )}
       </div>
+
+      {cards.some((c) => c.video_id) && <HoverVideo ref={hv} />}
 
       <dialog ref={dlg} className="cp-dlg" onClose={close} onClick={(e) => e.target === dlg.current && close()} aria-labelledby="cp-dlg-title">
         {current && (

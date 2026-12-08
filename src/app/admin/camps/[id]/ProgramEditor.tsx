@@ -152,6 +152,11 @@ export default function ProgramEditor({
               <input name="takeaway" defaultValue={p.takeaway ?? ""} maxLength={80} placeholder="例：會走路的機械年獸（積木不帶回）" />
             </label>
             <label className="ph-wide">
+              🎬 滑鼠預覽影片（YouTube 網址，可留空）
+              <input name="hover_video" type="url" defaultValue={p.hover_video ?? ""} maxLength={200} placeholder="例：https://youtube.com/shorts/影片代碼" />
+              <span className="hint">電腦版官網滑鼠移到這個營隊卡片時，鼠標旁會跳出影片（靜音自動播放）；手機沒有滑鼠，不會出現。</span>
+            </label>
+            <label className="ph-wide">
               課程規劃
               <select name="plan_id" defaultValue={p.plan_id ?? ""}>
                 <option value="">（不連結）</option>
