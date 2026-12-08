@@ -13,6 +13,32 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const dlg = useRef<HTMLDialogElement>(null);
   const hv = useRef<HoverVideoHandle>(null);
+  // 預覽影片的聲音：訪客想要聲音（預設要，按鈕可關掉，記在 localStorage）＋瀏覽器允許（點過頁面）才有聲音
+  const [soundPref, setSoundPref] = useState(true);
+  const [activated, setActivated] = useState(false);
+  const sound = soundPref && activated;
+  const soundNow = useRef(false);
+  soundNow.current = sound;
+  useEffect(() => {
+    if (!cards.some((c) => c.video_id)) return;
+    if (localStorage.getItem("pc_camp_sound") === "off") setSoundPref(false);
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (ua?.hasBeenActive) setActivated(true);
+    const on = () => setActivated(true);
+    window.addEventListener("pointerdown", on, { once: true, capture: true });
+    window.addEventListener("keydown", on, { once: true, capture: true });
+    return () => {
+      window.removeEventListener("pointerdown", on, true);
+      window.removeEventListener("keydown", on, true);
+    };
+  }, [cards]);
+  useEffect(() => hv.current?.setSound(sound), [sound]);
+  const toggleSound = () => {
+    const next = !sound; // 還沒點過頁面時按這顆＝開聲音
+    setActivated(true);
+    setSoundPref(next);
+    localStorage.setItem("pc_camp_sound", next ? "on" : "off");
+  };
 
   const stages = CAMP_STAGES.filter((s) => cards.some((c) => c.stages.includes(s.slug)));
   const majors = (Object.keys(MAJOR_INFO) as CampMajor[]).filter((m) => cards.some((c) => c.major === m));
@@ -89,7 +115,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
             // 有預覽影片的卡片：滑鼠移上去鼠標旁跳出影片，離開或點一下就消失（2026-12-08 使用者要求）
             {...(c.video_id
               ? {
-                  onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && hv.current?.show(c.video_id!, e.clientX, e.clientY),
+                  onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && hv.current?.show(c.video_id!, e.clientX, e.clientY, soundNow.current),
                   onPointerMove: (e: React.PointerEvent) => e.pointerType === "mouse" && hv.current?.move(e.clientX, e.clientY),
                   onPointerLeave: () => hv.current?.hide(),
                   onPointerDown: () => hv.current?.hide(),
@@ -104,6 +130,18 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
                 <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
               )}
               <Seat c={c} />
+              {c.video_id && (
+                // 電腦版才有（手機沒有滑鼠預覽）；按這顆不會打開詳情、也不會關掉影片
+                <button
+                  type="button"
+                  className={`cp-sound ${sound ? "on" : ""}`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={toggleSound}
+                  aria-pressed={sound}
+                >
+                  {sound ? "🔊 有聲音" : "🔇 點我開聲音"}
+                </button>
+              )}
             </div>
             <div className="cp-card-body">
               <p className="cp-date">{fmtDays(c.days)}<span>・{c.days.length} 天</span></p>
