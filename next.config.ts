@@ -11,6 +11,8 @@ const csp = [
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co",
   "media-src 'self' data: blob:",
+  // 冬夏令營卡片的滑鼠預覽影片（YouTube 隱私強化模式）
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

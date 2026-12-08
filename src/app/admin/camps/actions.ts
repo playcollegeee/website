@@ -21,6 +21,7 @@ import {
   SEASON_LABEL,
   fmtDays,
   stageGradeRange,
+  youtubeId,
   type CampPhoto,
   type CampProgram,
   type CampSeason,
@@ -356,6 +357,8 @@ export async function saveProgram(fd: FormData): Promise<CampResult> {
       const t = String(v ?? "").trim().slice(0, 60);
       if (/^\d{4}-\d{2}-\d{2}:(am|pm)$/.test(k) && t) day_overrides[k] = t;
     }
+    const hv = str(fd, "hover_video", 200);
+    if (hv && !youtubeId(hv)) return NG("預覽影片請貼 YouTube 網址（例：https://youtube.com/shorts/…）");
     const fields = {
       title,
       tagline: str(fd, "tagline", 120),
@@ -364,6 +367,7 @@ export async function saveProgram(fd: FormData): Promise<CampResult> {
       grade_text: str(fd, "grade_text", 40) || null,
       highlights: lines(str(fd, "highlights", 1200), 6),
       takeaway: str(fd, "takeaway", 80) || null,
+      hover_video: str(fd, "hover_video", 200) || null,
       show_schedule: fd.get("show_schedule") === "on",
       published: fd.get("published") === "on",
       plan_id,

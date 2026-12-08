@@ -77,6 +77,7 @@ export type CampProgram = {
   cover_path: string | null;
   poster: CampPhoto | null; // 梯次海報
   cover_crop: CoverCrop | null; // 封面在 4:5 框裡的位置
+  hover_video: string | null; // 滑鼠預覽影片（YouTube 網址，0033）
   sort: number;
   published: boolean;
 };
@@ -96,6 +97,7 @@ export type CampCard = {
   cover_url: string | null;
   cover_crop: CoverCrop | null;
   poster: CampPhoto | null;
+  video_id: string | null; // 滑鼠移到卡片上播的 YouTube 影片代碼
   color: Brand;
   days: string[]; // 上課日 YYYY-MM-DD
   schedule: CampDay[]; // 每天上午／下午（show_schedule 關掉就是空的）
@@ -233,4 +235,14 @@ export function activePrices<T extends PriceLike>(prices: T[], earlyUntil: strin
   const early = earlyActive(earlyUntil, today);
   const list = prices.filter((p) => (p.key === PRICE_KEY_EARLY) === early);
   return list.length ? list : prices.filter((p) => p.key !== PRICE_KEY_EARLY);
+}
+
+// 從 YouTube 網址取出影片代碼（watch?v=、youtu.be/、shorts/、embed/ 都可以）；不是 YouTube 就回 null
+export function youtubeId(url: string | null | undefined): string | null {
+  const u = (url ?? "").trim();
+  if (!u) return null;
+  const m =
+    /^https?:\/\/(?:www\.|m\.)?youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=)([A-Za-z0-9_-]{11})/.exec(u) ??
+    /^https?:\/\/youtu\.be\/([A-Za-z0-9_-]{11})/.exec(u);
+  return m ? m[1] : null;
 }
