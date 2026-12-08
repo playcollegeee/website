@@ -89,8 +89,8 @@ export const majors: Major[] = [
       { level: "玩家", text: "完整設計流程、自主專題、互動裝置及作品集" },
     ],
     // 2026-11-29 使用者要求換成沒有老師入鏡的照片（取自 3D 遙控車工作坊，已取得家長同意）
-    image: "/images/3d-board-game-carnival.webp",
-    imageW: 880,
+    image: "/images/3d-board-game-carnival-4661.webp",
+    imageW: 825,
     imageH: 1100,
     imageAlt: "3D 造物主修：孩子展示自己設計、3D 列印的手足球台",
     color: "green",
