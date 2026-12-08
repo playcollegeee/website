@@ -117,9 +117,9 @@ export const SEASON_LABEL: Record<SeasonKind, string> = { winter: "冬令營", s
 export const SEASON_ICON: Record<SeasonKind, string> = { winter: "❄️", summer: "☀️" };
 
 export const MAJOR_INFO: Record<CampMajor, { label: string; short: string; color: Brand }> = {
-  lego: { label: "LEGO 樂高建構與機器人", short: "LEGO", color: "red" },
+  lego: { label: "LEGO 積木建構與機器人", short: "LEGO", color: "red" },
   "3d": { label: "3D 列印與造物", short: "3D 造物", color: "blue" },
-  art: { label: "美術與視覺創作", short: "美術", color: "green" },
+  art: { label: "美學教育與視覺創作", short: "美術", color: "green" },
   mix: { label: "跨域主題", short: "跨域", color: "yellow" },
 };
 

@@ -28,7 +28,7 @@ const TRACKS: Record<
   eng: {
     job: "機關工程師",
     novice: "見習機工",
-    major: "LEGO 樂高建構與機器人",
+    major: "LEGO 積木建構與機器人",
     majorKey: "lego",
     color: "#ea5754",
     title: "初級機關師",
@@ -48,7 +48,7 @@ const TRACKS: Record<
   art: {
     job: "色彩魔法師",
     novice: "見習畫士",
-    major: "美術與視覺創作",
+    major: "美學教育與視覺創作",
     majorKey: "art",
     color: "#5cbeaa",
     title: "初級色彩師",
