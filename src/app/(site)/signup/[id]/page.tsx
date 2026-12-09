@@ -36,7 +36,12 @@ export default async function SignupPage({ params }: Props) {
   const bundle = await getRunBundle(id).catch(() => null);
   if (!bundle || bundle.run.status === "draft") notFound();
   const { run, theme, slots: allSlots } = bundle;
-  const slots = allSlots.filter((s) => s.state !== "cancelled");
+  // 依上課日期排序（2026-12-09：同一個開課有好幾個日期時，家長從早到晚挑）
+  const slots = allSlots
+    .filter((s) => s.state !== "cancelled")
+    .sort((a, b) => (a.first_start ?? "9").localeCompare(b.first_start ?? "9") || a.sort - b.sort);
+  const sameLabel = new Set(slots.map((s) => s.label)).size <= 1;
+  const samePlace = new Set(slots.map((s) => `${s.venue ?? ""}|${s.address ?? ""}`)).size <= 1;
   const settings = await getSettings();
   const title = runTitle(run, theme);
   const cover = run.cover_url || theme.cover_url;
@@ -65,15 +70,42 @@ export default async function SignupPage({ params }: Props) {
               </div>
             )}
             {theme.duration_text && (<div><dt>時間長度</dt><dd>{theme.duration_text}</dd></div>)}
-            {slots.map((s) => (
-              <div key={s.id}>
-                <dt>{s.label}</dt>
-                <dd>
-                  {fmtTimes(s.times)}
-                  {(s.venue || s.address) && <><br />{[s.venue, s.address].filter(Boolean).join("，")}</>}
-                </dd>
-              </div>
-            ))}
+            {slots.length === 1 ? (
+              slots.map((s) => (
+                <div key={s.id}>
+                  <dt>{s.label}</dt>
+                  <dd>
+                    {fmtTimes(s.times)}
+                    {(s.venue || s.address) && <><br />{[s.venue, s.address].filter(Boolean).join("，")}</>}
+                  </dd>
+                </div>
+              ))
+            ) : (
+              <>
+                {/* 好幾個場次：一行一個日期，挑一場參加；地點都一樣就只寫一次 */}
+                <div>
+                  <dt>可選場次</dt>
+                  <dd>
+                    <ul className="su-slot-list">
+                      {slots.map((s) => (
+                        <li key={s.id}>
+                          {fmtTimes(s.times)}
+                          {!sameLabel && <small>（{s.label}）</small>}
+                          {!samePlace && (s.venue || s.address) && <small><br />{[s.venue, s.address].filter(Boolean).join("，")}</small>}
+                        </li>
+                      ))}
+                    </ul>
+                    <small className="hint">每個場次內容相同，挑一場參加即可。</small>
+                  </dd>
+                </div>
+                {samePlace && (slots[0].venue || slots[0].address) && (
+                  <div>
+                    <dt>地點</dt>
+                    <dd>{[slots[0].venue, slots[0].address].filter(Boolean).join("，")}</dd>
+                  </div>
+                )}
+              </>
+            )}
             {run.prices.length > 0 && (
               <div>
                 <dt>費用</dt>

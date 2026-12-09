@@ -1227,6 +1227,8 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 .su-facts { display: grid; gap: 0; margin: 0 0 16px; }
 .su-facts > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
 .su-facts > div:first-child { border-top: 0; }
+.su-slot-list { margin: 0 0 4px; padding-left: 1.1em; display: grid; gap: 2px; }
+.su-slot-list small { color: var(--ink-soft); }
 .su-facts dt { font-weight: 800; }
 .su-facts dd { margin: 0; color: var(--ink-soft); }
 .su-fee { display: inline-block; margin: 0 12px 0 0; white-space: nowrap; }
