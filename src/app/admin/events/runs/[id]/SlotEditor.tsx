@@ -25,9 +25,21 @@ function nextWeek(rows: Row[]): Row[] {
   return day.map((r) => ({ ...r, date: next }));
 }
 
+// 整個場次的每一段都往後 7 天（複製成下一場用）
+function shiftWeek(rows: Row[]): Row[] {
+  return rows.map((r) => {
+    if (!r.date) return r;
+    const d = new Date(`${r.date}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 7);
+    return { ...r, date: d.toISOString().slice(0, 10) };
+  });
+}
+
 // 後台：新增／編輯一個場次（地點、名額、上課時間可多天、上下午分段）
-export default function SlotEditor({ runId, slot, save, onDone }: { runId: string; slot?: Slot; save: (fd: FormData) => Promise<EvResult>; onDone?: () => void }) {
-  const [rows, setRows] = useState<Row[]>(() => toRows(slot));
+// copyFrom：「複製成下一場」，沿用該場次的名稱、地點、名額，上課時間往後一週，存成新的場次
+export default function SlotEditor({ runId, slot, copyFrom, save, onDone }: { runId: string; slot?: Slot; copyFrom?: Slot; save: (fd: FormData) => Promise<EvResult>; onDone?: () => void }) {
+  const base = slot ?? copyFrom;
+  const [rows, setRows] = useState<Row[]>(() => (copyFrom ? shiftWeek(toRows(copyFrom)) : toRows(slot)));
   const [msg, setMsg] = useState<EvResult | null>(null);
   const [busy, start] = useTransition();
 
@@ -54,37 +66,39 @@ export default function SlotEditor({ runId, slot, save, onDone }: { runId: strin
       <div className="adm-grid">
         <label>
           場次名稱
-          <input name="label" defaultValue={slot?.label ?? ""} placeholder="例：台中場、第一梯" maxLength={40} required />
+          <input name="label" defaultValue={base?.label ?? ""} placeholder="例：台中場、第一梯" maxLength={40} required />
         </label>
         <label>
           地區
-          <select name="area" defaultValue={slot?.area ?? "台中"}>
+          <select name="area" defaultValue={base?.area ?? "台中"}>
             {AREAS.map((a) => <option key={a}>{a}</option>)}
             <option value="">其他</option>
           </select>
         </label>
         <label>
           地點名稱
-          <input name="venue" defaultValue={slot?.venue ?? ""} placeholder="例：閃亮之星公寓大廈 綜合會議室" maxLength={80} />
+          <input name="venue" defaultValue={base?.venue ?? ""} placeholder="例：閃亮之星公寓大廈 綜合會議室" maxLength={80} />
         </label>
         <label>
           地址
-          <input name="address" defaultValue={slot?.address ?? ""} placeholder="臺中市潭子區中山路二段283巷6號" maxLength={120} />
+          <input name="address" defaultValue={base?.address ?? ""} placeholder="臺中市潭子區中山路二段283巷6號" maxLength={120} />
         </label>
         <label>
           名額
-          <input type="number" name="capacity" min={1} max={500} defaultValue={slot?.capacity ?? 6} required />
+          <input type="number" name="capacity" min={1} max={500} defaultValue={base?.capacity ?? 6} required />
         </label>
         <label>
           最低開課
-          <input type="number" name="min_seats" min={0} max={500} defaultValue={slot?.min_seats ?? 3} />
+          <input type="number" name="min_seats" min={0} max={500} defaultValue={base?.min_seats ?? 3} />
         </label>
         <label className="adm-check">
-          <input type="checkbox" name="waitlist" defaultChecked={slot?.waitlist ?? true} />
+          <input type="checkbox" name="waitlist" defaultChecked={base?.waitlist ?? true} />
           額滿後可以登記候補
         </label>
       </div>
-      <p className="ev-sub">上課時間（多天或上下午分開上，就加多段）</p>
+      <p className="ev-sub">上課時間</p>
+      {/* 2026-12-09 使用者回報：用「隔週同時間」加日期，報名頁全部擠在同一個選項，家長沒辦法挑日期 */}
+      <p className="hint">這裡的每一段都屬於<strong>同一個場次</strong>，報名的人每一段都要來（例如連續上兩天、上下午都上）。想讓家長<strong>挑一天</strong>來，請每個日期各新增一個場次，或在場次卡片按「複製成下一場」。</p>
       <div className="ev-rows">
         {rows.map((r, i) => (
           <div key={i} className="ev-row">
@@ -97,8 +111,8 @@ export default function SlotEditor({ runId, slot, save, onDone }: { runId: strin
         ))}
       </div>
       <div className="adm-btns">
-        <button type="button" className="btn btn-sm" onClick={() => setRows([...rows, { ...rows[rows.length - 1], start: "13:30", end: "16:00" }])}>＋ 同一天加一段</button>
-        <button type="button" className="btn btn-sm" onClick={() => setRows([...rows, ...nextWeek(rows)])}>＋ 隔週同時間</button>
+        <button type="button" className="btn btn-sm" onClick={() => setRows([...rows, { ...rows[rows.length - 1], start: "13:30", end: "16:00" }])}>＋ 同一天再加一段</button>
+        <button type="button" className="btn btn-sm" onClick={() => setRows([...rows, ...nextWeek(rows)])}>＋ 這個場次再加一天（隔週）</button>
       </div>
       <div className="ph-actions">
         <button type="submit" className="btn btn-sm primary" disabled={busy}>{busy ? "儲存中…" : slot ? "儲存場次" : "新增場次"}</button>
