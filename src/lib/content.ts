@@ -218,10 +218,10 @@ export const stats = [
 
 // 興趣任務入口：家長不必先懂課程名稱，從孩子喜歡什麼開始找
 export const interestQuests = [
-  { emoji: "⚙️", title: "喜歡拆裝、讓東西動起來", text: "齒輪、機關、會跑的車", href: "/courses#lego", color: "red" },
-  { emoji: "🤖", title: "想讓機器人聽話", text: "感測器、馬達、寫程式", href: "/courses#lego", color: "blue" },
-  { emoji: "🖨️", title: "腦中有點子想做出來", text: "3D 建模、列印自己的玩具", href: "/courses#3d", color: "green" },
-  { emoji: "🎨", title: "愛畫畫、愛做造型", text: "色彩、構圖、立體創作", href: "/courses#art", color: "yellow" },
+  { emoji: "⚙️", title: "喜歡拆裝、讓東西動起來", text: "齒輪、機關、會跑的車", href: "/courses/lego", color: "red" },
+  { emoji: "🤖", title: "想讓機器人聽話", text: "感測器、馬達、寫程式", href: "/courses/lego", color: "blue" },
+  { emoji: "🖨️", title: "腦中有點子想做出來", text: "3D 建模、列印自己的玩具", href: "/courses/3d", color: "green" },
+  { emoji: "🎨", title: "愛畫畫、愛做造型", text: "色彩、構圖、立體創作", href: "/courses/art", color: "yellow" },
   { emoji: "📖", title: "年紀還小，想先玩玩看", text: "親子積木故事屋", href: "/workshops", color: "yellow" },
 ] as const;
 

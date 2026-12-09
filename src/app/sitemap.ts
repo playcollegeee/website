@@ -5,7 +5,7 @@ import { sbGet } from "@/lib/supabase";
 
 // 網站地圖：固定頁面＋工作坊主題頁＋報名中的活動報名頁（營隊的開課走營隊頁，不重複列）；冬夏令營要有公開的一季才列（準備中的空頁不給搜尋引擎）
 const base = "https://playcollegeee.com";
-const paths = ["", "/courses", "/workshops", "/workshops/all", "/schools", "/about", "/contact", "/enroll", "/privacy"];
+const paths = ["", "/courses", "/courses/lego", "/courses/3d", "/courses/art", "/workshops", "/workshops/all", "/schools", "/about", "/contact", "/enroll", "/privacy"];
 
 export const revalidate = 3600;
 

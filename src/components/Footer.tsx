@@ -24,6 +24,9 @@ export default function Footer({ trial = false }: { trial?: boolean }) {
           <p style={{ margin: 0 }}>
             <Link href="/enroll">新生線上報名</Link>
           </p>
+          <p style={{ margin: 0 }}>
+            主修：<Link href="/courses/lego">樂高機器人</Link>・<Link href="/courses/3d">3D 列印</Link>・<Link href="/courses/art">美術創作</Link>
+          </p>
           <p className="social" style={{ margin: "8px 0 0" }}>
             {site.facebook && (
               <a href={site.facebook} target="_blank" rel="noopener noreferrer">
