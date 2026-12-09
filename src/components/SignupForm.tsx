@@ -63,6 +63,7 @@ export default function SignupForm({
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const slot = slots.find((s) => s.id === slotId);
+  const byDate = slots.length > 1;
   const willWait = !!slot && slot.left < seats;
 
   // 參加者欄位數跟著方案與份數變
@@ -119,7 +120,7 @@ export default function SignupForm({
   return (
     <form className="form su-form" onSubmit={onSubmit}>
       <fieldset>
-        <legend>1　選場次</legend>
+        <legend>1　選場次{slots.length > 1 ? "（挑一場）" : ""}</legend>
         <div className="su-options">
           {slots.map((sl) => {
             const full = sl.left <= 0;
@@ -127,10 +128,11 @@ export default function SignupForm({
             return (
               <label key={sl.id} className={`su-option ${slotId === sl.id ? "on" : ""} ${disabled ? "off" : ""}`}>
                 <input type="radio" name="slot" value={sl.id} checked={slotId === sl.id} disabled={disabled} onChange={() => setSlotId(sl.id)} />
+                {/* 好幾個場次時日期放大當標題，家長一眼挑日期（2026-12-09） */}
                 <span className="su-option-main">
-                  <strong>{sl.label}</strong>
-                  <small>{sl.timesText}</small>
-                  {sl.place && <small>{sl.place}</small>}
+                  {byDate ? <strong>{sl.timesText}</strong> : <strong>{sl.label}</strong>}
+                  {byDate ? <small>{[sl.label, sl.place].filter(Boolean).join("・")}</small> : <small>{sl.timesText}</small>}
+                  {!byDate && sl.place && <small>{sl.place}</small>}
                 </span>
                 <span className={`su-left ${full ? "full" : ""}`}>
                   {full ? (sl.waitlist ? "額滿・可候補" : "額滿") : sl.left <= 3 ? `剩 ${sl.left} ${unitLabel}` : "名額充足"}
