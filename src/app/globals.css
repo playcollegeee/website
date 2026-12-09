@@ -2450,6 +2450,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .mj-path .card { padding: 18px; }
 .mj-path h3 { margin-bottom: 6px; }
 .mj-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.mj-photos.cols3 { grid-template-columns: repeat(3, 1fr); max-width: 900px; }
 .mj-photos figure { margin: 0; }
 .mj-photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; border: 2px solid var(--line); background: #111; }
 .mj-photos figcaption { font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
@@ -2463,6 +2464,6 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
   .mj-hero { gap: 24px; }
   .mj-hero-img { max-height: 460px; }
   .mj-topics { grid-template-columns: 1fr; }
-  .mj-photos { grid-template-columns: repeat(2, 1fr); }
+  .mj-photos, .mj-photos.cols3 { grid-template-columns: repeat(2, 1fr); }
   .mj-other img { width: 96px; height: 96px; }
 }

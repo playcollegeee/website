@@ -32,12 +32,12 @@ export const majorPages: Record<string, MajorPage> = {
     ],
     // 2026-12-09 使用者要求：作品區只放樂高動滋動的上課照片（不放教案照片，首屏除外），照片取自 20260719 追風小勇士，裁成 4:5、避開大人入鏡（拿車軸那張使用者說不用）
     photos: [
-      { src: "/images/lego-motion/1.webp", alt: "樂高動滋動・追風小勇士：專心組裝車架", w: 880, h: 1100 },
-      { src: "/images/lego-motion/2.webp", alt: "樂高動滋動・追風小勇士：和同學一起動手組裝", w: 880, h: 1100 },
-      { src: "/images/lego-motion/3.webp", alt: "樂高動滋動・追風小勇士：完成會被風推動的風帆車", w: 880, h: 1100 },
-      { src: "/images/lego-motion/4.webp", alt: "樂高動滋動・追風小勇士：風帆車完成了", w: 880, h: 1100 },
-      { src: "/images/lego-motion/5.webp", alt: "樂高動滋動・追風小勇士：準備讓風帆車出發", w: 880, h: 1100 },
-      { src: "/images/lego-motion/6.webp", alt: "樂高動滋動・追風小勇士：展示改造過的風帆車", w: 880, h: 1100 },
+      { src: "/images/lego-motion/wind-1.webp", alt: "樂高動滋動・追風小勇士：專心組裝車架", w: 880, h: 1100 },
+      { src: "/images/lego-motion/wind-2.webp", alt: "樂高動滋動・追風小勇士：和同學一起動手組裝", w: 880, h: 1100 },
+      { src: "/images/lego-motion/wind-3.webp", alt: "樂高動滋動・追風小勇士：完成會被風推動的風帆車", w: 880, h: 1100 },
+      { src: "/images/lego-motion/wind-4.webp", alt: "樂高動滋動・追風小勇士：風帆車完成了", w: 880, h: 1100 },
+      { src: "/images/lego-motion/wind-5.webp", alt: "樂高動滋動・追風小勇士：準備讓風帆車出發", w: 880, h: 1100 },
+      { src: "/images/lego-motion/wind-6.webp", alt: "樂高動滋動・追風小勇士：展示改造過的風帆車", w: 880, h: 1100 },
     ],
     faq: [
       {
