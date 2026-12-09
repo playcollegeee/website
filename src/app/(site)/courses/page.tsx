@@ -45,6 +45,9 @@ export default function CoursesPage() {
               <p className="eyebrow">主修 {i + 1}・{m.from}</p>
               <h2>{m.name}</h2>
               <p className="lead">{m.intro}</p>
+              <p style={{ margin: "8px 0 0" }}>
+                <Link href={`/courses/${m.slug}`} className="btn">看{m.short}完整介紹 →</Link>
+              </p>
               {m.image && (
                 <Image
                   src={m.image}
