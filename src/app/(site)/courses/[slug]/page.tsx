@@ -178,7 +178,7 @@ export default async function MajorPage({ params }: { params: Promise<{ slug: st
         <section className="bg-green">
           <div className="container">
             <div className="section-head">
-              <h2>孩子們的作品</h2>
+              <h2>上課與作品</h2>
             </div>
             <div className="mj-photos">
               {page.photos.map((p) => (

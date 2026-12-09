@@ -30,11 +30,15 @@ export const majorPages: Record<string, MajorPage> = {
       { title: "想讓機器人聽話", text: "好奇感測器、馬達怎麼運作，想試試寫程式。" },
       { title: "喜歡積木、愛動手組裝", text: "想把腦中的畫面一塊一塊組出來。" },
     ],
+    // 2026-12-09 使用者要求：作品區只放樂高動滋動的上課照片（不放教案照片，首屏除外），照片取自 20260719 追風小勇士，裁成 4:5、避開大人入鏡
     photos: [
-      { src: "/images/lego-car.webp", alt: "樂高動滋動：完成自己的風帆車", w: 825, h: 1100 },
-      { src: "/images/catapult.webp", alt: "樂高作品：投石機", w: 640, h: 478 },
-      { src: "/images/croc.webp", alt: "樂高作品：會張嘴的鱷魚", w: 640, h: 404 },
-      { src: "/images/walker.webp", alt: "樂高 SPIKE 作品：行走機器人", w: 472, h: 640 },
+      { src: "/images/lego-motion/1.webp", alt: "樂高動滋動・追風小勇士：專心組裝車架", w: 880, h: 1100 },
+      { src: "/images/lego-motion/2.webp", alt: "樂高動滋動・追風小勇士：拿著剛裝好輪子的車軸", w: 880, h: 1100 },
+      { src: "/images/lego-motion/3.webp", alt: "樂高動滋動・追風小勇士：和同學一起動手組裝", w: 880, h: 1100 },
+      { src: "/images/lego-motion/4.webp", alt: "樂高動滋動・追風小勇士：完成會被風推動的風帆車", w: 880, h: 1100 },
+      { src: "/images/lego-motion/5.webp", alt: "樂高動滋動・追風小勇士：風帆車完成了", w: 880, h: 1100 },
+      { src: "/images/lego-motion/6.webp", alt: "樂高動滋動・追風小勇士：準備讓風帆車出發", w: 880, h: 1100 },
+      { src: "/images/lego-motion/7.webp", alt: "樂高動滋動・追風小勇士：展示改造過的風帆車", w: 880, h: 1100 },
     ],
     faq: [
       {
