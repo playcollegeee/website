@@ -33,8 +33,8 @@ export async function POST(req: Request) {
   const email = clean(b.email, 120);
   const socialName = clean(b.socialName, 60);
   if (!PHONE.test(phone)) return NextResponse.json({ error: "手機號碼格式看起來不正確" }, { status: 400 });
-  // Email 與私訊名改選填（2026-12-10）；有填 Email 才檢查格式
-  if (email && !EMAIL.test(email)) return NextResponse.json({ error: "Email 格式看起來不正確（也可以不填）" }, { status: 400 });
+  if (!EMAIL.test(email)) return NextResponse.json({ error: "請填寫正確的 Email，報名通知會寄到這裡" }, { status: 400 });
+  if (!socialName) return NextResponse.json({ error: "請填寫私訊粉專／IG 用的名字，方便我們對帳與通知" }, { status: 400 });
   if (b.refundAck !== true) return NextResponse.json({ error: "請閱讀並勾選取消與退費辦法" }, { status: 400 });
   if (b.consent !== true) return NextResponse.json({ error: "請閱讀並勾選個資告知同意" }, { status: 400 });
 

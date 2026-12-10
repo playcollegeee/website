@@ -236,15 +236,15 @@ export default function SignupForm({
             <label htmlFor="phone">手機 *</label>
             <input id="phone" name="phone" required maxLength={20} inputMode="tel" autoComplete="tel" />
           </div>
-          {/* Email 與私訊名改選填（2026-12-10）：目前還沒有自動寄信，通知都用 LINE／私訊；少兩個必填，手機上比較快填完 */}
           <div className="field">
-            <label htmlFor="email">Email（選填）</label>
-            <input id="email" name="email" type="email" maxLength={120} autoComplete="email" />
+            <label htmlFor="email">Email *</label>
+            <input id="email" name="email" type="email" required maxLength={120} autoComplete="email" />
+            <small className="hint">報名確認與上課提醒會寄到這裡。</small>
           </div>
           <div className="field">
-            <label htmlFor="socialName">LINE 或 FB／IG 的名字（選填）</label>
-            <input id="socialName" name="socialName" maxLength={60} />
-            <small className="hint">方便我們私訊和您確認匯款、傳上課提醒。</small>
+            <label htmlFor="socialName">私訊粉專／IG 用的名字 *</label>
+            <input id="socialName" name="socialName" required maxLength={60} />
+            <small className="hint">我們會用私訊和您確認匯款、傳上課提醒。</small>
           </div>
         </div>
         {questions.map((q) => (
