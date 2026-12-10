@@ -12,9 +12,9 @@ type T = { id: string; name: string; nickname: string | null };
 
 // 會議室下方「開完會後」：匯入錄音、AI 整理的摘要、決議、待辦（勾選後套用到規劃）、逐字稿、刪除會議
 export default function MeetingAfter({
-  m, planId, teachers, me, isAdmin, canEditPlan, sttReady,
+  m, planId, teachers, me, isAdmin, canEditPlan, canDecide = canEditPlan, sttReady,
 }: {
-  m: Meeting; planId: string | null; teachers: T[]; me: string; isAdmin: boolean; canEditPlan: boolean; sttReady: boolean;
+  m: Meeting; planId: string | null; teachers: T[]; me: string; isAdmin: boolean; canEditPlan: boolean; canDecide?: boolean; sttReady: boolean;
 }) {
   const router = useRouter();
   const rec = useRecorder(planId);
@@ -132,7 +132,7 @@ export default function MeetingAfter({
                 {(() => {
                   const doApply = () => run(() => applyMeeting({
                     id: m.id,
-                    decisions: canEditPlan ? dec.filter((d) => d.on).map((d) => d.text) : [],
+                    decisions: canDecide ? dec.filter((d) => d.on).map((d) => d.text) : [],
                     tasks: tasks.filter((t) => t.on).map(({ title, assigneeId, due }) => ({ title, assigneeId, due })),
                   }));
                   const off = pending || (!dec.some((d) => d.on) && !tasks.some((t) => t.on));
@@ -143,7 +143,7 @@ export default function MeetingAfter({
                     <button type="button" className="btn btn-sm primary" disabled={off} onClick={doApply}>{pending ? "套用中…" : "套用到規劃"}</button>
                   );
                 })()}
-                {!canEditPlan && <small className="muted">決議只有規劃負責人可以套用；你可以先套用待辦。</small>}
+                {!canDecide && <small className="muted">決議只有規劃負責人可以套用；你可以先套用待辦。</small>}
               </div>
             </div>
           )}

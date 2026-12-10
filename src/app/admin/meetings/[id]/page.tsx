@@ -6,7 +6,7 @@ import Linkify from "@/components/Linkify";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/staff";
 import { isUuid, sbGet } from "@/lib/supabase";
-import { canEditPlan, fmtDay, who, type AgendaItem, type Plan, type PlanComment, type PlanIdea, type PlanItem, type PlanTask } from "@/lib/plans";
+import { canDecidePlan, canEditPlan, fmtDay, who, type AgendaItem, type Plan, type PlanComment, type PlanIdea, type PlanItem, type PlanTask } from "@/lib/plans";
 import { canModerate } from "@/lib/board";
 import { sttConfigured } from "@/lib/stt";
 import Agenda from "../../plans/Agenda";
@@ -71,6 +71,8 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
   ]);
   const plan = plans[0] ?? null;
   const editable = plan ? canEditPlan(plan, staff) : staff.is_admin;
+  // 標決議：行政會議所有老師都可以（2026-12-10）
+  const decide = plan ? canDecidePlan(plan, staff) : staff.is_admin;
   const canManage = mod || editable;
   const lessonOpts: LessonOpt[] = lessons.map((l) => ({ id: l.id, title: l.title, major: l.category?.major ?? null }));
   // 匿名點子：伺服器端先拿掉作者
@@ -116,7 +118,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
           <section className="adm-panel room-board">
             <h2>🧩 討論白板</h2>
             <Board meetingId={m.id} me={staff.id} teachers={teachersAll} title={m.title}
-              planId={pid} canDecide={editable} activeTeachers={teachers}
+              planId={pid} canDecide={decide} activeTeachers={teachers}
               ideas={office ? [] : (ideasSafe ?? []).map((i) => ({ id: i.id, kind: i.kind, title: i.title, detail: i.detail, status: i.status, votes: i.votes?.length ?? 0 }))} />
           </section>
 
@@ -130,7 +132,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
           <details className="adm-panel room-sec" open={m.status !== "planned" && !m.applied_at}>
             <summary><h2>🎙️ 開完會後 <small>匯入錄音，AI 整理摘要、決議、待辦</small></h2></summary>
             <MeetingAfter m={m} planId={pid} teachers={teachers} me={staff.id} isAdmin={staff.is_admin}
-              canEditPlan={editable} sttReady={sttConfigured()} />
+              canEditPlan={editable} canDecide={decide} sttReady={sttConfigured()} />
           </details>
         </div>
 
@@ -162,7 +164,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
             </section>
             <section className="adm-panel">
               <h2>💬 討論 <small>{talk.length} 則</small></h2>
-              <Discussion planId={plan.id} meetingId={m.id} comments={talk} me={staff.id} isAdmin={staff.is_admin} canDecide={editable} />
+              <Discussion planId={plan.id} meetingId={m.id} comments={talk} me={staff.id} isAdmin={staff.is_admin} canDecide={decide} />
             </section>
             {ideasSafe !== null && !office && (
               <IdeaBoard planId={plan.id} ideas={ideasSafe} comments={comments.filter((c) => c.idea_id)} me={staff.id}

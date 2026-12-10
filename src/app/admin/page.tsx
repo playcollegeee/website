@@ -12,7 +12,7 @@ type Sess = {
   id: string;
   starts_at: string;
   ends_at: string;
-  classes: { id: string; name: string; room: string | null; teachers: { name: string; nickname: string | null } | null; enrollments: { status: string }[] };
+  classes: { id: string; name: string; room: string | null; teacher_ids?: string[] | null; teachers: { name: string; nickname: string | null } | null; enrollments: { status: string }[] };
   attendance: { status: string }[];
 };
 type Scan = { id: number; uid: string; result: string; scanned_at: string; students: { nickname: string } | null; teachers: { name: string } | null };
@@ -34,7 +34,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const [sessions, scans, setup, pendingRegs, myShifts, myTasks] = await Promise.all([
     sbGet<Sess[]>(
       `sessions?starts_at=gte.${start}&starts_at=lt.${end}&order=starts_at` +
-        `&select=id,starts_at,ends_at,classes(id,name,room,teachers(name,nickname),enrollments(status)),attendance(status)`,
+        `&select=id,starts_at,ends_at,classes(id,name,room,teacher_ids,teachers(name,nickname),enrollments(status)),attendance(status)`,
     ),
     sbGet<Scan[]>(`card_scans?order=id.desc&limit=12&select=id,uid,result,scanned_at,students(nickname),teachers(name)`),
     Promise.all([
@@ -58,6 +58,18 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const lastPlace = myShifts.find((x) => x.location)?.location;
   const suggestions = lastPlace ? [lastPlace, ...places.filter((p) => p !== lastPlace)] : places;
   const [teachers, devices, classes, students] = setup;
+  // 授課老師複選（0034）：有班級排了兩位以上老師時，才另外查名字
+  const multi = sessions.some((s) => (s.classes.teacher_ids?.length ?? 0) > 1);
+  const people = multi
+    ? await sbGet<{ id: string; name: string; nickname: string | null }[]>("teachers?select=id,name,nickname").catch(() => [])
+    : [];
+  const teacherLabel = (c: Sess["classes"]) => {
+    const ids = c.teacher_ids ?? [];
+    if (ids.length > 1 && people.length) {
+      return ids.map((id) => { const t = people.find((x) => x.id === id); return t ? t.nickname ?? t.name : ""; }).filter(Boolean).join("、");
+    }
+    return c.teachers ? c.teachers.nickname ?? c.teachers.name : "";
+  };
   const todo = [
     { done: students.length > 0, text: "新增第一位學生（含家長與同意書）", href: "/admin/students/new" },
     { done: classes.length > 0, text: "建立第一個班，並把學生加進班裡", href: "/admin/classes" },
@@ -116,14 +128,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           {sessions.map((s) => {
             const enrolled = s.classes.enrollments.filter((e) => e.status === "active").length;
             const here = s.attendance.filter((a) => a.status === "present" || a.status === "late").length;
-            const t = s.classes.teachers;
+            const t = teacherLabel(s.classes);
             return (
               <li key={s.id}>
                 <Link href={`/admin/sessions/${s.id}`} className="adm-session">
                   <span className="adm-session-time">{fmtTime(s.starts_at)}<small>–{fmtTime(s.ends_at)}</small></span>
                   <span className="adm-session-name">
                     <strong>{s.classes.name}</strong>
-                    <small>{[s.classes.room && `${s.classes.room} 教室`, t && (t.nickname ?? t.name)].filter(Boolean).join("・")}</small>
+                    <small>{[s.classes.room && `${s.classes.room} 教室`, t].filter(Boolean).join("・")}</small>
                   </span>
                   <span className={`adm-count ${here >= enrolled && enrolled > 0 ? "full" : ""}`}>
                     {here}<small>／{enrolled} 到</small>
