@@ -47,8 +47,13 @@ export default function SignupForm({
 }) {
   const unitLabel = unit === "group" ? "組" : "位";
   const [slotId, setSlotId] = useState(slots.length === 1 ? slots[0].id : "");
-  // 每個方案各選幾份（可以混搭，例如兩人同行 1 份＋單人 1 份）；只有一個方案時預設 1 份
-  const [qtys, setQtys] = useState<Record<string, number>>(() => (prices.length === 1 ? { [prices[0].key]: 1 } : {}));
+  // 每個方案各選幾份（可以混搭，例如兩人同行 1 份＋單人 1 份）。
+  // 預設先選 1 份（只有一個方案就選它；好幾個方案時選第一個一人份、非舊生限定的方案），
+  // 參加者欄位一開始就出現，家長不用先研究 ＋／− 才能往下填（2026-12-10 報名完成率改善）
+  const [qtys, setQtys] = useState<Record<string, number>>(() => {
+    const first = prices.length === 1 ? prices[0] : prices.find((p) => p.seats <= 1 && !p.returning_only);
+    return first ? { [first.key]: 1 } : {};
+  });
   const seats = prices.reduce((n, p) => n + (qtys[p.key] ?? 0) * Math.max(p.seats, 1), 0);
   const total = prices.reduce((n, p) => n + (qtys[p.key] ?? 0) * p.amount, 0);
   const picked = prices.filter((p) => (qtys[p.key] ?? 0) > 0);
@@ -76,11 +81,17 @@ export default function SignupForm({
     setPeople(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   }
 
+  // 錯誤訊息在表單最下面，手機上家長看不到是哪裡漏填：顯示訊息並捲到該區塊
+  function fail(msg: string, sectionId?: string) {
+    setError(msg);
+    if (sectionId) document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    if (!slotId) return setError("請選擇場次");
-    if (seats === 0) return setError("請選擇報名方案與份數");
+    if (!slotId) return fail("請先選擇要參加的場次（日期）", "su-sec-slot");
+    if (seats === 0) return fail("請選擇報名方案與份數", "su-sec-plan");
     const f = new FormData(e.currentTarget);
     const s = (k: string) => String(f.get(k) ?? "");
     const answers: Record<string, string> = {};
@@ -119,7 +130,7 @@ export default function SignupForm({
 
   return (
     <form className="form su-form" onSubmit={onSubmit}>
-      <fieldset>
+      <fieldset id="su-sec-slot">
         <legend>1　選場次{slots.length > 1 ? "（挑一場）" : ""}</legend>
         <div className="su-options">
           {slots.map((sl) => {
@@ -144,7 +155,7 @@ export default function SignupForm({
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset id="su-sec-plan">
         <legend>2　選方案與份數</legend>
         <div className="su-options">
           {prices.map((p) => {
@@ -171,7 +182,7 @@ export default function SignupForm({
         <p className="hint su-plan-sum" role="status">
           {seats === 0
             ? "按 ＋ 選擇份數，不同方案可以一起選。例如 3 人參加：兩人同行 1 份＋單人 1 份。"
-            : `已選 ${picked.map((p) => `${p.label} × ${qtys[p.key]}`).join("＋")}，共 ${seats} ${unitLabel}，$${money(total)}`}
+            : `已選 ${picked.map((p) => `${p.label} × ${qtys[p.key]}`).join("＋")}，共 ${seats} ${unitLabel}，$${money(total)}${prices.length > 1 ? "。人數不同請按 ＋／− 調整。" : ""}`}
         </p>
       </fieldset>
 
@@ -225,15 +236,15 @@ export default function SignupForm({
             <label htmlFor="phone">手機 *</label>
             <input id="phone" name="phone" required maxLength={20} inputMode="tel" autoComplete="tel" />
           </div>
+          {/* Email 與私訊名改選填（2026-12-10）：目前還沒有自動寄信，通知都用 LINE／私訊；少兩個必填，手機上比較快填完 */}
           <div className="field">
-            <label htmlFor="email">Email *</label>
-            <input id="email" name="email" type="email" required maxLength={120} autoComplete="email" />
-            <small className="hint">報名確認與上課提醒會寄到這裡。</small>
+            <label htmlFor="email">Email（選填）</label>
+            <input id="email" name="email" type="email" maxLength={120} autoComplete="email" />
           </div>
           <div className="field">
-            <label htmlFor="socialName">私訊粉專／IG 用的名字 *</label>
-            <input id="socialName" name="socialName" required maxLength={60} />
-            <small className="hint">我們會用私訊和您確認匯款、傳上課提醒。</small>
+            <label htmlFor="socialName">LINE 或 FB／IG 的名字（選填）</label>
+            <input id="socialName" name="socialName" maxLength={60} />
+            <small className="hint">方便我們私訊和您確認匯款、傳上課提醒。</small>
           </div>
         </div>
         {questions.map((q) => (
@@ -303,6 +314,12 @@ export default function SignupForm({
         </span>
         <strong>${money(total)}</strong>
       </div>
+      {/* 送出後會發生什麼：先講清楚，家長比較敢按送出（2026-12-10） */}
+      <p className="hint su-next">
+        {payMode === "after_confirm" && !slot?.confirmed
+          ? "送出後會先保留名額，確定開課後我們會私訊通知您匯款。"
+          : "送出後畫面會顯示匯款帳號，匯款後回填帳號末五碼就完成報名；上課前我們會私訊提醒您。"}
+      </p>
       {error && <p className="notice err" role="alert">{error}</p>}
       <button type="submit" className="btn primary su-submit" disabled={sending}>
         {sending ? "送出中…" : willWait ? "登記候補" : "送出報名"}

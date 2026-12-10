@@ -55,6 +55,33 @@ export default async function SignupPage({ params }: Props) {
         <div className="su-info">
           <p className="eyebrow">活動報名</p>
           <h1>{title}</h1>
+          {/* 手機首屏重點（2026-12-10 報名完成率改善）：廣告點進來的家長在手機上要滑過整張海報和介紹（約 2,400px）
+              才看得到日期與費用；這裡先列日期、費用、地點和報名按鈕。電腦版右邊就是報名表，不顯示 */}
+          {open && slots.length > 0 && run.prices.length > 0 && (
+            <div className="su-quick">
+              <dl>
+                <div>
+                  <dt>日期</dt>
+                  <dd>
+                    {slots.map((s) => (
+                      <span key={s.id} className="su-quick-date">{fmtTimes(s.times)}</span>
+                    ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt>費用</dt>
+                  <dd>{run.prices.map((p) => `${p.label} $${p.amount.toLocaleString("en-US")}`).join("｜")}</dd>
+                </div>
+                {(slots[0].area || slots[0].venue) && (
+                  <div>
+                    <dt>地點</dt>
+                    <dd>{[slots[0].area, slots[0].venue].filter(Boolean).join("・")}</dd>
+                  </div>
+                )}
+              </dl>
+              <a href="#form" className="btn primary">我要報名（約 2 分鐘）</a>
+            </div>
+          )}
           {cover && (
             <div className="su-cover">
               <Image src={cover} alt={`${title}活動照片`} width={1200} height={900} sizes="(max-width: 960px) 100vw, 520px" priority />
