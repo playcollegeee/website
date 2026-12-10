@@ -10,7 +10,7 @@ import {
   type AgendaItem, type Plan, type PlanComment, type PlanIdea, type PlanItem, type PlanTask,
   planOwners, namesOf,
 } from "@/lib/plans";
-import { OFFICE_KIND } from "@/lib/plans";
+import { OFFICE_KIND, canDecidePlan } from "@/lib/plans";
 import { type LessonOpt } from "./ItemCard";
 import PlanSchedule from "./PlanSchedule";
 import Tasks from "./Tasks";
@@ -141,7 +141,7 @@ export default async function PlanView({ id }: { id: string }) {
           </section>
           <section className="adm-panel">
             <h2>💬 討論 <small>{comments.filter((c) => !c.item_id && !c.idea_id).length} 則</small></h2>
-            <Discussion planId={plan.id} comments={comments.filter((c) => !c.item_id && !c.idea_id)} me={staff.id} isAdmin={staff.is_admin} canDecide={editable} />
+            <Discussion planId={plan.id} comments={comments.filter((c) => !c.item_id && !c.idea_id)} me={staff.id} isAdmin={staff.is_admin} canDecide={canDecidePlan(plan, staff)} />
           </section>
           {refs !== null && (
             <section className="adm-panel">

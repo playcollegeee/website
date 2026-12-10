@@ -79,6 +79,11 @@ export const planOwners = (p: { owner_id: string | null; owner_ids?: string[] | 
   p.owner_ids?.length ? p.owner_ids : p.owner_id ? [p.owner_id] : [];
 export const canEditPlan = (p: { owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }, s: { id: string; is_admin: boolean }) =>
   s.is_admin || planOwners(p).includes(s.id) || p.created_by === s.id;
+// 標決議、套用 AI 整理的決議：可修改規劃的人；行政會議沒有負責老師，所有老師都可以（2026-12-10 使用者決定）
+export const canDecidePlan = (
+  p: { kind?: string | null; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null },
+  s: { id: string; is_admin: boolean },
+) => p.kind === OFFICE_KIND || canEditPlan(p, s);
 
 // 日期工具：營隊的每一天（週一到週五），依週分組
 export function campDays(start: string | null, end: string | null): { week: number; days: string[] }[] {

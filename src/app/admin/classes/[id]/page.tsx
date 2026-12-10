@@ -5,13 +5,14 @@ import { isUuid, sbGet } from "@/lib/supabase";
 import { CLASS_KIND, LEVEL_NAME, MAJOR_NAME, fmtDate, fmtTime } from "@/lib/admin";
 import { addSession, moveSession, updateClass } from "../actions";
 import LessonPicker from "../LessonPicker";
+import ClassTeachers from "../ClassTeachers";
 import { MAJOR_SHORT } from "@/lib/lessons";
 import { enrollStudent, setEnrollmentStatus } from "../../students/actions";
 
 export const metadata = { title: "班級" };
 
 type Cls = {
-  id: string; name: string; room: string | null; capacity: number; note: string | null; teacher_id: string | null;
+  id: string; name: string; room: string | null; capacity: number; note: string | null; teacher_id: string | null; teacher_ids?: string[] | null;
   courses: { title: string; kind: string; major: string | null };
   enrollments: { status: string; students: { id: string; nickname: string; name: string; level: string } }[];
   sessions: { id: string; starts_at: string; ends_at: string; lesson_id: string | null; lessons: { id: string; title: string; status: string } | null; attendance: { status: string }[] }[];
@@ -29,7 +30,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   if (!isUuid(id)) notFound();
   const [rows, teachers, students, lessonOpts] = await Promise.all([
     sbGet<Cls[]>(
-      `classes?id=eq.${id}&select=id,name,room,capacity,note,teacher_id,courses(title,kind,major),` +
+      `classes?id=eq.${id}&select=id,name,room,capacity,note,teacher_id,teacher_ids,courses(title,kind,major),` +
         `enrollments(status,students(id,nickname,name,level)),sessions(id,starts_at,ends_at,lesson_id,lessons(id,title,status),attendance(status))` +
         `&sessions.order=starts_at`,
     ),
@@ -147,12 +148,9 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
             <form action={updateClass} className="adm-grid">
               <input type="hidden" name="id" value={id} />
               <div className="field adm-wide"><label htmlFor="c-name">班名</label><input id="c-name" name="name" defaultValue={c.name} required /></div>
-              <div className="field">
-                <label htmlFor="c-teacher">老師</label>
-                <select id="c-teacher" name="teacher_id" defaultValue={c.teacher_id ?? ""}>
-                  <option value="">未指定</option>
-                  {teachers.map((t) => <option key={t.id} value={t.id}>{t.nickname ?? t.name}</option>)}
-                </select>
+              <div className="field adm-wide">
+                <label>授課老師（可複選）</label>
+                <ClassTeachers teachers={teachers} initial={c.teacher_ids?.length ? c.teacher_ids : c.teacher_id ? [c.teacher_id] : []} />
               </div>
               <div className="field"><label htmlFor="c-room">教室</label><input id="c-room" name="room" defaultValue={c.room ?? ""} /></div>
               <div className="field"><label htmlFor="c-cap">人數上限</label><input id="c-cap" name="capacity" type="number" min={1} max={100} defaultValue={c.capacity} /></div>

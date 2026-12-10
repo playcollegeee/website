@@ -6,6 +6,14 @@ import { actorOf, requireStaff } from "@/lib/staff";
 import { audit, isUuid, sbGet, sbInsert, sbPatch, sbRpc } from "@/lib/supabase";
 import { CLASS_KIND, LEVEL_NAME, MAJOR_NAME, fromTaipeiLocal, optStr, str } from "@/lib/admin";
 
+// 授課老師（0034 起可以複選）：依點選順序，第一位是主教；去掉重複、最多 6 位、都要是在職老師
+async function classTeachers(fd: FormData): Promise<string[]> {
+  const ids = [...new Set(fd.getAll("teacher_ids").map(String).filter(isUuid))].slice(0, 6);
+  if (!ids.length) return [];
+  const ok = new Set((await sbGet<{ id: string }[]>(`teachers?id=in.(${ids.join(",")})&active=eq.true&select=id`)).map((t) => t.id));
+  return ids.filter((id) => ok.has(id));
+}
+
 const int = (v: string, min: number, max: number, dflt: number) => {
   const n = Number(v);
   return Number.isInteger(n) && n >= min && n <= max ? n : dflt;
@@ -37,11 +45,12 @@ export async function createClass(fd: FormData) {
   const count = int(str(fd, "count", 3), 1, 60, 12);
   const minutes = int(str(fd, "minutes", 3), 15, 480, 90);
   const every = int(str(fd, "every", 3), 1, 31, 7);
-  const teacherId = str(fd, "teacher_id", 40);
+  const teacherIds = await classTeachers(fd);
 
   const cl = await sbInsert<{ id: string }>("classes", {
     course_id: courseId,
-    teacher_id: isUuid(teacherId) ? teacherId : null,
+    // 觸發器會把第一位寫回 teacher_id
+    teacher_ids: teacherIds,
     name,
     room: optStr(fd, "room", 20),
     capacity: int(str(fd, "capacity", 3), 1, 100, 8),
@@ -59,10 +68,9 @@ export async function updateClass(fd: FormData) {
   const staff = await requireStaff();
   const id = str(fd, "id", 40);
   if (!isUuid(id)) throw new Error("資料不正確");
-  const teacherId = str(fd, "teacher_id", 40);
   await sbPatch(`classes?id=eq.${id}`, {
     name: str(fd, "name", 60) || undefined,
-    teacher_id: isUuid(teacherId) ? teacherId : null,
+    teacher_ids: await classTeachers(fd),
     room: optStr(fd, "room", 20),
     capacity: int(str(fd, "capacity", 3), 1, 100, 8),
     note: optStr(fd, "note", 500),

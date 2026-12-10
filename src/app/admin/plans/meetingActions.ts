@@ -6,7 +6,7 @@ import { audit, isUuid, sbDelete, sbFetch, sbGet, sbInsert, sbPatch } from "@/li
 import { allow, TOO_MANY } from "@/lib/rateLimit";
 import { askForJson, aiConfigured, AI_MODEL } from "@/lib/ai";
 import { STT_MODEL, sttConfigured, transcribe } from "@/lib/stt";
-import { PLAN_KIND_LABEL, canEditPlan, planOwners } from "@/lib/plans";
+import { PLAN_KIND_LABEL, canDecidePlan, canEditPlan, planOwners } from "@/lib/plans";
 
 type Result = { ok: boolean; message: string };
 const fail = (e: unknown): Result => ({ ok: false, message: e instanceof Error ? e.message : "處理失敗，請再試一次" });
@@ -410,10 +410,10 @@ export async function applyMeeting(input: {
     const staff = await requireStaff();
     const m = await loadMeeting(input.id);
     if (!m.plan_id) return { ok: false, message: "這場會議沒有對應的規劃" };
-    const plan = (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0];
+    const plan = (await sbGet<{ kind: string; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=kind,owner_id,owner_ids,created_by`))[0];
     if (!plan) return { ok: false, message: "找不到這份規劃" };
     const decisions = (input.decisions ?? []).map((d) => String(d).trim().slice(0, 2900)).filter(Boolean).slice(0, 30);
-    if (decisions.length && !canEditPlan(plan, staff)) return { ok: false, message: "決議只有規劃的負責老師、建立者或管理員可以套用（待辦可以）" };
+    if (decisions.length && !canDecidePlan(plan, staff)) return { ok: false, message: "決議只有規劃的負責老師、建立者或管理員可以套用（待辦可以）" };
     const teacherIds = new Set((await sbGet<{ id: string }[]>("teachers?active=eq.true&select=id")).map((t) => t.id));
     const now = new Date().toISOString();
     if (decisions.length) {

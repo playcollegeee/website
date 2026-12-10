@@ -4,6 +4,7 @@ import { sbGet } from "@/lib/supabase";
 import { CLASS_KIND, LEVEL_NAME, LEVEL_OPTIONS, MAJOR_NAME, fmtDate, ymd } from "@/lib/admin";
 import { createClass } from "./actions";
 import CourseChooser from "./CourseChooser";
+import ClassTeachers from "./ClassTeachers";
 
 export const metadata = { title: "開班" };
 
@@ -11,6 +12,7 @@ type Cls = {
   id: string; name: string; room: string | null; capacity: number; starts_on: string | null; ends_on: string | null;
   courses: { title: string; kind: string; major: string | null };
   teachers: { name: string; nickname: string | null } | null;
+  teacher_ids?: string[] | null;
   enrollments: { status: string }[];
 };
 
@@ -21,11 +23,18 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
   const [classes, courses, teachers] = await Promise.all([
     sbGet<Cls[]>(
       `classes?order=starts_on.desc.nullslast,name${past ? "" : `&or=(ends_on.is.null,ends_on.gte.${today})`}` +
-        `&select=id,name,room,capacity,starts_on,ends_on,courses(title,kind,major),teachers(name,nickname),enrollments(status)`,
+        `&select=id,name,room,capacity,starts_on,ends_on,courses(title,kind,major),teacher_ids,teachers(name,nickname),enrollments(status)`,
     ),
     sbGet<{ id: string; title: string; kind: string }[]>("courses?order=title&select=id,title,kind"),
-    sbGet<{ id: string; name: string; nickname: string | null }[]>("teachers?active=eq.true&order=name&select=id,name,nickname"),
+    sbGet<{ id: string; name: string; nickname: string | null; active: boolean }[]>("teachers?order=name&select=id,name,nickname,active"),
   ]);
+  const active = teachers.filter((t) => t.active);
+  // 授課老師（0034 起可以複選）：第一位是主教
+  const teacherList = (c: Cls) => {
+    const ids = c.teacher_ids ?? [];
+    if (!ids.length) return c.teachers ? c.teachers.nickname ?? c.teachers.name : "—";
+    return ids.map((id) => { const t = teachers.find((x) => x.id === id); return t ? t.nickname ?? t.name : ""; }).filter(Boolean).join("、") || "—";
+  };
 
   return (
     <>
@@ -49,7 +58,7 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
                   <tr key={c.id}>
                     <td><Link className="adm-strong" href={`/admin/classes/${c.id}`}>{c.name}</Link></td>
                     <td>{c.courses.title}<br /><small>{CLASS_KIND[c.courses.kind]}{c.courses.major && `・${MAJOR_NAME[c.courses.major]}`}</small></td>
-                    <td>{c.teachers ? c.teachers.nickname ?? c.teachers.name : "—"}</td>
+                    <td>{teacherList(c)}</td>
                     <td>{c.room ?? "—"}</td>
                     <td>{n}／{c.capacity}</td>
                     <td>{c.starts_on && fmtDate(c.starts_on)}{c.ends_on && ` – ${fmtDate(c.ends_on)}`}</td>
@@ -75,11 +84,8 @@ export default async function ClassesPage({ searchParams }: { searchParams: Prom
             <input id="name" name="name" required maxLength={60} placeholder="例：2027 春季 玩樂 LEGO 週六 A" />
           </div>
           <div className="field">
-            <label htmlFor="teacher_id">授課老師</label>
-            <select id="teacher_id" name="teacher_id" defaultValue="">
-              <option value="">未指定</option>
-              {teachers.map((t) => <option key={t.id} value={t.id}>{t.nickname ?? t.name}</option>)}
-            </select>
+            <label>授課老師（可複選）</label>
+            <ClassTeachers teachers={active} />
           </div>
           <div className="field">
             <label htmlFor="room">教室</label>

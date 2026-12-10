@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { actorOf, requireStaff } from "@/lib/staff";
 import { audit, isUuid, sbDelete, sbFetch, sbGet } from "@/lib/supabase";
-import { canEditPlan } from "@/lib/plans";
+import { canDecidePlan, canEditPlan } from "@/lib/plans";
 import { aiConfigured, askForJson } from "@/lib/ai";
 import { allow, TOO_MANY } from "@/lib/rateLimit";
 
@@ -183,10 +183,10 @@ export async function applyBoardAi(input: {
     if (!isUuid(input.meetingId)) return { ok: false, message: "資料不正確" };
     const m = (await sbGet<{ id: string; plan_id: string | null }[]>(`meetings?id=eq.${input.meetingId}&select=id,plan_id`))[0];
     if (!m?.plan_id) return { ok: false, message: "這場會議沒有對應的規劃" };
-    const plan = (await sbGet<{ owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=owner_id,owner_ids,created_by`))[0];
+    const plan = (await sbGet<{ kind: string; owner_id: string | null; owner_ids?: string[] | null; created_by: string | null }[]>(`plans?id=eq.${m.plan_id}&select=kind,owner_id,owner_ids,created_by`))[0];
     if (!plan) return { ok: false, message: "找不到這份規劃" };
     const decisions = (input.decisions ?? []).map((d) => String(d).trim().slice(0, 2900)).filter(Boolean).slice(0, 20);
-    if (decisions.length && !canEditPlan(plan, staff)) return { ok: false, message: "決議只有規劃的負責老師、建立者或管理員可以套用（待辦可以）" };
+    if (decisions.length && !canDecidePlan(plan, staff)) return { ok: false, message: "決議只有規劃的負責老師、建立者或管理員可以套用（待辦可以）" };
     const teacherIds = new Set((await sbGet<{ id: string }[]>("teachers?active=eq.true&select=id")).map((t) => t.id));
     const now = new Date().toISOString();
     if (decisions.length) {

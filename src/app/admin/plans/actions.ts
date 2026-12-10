@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { actorOf, requireStaff, type Staff } from "@/lib/staff";
 import { audit, isUuid, sbDelete, sbGet, sbInsert, sbPatch } from "@/lib/supabase";
-import { PLAN_KINDS, PLAN_STATUS, SECTIONS, VOTES_PER_PLAN, autoTitle, campType, canEditPlan, itemTeachers, monthRange, taskAssignees, MAJOR_LESSONS } from "@/lib/plans";
+import { PLAN_KINDS, PLAN_STATUS, SECTIONS, VOTES_PER_PLAN, autoTitle, campType, canDecidePlan, canEditPlan, itemTeachers, monthRange, taskAssignees, MAJOR_LESSONS } from "@/lib/plans";
 
 type Result = { ok: boolean; message: string };
 const fail = (e: unknown): Result => ({ ok: false, message: e instanceof Error ? e.message : "儲存失敗，請再試一次" });
@@ -317,7 +317,7 @@ export async function toggleDecision(id: string, meetingId?: string): Promise<Re
   try {
     const staff = await requireStaff();
     const c = await loadComment(id);
-    await mustEdit(c.plan_id, staff);
+    if (!canDecidePlan(await loadPlan(c.plan_id), staff)) throw new Error("只有負責老師、建立者或管理員可以標決議");
     const on = !c.is_decision;
     // 在會議室標成決議：這則留言還沒記會議時，記成這場會議的決議
     const mid = on ? await meetingOf(meetingId, c.plan_id) : null;
