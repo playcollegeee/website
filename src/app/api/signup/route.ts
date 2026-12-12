@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ACTIVITY_CONSENT_VERSION } from "@/lib/consent";
 import { getRunBundle, newCode, newToken, runTitle } from "@/lib/events";
-import { campAllowedPriceKeys, getCampOfRun } from "@/lib/camps";
+import { campAllowedPriceKeys, getCampOfRun, multiDiscountAt } from "@/lib/camps";
 import { sbFetch, supabaseConfig, isUuid } from "@/lib/supabase";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 
@@ -87,10 +87,12 @@ export async function POST(req: Request) {
   // 冬夏令營一次報名多梯次（2026-12-12 使用者要求）：同一份資料，另外勾選的梯次各建一筆報名，共用同一個查詢金鑰
   // 先把每一梯都檢查過才開始建立，避免報到一半才發現資料不符
   const extras: { runId: string; slotId: string; title: string; items: { key: string; qty: number }[]; answers: Record<string, string> }[] = [];
+  let discounts: number[] = []; // 多梯優惠：第二梯、第三梯起每人折抵（這一季後台設定，2026-12-12）
   const rawAlso = Array.isArray(b.also) ? b.also.slice(0, 6) : [];
   if (rawAlso.length > 0) {
     const mainCamp = await getCampOfRun(run.id);
     if (!mainCamp) return NextResponse.json({ error: "只有冬夏令營可以一次報名多個梯次" }, { status: 400 });
+    discounts = mainCamp.multiDiscounts;
     const seatsMain = people.length;
     for (const a of rawAlso) {
       const o = (a ?? {}) as Record<string, unknown>;
@@ -142,8 +144,8 @@ export async function POST(req: Request) {
   if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });
   // 其他梯次：一梯失敗（例如剛好額滿又不能候補）不影響已經報好的，查詢頁會列出沒報到的梯次
   const miss: string[] = [];
-  for (const x of extras) {
-    const r = await book({ ...base, slot_id: x.slotId, items: x.items, answers: x.answers });
+  for (const [i, x] of extras.entries()) {
+    const r = await book({ ...base, slot_id: x.slotId, items: x.items, answers: x.answers, discount: multiDiscountAt(discounts, i) });
     if (!r.ok) miss.push(x.runId);
   }
   return NextResponse.json({

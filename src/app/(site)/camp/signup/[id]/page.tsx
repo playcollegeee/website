@@ -77,6 +77,7 @@ export default async function CampSignupPage({ params }: Props) {
       daysText: `${bundles.length > 1 ? `第 ${i + 1} 梯・` : ""}${fmtDays(x.days)}（${x.days.length} 天）`,
       amount: pr.amount,
       priceLabel: pr.key === PRICE_KEY_EARLY ? "早鳥價" : "每位",
+
       left: sl.left,
       waitlist: sl.waitlist,
     }];
@@ -233,6 +234,7 @@ export default async function CampSignupPage({ params }: Props) {
                 gradeMin={theme.grade_min}
                 gradeMax={theme.grade_max}
                 extraCamps={extraCamps}
+                multiDiscounts={s.multi_discounts ?? []}
                 slots={slots.map((x) => ({
                   id: x.id,
                   label: x.label,

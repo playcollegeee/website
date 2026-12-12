@@ -141,11 +141,11 @@ export async function getProgramSignup(programId: string) {
 }
 
 // 這個開課是不是冬夏令營的報名（是的話回營隊與這一季的網址代號，舊的 /signup/開課 連結會轉到營隊報名頁）
-export async function getCampOfRun(runId: string): Promise<{ programId: string; slug: string; title: string; season: CampSeason["season"]; published: boolean } | null> {
+export async function getCampOfRun(runId: string): Promise<{ programId: string; slug: string; title: string; season: CampSeason["season"]; published: boolean; multiDiscounts: number[] } | null> {
   if (!isUuid(runId)) return null;
-  type Row = { id: string; published: boolean; camp_seasons: { slug: string; title: string; season: CampSeason["season"]; status: string } | null };
+  type Row = { id: string; published: boolean; camp_seasons: { slug: string; title: string; season: CampSeason["season"]; status: string; multi_discounts?: number[] | null } | null };
   const r = (
-    await sbGet<Row[]>(`camp_programs?run_id=eq.${runId}&select=id,published,camp_seasons(slug,title,season,status)`).catch(() => [])
+    await sbGet<Row[]>(`camp_programs?run_id=eq.${runId}&select=id,published,camp_seasons(slug,title,season,status,multi_discounts)`).catch(() => [])
   )[0];
   if (!r?.camp_seasons) return null;
   return {
@@ -154,6 +154,7 @@ export async function getCampOfRun(runId: string): Promise<{ programId: string; 
     title: r.camp_seasons.title,
     season: r.camp_seasons.season,
     published: r.published && r.camp_seasons.status === "published",
+    multiDiscounts: r.camp_seasons.multi_discounts ?? [],
   };
 }
 
