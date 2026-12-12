@@ -2481,3 +2481,6 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
   .mj-photos, .mj-photos.cols3 { grid-template-columns: repeat(2, 1fr); }
   .mj-other img { width: 96px; height: 96px; }
 }
+
+/* 捲動進場動畫（framer-motion，src/components/Reveal.tsx）：關閉動態效果時直接顯示 */
+@media (prefers-reduced-motion: reduce) { .reveal-item { opacity: 1 !important; transform: none !important; } }
