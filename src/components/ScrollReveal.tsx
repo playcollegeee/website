@@ -11,8 +11,21 @@ import { animate, inView } from "framer-motion/dom";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-// 要進場的元素：區塊標題、卡片格子的每一格、主打課程左右兩欄、數據帶每一格、工作坊卡片
-const TARGETS = "main section .section-head, main section .grid > *, main section .featured > *, main .stats > *, main .wk-card";
+// 要進場的元素：區塊標題、卡片格子的每一格、主打課程左右兩欄、數據帶每一格、工作坊卡片，
+// 以及活動與工作坊頁的主打入門大卡、活動系列滑動列、工作坊照片，和沒有 section-head 的小區塊（h2＋說明＋按鈕）
+const TARGETS = [
+  "main section .section-head",
+  "main section .grid > *",
+  "main section .featured > *",
+  "main .stats > *",
+  "main .wk-card",
+  "main .ser-feat-sec .container > *",
+  "main .ser-strip-wrap",
+  "main .wk-photos-sec .container > *",
+  "main section > .container > h2",
+  "main section > .container > h2 + .lead",
+  "main section > .container > h2 ~ .btn-row",
+].join(", ");
 // 這些區域有自己的動畫或是表單，不碰
 const SKIP = ".marquee, .hero2, .page-top, form, [data-no-reveal]";
 
