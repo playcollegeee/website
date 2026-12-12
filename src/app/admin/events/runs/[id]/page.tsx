@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CopyButton from "@/components/CopyButton";
 import { requireStaff } from "@/lib/staff";
-import { isUuid } from "@/lib/supabase";
+import { isUuid, sbGet } from "@/lib/supabase";
 import {
   bookingLink,
   buildMessage,
@@ -41,6 +41,24 @@ export default async function RunPage({ params, searchParams }: Props) {
   if (!d) notFound();
   const { run, theme, slots, bookings } = d;
   const title = runTitle(run, theme);
+  // 冬令營一次報名多梯次（2026-12-12）：同一次送出的報名共用查詢金鑰，找出它們在其他開課的報名，名單上標出來方便合併對帳
+  type Mate = { token: string; code: string; amount: number; status: string; run_id: string; activity_runs: { title: string | null; activity_themes: { title: string } | null } | null };
+  const tokens = [...new Set(bookings.map((b) => b.token))].filter((t) => /^[A-Za-z0-9_-]{20,64}$/.test(t));
+  const mates = tokens.length
+    ? await sbGet<Mate[]>(
+        `activity_bookings?token=in.(${tokens.join(",")})&run_id=neq.${run.id}&select=token,code,amount,status,run_id,activity_runs(title,activity_themes(title))&order=created_at`,
+      ).catch(() => [])
+    : [];
+  const togetherOf = (token: string) =>
+    mates
+      .filter((m) => m.token === token)
+      .map((m) => ({
+        code: m.code,
+        amount: m.amount,
+        status: m.status,
+        runId: m.run_id,
+        title: m.activity_runs?.title?.trim() || m.activity_runs?.activity_themes?.title || "其他開課",
+      }));
   const unitLabel = UNIT_LABEL[run.unit];
   const publicUrl = `${siteUrl()}/signup/${run.id}`;
   const queue = buildQueue([d], settings);
@@ -132,6 +150,7 @@ export default async function RunPage({ params, searchParams }: Props) {
                     messages={messages}
                     refundHint={suggestRefund(b.amount, s.first_start)}
                     link={ctx.link}
+                    together={togetherOf(b.token)}
                   />
                 );
               })}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import { BOOKING_STATUS_COLOR, BOOKING_STATUS_LABEL, gradeLabel, money, NOTICE_LABEL, type Booking, type BookingPerson, type Notice, type NoticeKind } from "@/lib/eventTypes";
@@ -23,6 +24,7 @@ export default function BookingRow({
   messages,
   refundHint,
   link,
+  together = [],
 }: {
   b: Booking;
   people: BookingPerson[];
@@ -30,6 +32,8 @@ export default function BookingRow({
   messages: Msg[];
   refundHint: { amount: number; rule: string };
   link: string;
+  // 同一次送出、報在其他梯次的報名（冬令營一次報名多梯次）
+  together?: { code: string; amount: number; status: string; runId: string; title: string }[];
 }) {
   const [panel, setPanel] = useState<"" | "cancel" | "transfer" | "note" | "dm">("");
   const [refund, setRefund] = useState(String(b.status === "paid" ? refundHint.amount : 0));
@@ -58,6 +62,7 @@ export default function BookingRow({
         <div className="ev-b-pay">
           <span>{b.price_label}{b.qty > 1 ? `×${b.qty}` : ""} ${money(b.amount)}</span>
           {b.pay_last5 && <span className="tag tag-yellow">末五碼 {b.pay_last5}</span>}
+          {together.length > 0 && <span className="tag tag-blue">🔗 同一次報名 {together.length + 1} 梯</span>}
           {b.claims_returning && !b.is_returning && <span className="tag tag-red" title="選了舊生方案，但系統查不到以前的報名紀錄（舊表單還沒匯入），請核對">舊生待核對</span>}
           {b.is_returning && <span className="tag tag-green">舊生</span>}
           {!b.photo_ok && <span className="tag tag-gray">照片不公開</span>}
@@ -75,6 +80,19 @@ export default function BookingRow({
           {b.message && <div>家長留言：{b.message}</div>}
           {b.cancel_reason && <div>取消原因：{b.cancel_reason}</div>}
           {b.admin_note && <div>老師備註：{b.admin_note}</div>}
+        </div>
+      )}
+      {together.length > 0 && (
+        <div className="ev-b-together hint">
+          🔗 同一次報名的其他梯次：
+          {together.map((x, i) => (
+            <span key={x.code}>
+              {i > 0 && "、"}
+              <Link href={`/admin/events/runs/${x.runId}`}>{x.title}</Link>（{x.code}・${money(x.amount)}・{BOOKING_STATUS_LABEL[x.status as Booking["status"]] ?? x.status}）
+            </span>
+          ))}
+          <br />
+          家長可能合併匯款：合計 <strong>${money(b.amount + together.reduce((n, x) => n + x.amount, 0))}</strong>，確認收款要到每一梯各按一次。
         </div>
       )}
       <div className="adm-btns ev-b-actions">
