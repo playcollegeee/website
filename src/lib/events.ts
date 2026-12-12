@@ -121,6 +121,20 @@ export async function getBookingByToken(code: string, token: string) {
   return { booking: b as Booking, people, ...bundle, slot };
 }
 
+// 同一次送出的其他報名（冬夏令營一次報名多梯次，2026-12-12）：共用同一個查詢金鑰，依建立順序
+export async function getBookingsSentTogether(token: string, exceptId: string) {
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return [];
+  const rows = await sbGet<(Booking & { token: string })[]>(`activity_bookings?token=eq.${token}&id=neq.${exceptId}&select=*&order=created_at`).catch(() => []);
+  const list = rows.filter((r) => safeEqual(r.token, token));
+  return Promise.all(
+    list.map(async (b) => {
+      const bundle = await getRunBundle(b.run_id);
+      const slot = bundle?.slots.find((s) => s.id === b.slot_id) ?? null;
+      return { booking: b as Booking, run: bundle?.run ?? null, theme: bundle?.theme ?? null, slot };
+    }),
+  );
+}
+
 // 比對金鑰（固定時間比較，避免被逐字猜測）
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;

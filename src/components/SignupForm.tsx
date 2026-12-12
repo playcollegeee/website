@@ -16,6 +16,17 @@ export type SignupSlot = {
   waitlist: boolean;
   confirmed: boolean;
 };
+// 冬夏令營一次報名多梯次（2026-12-12 使用者要求）：同一季其他開放中的梯次，勾選後用同一份資料一起報名
+export type ExtraCamp = {
+  runId: string;
+  slotId: string;
+  title: string;
+  daysText: string;
+  amount: number; // 現在能報的每人價格（早鳥期間是早鳥價）
+  priceLabel: string;
+  left: number;
+  waitlist: boolean;
+};
 // grade：年級數字的字串；大人小孩都可以的活動多一個 "adult"（成人）
 type PersonRow = { name: string; grade: string; care: string; careConsent: boolean; showCare: boolean };
 
@@ -33,6 +44,7 @@ export default function SignupForm({
   refundText,
   gradeMin,
   gradeMax,
+  extraCamps = [],
 }: {
   runId: string;
   who: Who;
@@ -44,6 +56,7 @@ export default function SignupForm({
   refundText: string;
   gradeMin?: number | null;
   gradeMax?: number | null;
+  extraCamps?: ExtraCamp[];
 }) {
   const unitLabel = unit === "group" ? "組" : "位";
   const [slotId, setSlotId] = useState(slots.length === 1 ? slots[0].id : "");
@@ -55,7 +68,12 @@ export default function SignupForm({
     return first ? { [first.key]: 1 } : {};
   });
   const seats = prices.reduce((n, p) => n + (qtys[p.key] ?? 0) * Math.max(p.seats, 1), 0);
-  const total = prices.reduce((n, p) => n + (qtys[p.key] ?? 0) * p.amount, 0);
+  const mainTotal = prices.reduce((n, p) => n + (qtys[p.key] ?? 0) * p.amount, 0);
+  const [also, setAlso] = useState<string[]>([]);
+  // 名額不夠又不能候補的梯次不能勾（人數變多時自動取消）
+  const tooFew = (c: ExtraCamp) => !c.waitlist && c.left < Math.max(seats, 1);
+  const alsoCamps = extraCamps.filter((c) => also.includes(c.runId) && !tooFew(c));
+  const total = mainTotal + alsoCamps.reduce((n, c) => n + c.amount * seats, 0);
   const picked = prices.filter((p) => (qtys[p.key] ?? 0) > 0);
   const [people, setPeople] = useState<PersonRow[]>([]);
   const grades = gradesInRange(gradeMin, gradeMax);
@@ -100,6 +118,7 @@ export default function SignupForm({
       runId,
       slotId,
       items: picked.map((p) => ({ key: p.key, qty: qtys[p.key] })),
+      also: alsoCamps.map((c) => ({ runId: c.runId, slotId: c.slotId })),
       people: rows.map((r) => {
         const adult = who === "adult" || r.grade === "adult";
         return { kind: adult ? "adult" : "child", name: r.name, grade: adult ? "" : r.grade, careNotes: r.care, careConsent: r.careConsent };
@@ -182,9 +201,43 @@ export default function SignupForm({
         <p className="hint su-plan-sum" role="status">
           {seats === 0
             ? "按 ＋ 選擇份數，不同方案可以一起選。例如 3 人參加：兩人同行 1 份＋單人 1 份。"
-            : `已選 ${picked.map((p) => `${p.label} × ${qtys[p.key]}`).join("＋")}，共 ${seats} ${unitLabel}，$${money(total)}${prices.length > 1 ? "。人數不同請按 ＋／− 調整。" : ""}`}
+            : `已選 ${picked.map((p) => `${p.label} × ${qtys[p.key]}`).join("＋")}，共 ${seats} ${unitLabel}，$${money(mainTotal)}${prices.length > 1 ? "。人數不同請按 ＋／− 調整。" : ""}`}
         </p>
       </fieldset>
+
+      {extraCamps.length > 0 && (
+        <fieldset id="su-sec-also" className="su-also">
+          <legend>＋ 也想參加其他梯次？（選填）</legend>
+          <p className="hint">勾選後送出時會一起報名，參加者、聯絡方式都用這一份，不用再填一次；匯款可以合併成一筆。</p>
+          <div className="su-options">
+            {extraCamps.map((c) => {
+              const off = tooFew(c);
+              const on = also.includes(c.runId) && !off;
+              const full = c.left <= 0;
+              const wait = on && seats > 0 && c.left < seats;
+              return (
+                <label key={c.runId} className={`su-option ${on ? "on" : ""} ${off ? "off" : ""}`}>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    disabled={off}
+                    onChange={(e) => setAlso((a) => (e.target.checked ? [...a, c.runId] : a.filter((x) => x !== c.runId)))}
+                  />
+                  <span className="su-option-main">
+                    <strong>{c.title}</strong>
+                    <small>{c.daysText}</small>
+                    <small>{c.priceLabel} ${money(c.amount)}{seats > 1 ? ` × ${seats} 位` : ""}</small>
+                  </span>
+                  <span className={`su-left ${full ? "full" : ""}`}>
+                    {off ? (full ? "額滿" : `只剩 ${c.left} 位`) : full ? "額滿・可候補" : c.left <= 3 ? `剩 ${c.left} 位` : "名額充足"}
+                    {wait && !full && <em>名額不足會候補</em>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
 
       <fieldset>
         <legend>3　參加者{unit === "group" ? "（每組記錄孩子）" : ""}</legend>
@@ -311,6 +364,7 @@ export default function SignupForm({
           應繳金額
           {payMode === "after_confirm" && !slot?.confirmed && <small>確定開課後才需要匯款</small>}
           {willWait && <small>這個場次名額不足，送出後會登記為候補</small>}
+          {alsoCamps.length > 0 && <small>共 {alsoCamps.length + 1} 個梯次，每一梯各有一個報名編號</small>}
         </span>
         <strong>${money(total)}</strong>
       </div>

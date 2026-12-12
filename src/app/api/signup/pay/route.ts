@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBookingByToken } from "@/lib/events";
+import { getBookingByToken, getBookingsSentTogether } from "@/lib/events";
 import { sbPatch, supabaseConfig } from "@/lib/supabase";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 
@@ -19,8 +19,11 @@ export async function POST(req: Request) {
   if (!/^\d{5}$/.test(last5)) return NextResponse.json({ error: "請填 5 位數字" }, { status: 400 });
   const found = await getBookingByToken(code, token);
   if (!found) return NextResponse.json({ error: "找不到這筆報名，請確認連結是否完整" }, { status: 404 });
-  if (!["pending", "registered"].includes(found.booking.status))
-    return NextResponse.json({ error: "這筆報名目前不需要回填匯款資訊" }, { status: 400 });
-  await sbPatch(`activity_bookings?id=eq.${found.booking.id}`, { pay_last5: last5, pay_reported_at: new Date().toISOString() });
+  // 一次報名多梯次、合併匯款：同一次送出的其他報名也記上同一組末五碼（2026-12-12）
+  const together = await getBookingsSentTogether(token, found.booking.id);
+  const targets = [found.booking, ...together.map((x) => x.booking)].filter((x) => ["pending", "registered"].includes(x.status));
+  if (targets.length === 0) return NextResponse.json({ error: "這筆報名目前不需要回填匯款資訊" }, { status: 400 });
+  const now = new Date().toISOString();
+  for (const x of targets) await sbPatch(`activity_bookings?id=eq.${x.id}`, { pay_last5: last5, pay_reported_at: now });
   return NextResponse.json({ ok: true });
 }
