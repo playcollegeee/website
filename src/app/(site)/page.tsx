@@ -8,6 +8,7 @@ import StackingLevels from "@/components/StackingLevels";
 import { featured, site, stats, valueProps } from "@/lib/content";
 import { Quests, Ribbon } from "@/components/HomeExtras";
 import TrialCta from "@/components/TrialCta";
+import { RevealGroup, RevealItem } from "@/components/Reveal";
 import { getHeroCardCount, getSiteFlags } from "@/lib/siteFlags";
 import { AUDIENCE_LABEL, getPublishedActivities } from "@/lib/activities";
 import { getBackdropPhotos, getPublishedPhotos } from "@/lib/sitePhotos";
@@ -111,15 +112,16 @@ export default async function HomePage() {
             <h2>讓興趣成為孩子持續學習的動力</h2>
             <p className="slogan">{site.tagline}</p>
           </div>
-          <div className="grid cols-3">
+          {/* 三張卡片捲進畫面時依序由下往上淡入（framer-motion，2026-12-12） */}
+          <RevealGroup className="grid cols-3">
             {valueProps.map((v, i) => (
-              <div key={v.title} className="value">
+              <RevealItem key={v.title} className="value">
                 <div className={`value-num n-${v.color}`}>{i + 1}</div>
                 <h3>{v.title}</h3>
                 <p>{v.text}</p>
-              </div>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
           <div className="btn-row">
             <Link href="/about" className="btn">
               認識玩學院
