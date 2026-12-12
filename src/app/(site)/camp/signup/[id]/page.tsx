@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FlowImage, RichList } from "@/components/RichText";
-import SignupForm from "@/components/SignupForm";
+import SignupForm, { type ExtraCamp } from "@/components/SignupForm";
 import { mapUrl, site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings } from "@/lib/events";
 import {
@@ -64,6 +64,23 @@ export default async function CampSignupPage({ params }: Props) {
   const early = earlyDaysLeft(s, today);
   const bring = s.bring.split("\n").map((x) => x.trim()).filter(Boolean);
   const others = bundles.map((x, i) => toCard(x, i, today)).filter((c) => c.id !== card.id);
+  // 一次報名多梯次（2026-12-12 使用者要求）：同一季其他開放報名、有價格的梯次，可以在報名表一起勾選
+  const extraCamps: ExtraCamp[] = bundles.flatMap((x, i) => {
+    if (i === index || !x.run || x.run.status !== "open" || (x.run.deadline && today > x.run.deadline)) return [];
+    const sl = x.slots.find((y) => y.state !== "cancelled");
+    const pr = activePrices(x.run.prices, s.early_until, today).find((p) => Math.max(p.seats, 1) === 1);
+    if (!sl || !pr || (sl.left <= 0 && !sl.waitlist)) return [];
+    return [{
+      runId: x.run.id,
+      slotId: sl.id,
+      title: x.program.title,
+      daysText: `${bundles.length > 1 ? `第 ${i + 1} 梯・` : ""}${fmtDays(x.days)}（${x.days.length} 天）`,
+      amount: pr.amount,
+      priceLabel: pr.key === PRICE_KEY_EARLY ? "早鳥價" : "每位",
+      left: sl.left,
+      waitlist: sl.waitlist,
+    }];
+  });
   const seatText = card.seat === "few" && card.left ? `剩 ${card.left} 位` : SEAT_TEXT[card.seat];
 
   return (
@@ -215,6 +232,7 @@ export default async function CampSignupPage({ params }: Props) {
                 refundText={run.refund_text || settings.refund || ""}
                 gradeMin={theme.grade_min}
                 gradeMax={theme.grade_max}
+                extraCamps={extraCamps}
                 slots={slots.map((x) => ({
                   id: x.id,
                   label: x.label,

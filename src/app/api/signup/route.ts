@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ACTIVITY_CONSENT_VERSION } from "@/lib/consent";
-import { getRunBundle, newCode, newToken } from "@/lib/events";
-import { campAllowedPriceKeys } from "@/lib/camps";
+import { getRunBundle, newCode, newToken, runTitle } from "@/lib/events";
+import { campAllowedPriceKeys, getCampOfRun } from "@/lib/camps";
 import { sbFetch, supabaseConfig, isUuid } from "@/lib/supabase";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 
@@ -84,39 +84,90 @@ export async function POST(req: Request) {
     if (v) answers[q.key] = v;
   }
 
+  // 冬夏令營一次報名多梯次（2026-12-12 使用者要求）：同一份資料，另外勾選的梯次各建一筆報名，共用同一個查詢金鑰
+  // 先把每一梯都檢查過才開始建立，避免報到一半才發現資料不符
+  const extras: { runId: string; slotId: string; title: string; items: { key: string; qty: number }[]; answers: Record<string, string> }[] = [];
+  const rawAlso = Array.isArray(b.also) ? b.also.slice(0, 6) : [];
+  if (rawAlso.length > 0) {
+    const mainCamp = await getCampOfRun(run.id);
+    if (!mainCamp) return NextResponse.json({ error: "只有冬夏令營可以一次報名多個梯次" }, { status: 400 });
+    const seatsMain = people.length;
+    for (const a of rawAlso) {
+      const o = (a ?? {}) as Record<string, unknown>;
+      const xRunId = clean(o.runId, 40);
+      const xSlotId = clean(o.slotId, 40);
+      if (!isUuid(xRunId) || !isUuid(xSlotId) || xRunId === run.id || extras.some((x) => x.runId === xRunId)) continue;
+      const xCamp = await getCampOfRun(xRunId);
+      const xb = await getRunBundle(xRunId);
+      const xTitle = xb ? runTitle(xb.run, xb.theme) : "其他梯次";
+      if (!xCamp || xCamp.slug !== mainCamp.slug || !xCamp.published || !xb || xb.run.status !== "open")
+        return NextResponse.json({ error: `「${xTitle}」目前沒有開放報名，請取消勾選後再送出` }, { status: 400 });
+      if (xb.run.deadline && new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Taipei" }) > xb.run.deadline)
+        return NextResponse.json({ error: `「${xTitle}」報名已截止，請取消勾選後再送出` }, { status: 400 });
+      if (!xb.slots.some((s) => s.id === xSlotId && s.state !== "cancelled"))
+        return NextResponse.json({ error: `「${xTitle}」的場次已變動，請重新整理頁面後再送出` }, { status: 400 });
+      // 年級要在那一梯的範圍內
+      const tm = xb.theme;
+      if (people.some((p) => p.kind === "child" && p.grade !== null && (p.grade < (tm.grade_min ?? -3) || p.grade > (tm.grade_max ?? 12))))
+        return NextResponse.json({ error: `「${xTitle}」不適合這個年級，請取消勾選後再送出` }, { status: 400 });
+      // 方案：用那一梯現在能報的價格（早鳥期間早鳥價、過了正常價格），人數和這次填的一樣
+      const keys = await campAllowedPriceKeys(xRunId, xb.run.prices);
+      const price = xb.run.prices.find((p) => (keys ? keys.has(p.key) : true) && Math.max(p.seats, 1) === 1);
+      if (!price) return NextResponse.json({ error: `「${xTitle}」還沒有設定報名價格，請取消勾選後再送出` }, { status: 400 });
+      // 自訂題目：沿用這次填的答案（同樣題目）
+      const xAnswers: Record<string, string> = {};
+      for (const q of xb.run.questions ?? []) {
+        const v = clean(rawAnswers[q.key], 300);
+        if (q.required && !v) return NextResponse.json({ error: `「${xTitle}」需要回答「${q.label}」，請個別報名或私訊我們` }, { status: 400 });
+        if (v && (q.type !== "choice" || !q.options || q.options.includes(v))) xAnswers[q.key] = v;
+      }
+      extras.push({ runId: xRunId, slotId: xSlotId, title: xTitle, items: [{ key: price.key, qty: seatsMain }], answers: xAnswers });
+    }
+  }
+
   const token = newToken();
+  const base = {
+    contact_name: contactName,
+    phone,
+    email,
+    social_name: socialName,
+    token,
+    photo_ok: b.photoOk === true,
+    marketing: b.marketing === true,
+    consent_version: ACTIVITY_CONSENT_VERSION,
+    message: clean(b.message, 1000),
+    people,
+  };
+  const first = await book({ ...base, slot_id: slotId, items, answers });
+  if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });
+  // 其他梯次：一梯失敗（例如剛好額滿又不能候補）不影響已經報好的，查詢頁會列出沒報到的梯次
+  const miss: string[] = [];
+  for (const x of extras) {
+    const r = await book({ ...base, slot_id: x.slotId, items: x.items, answers: x.answers });
+    if (!r.ok) miss.push(x.runId);
+  }
+  return NextResponse.json({
+    ok: true,
+    code: first.code,
+    status: first.status,
+    link: `/signup/done/${first.code}?t=${token}${miss.length ? `&miss=${miss.join(",")}` : ""}`,
+  });
+}
+
+// 建立一筆報名（報名編號撞號就換一個再試）
+async function book(p: Record<string, unknown>): Promise<{ ok: true; code: string; status: string } | { ok: false; error: string; status: number }> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = newCode();
-    const res = await sbFetch("rpc/book_activity", {
-      method: "POST",
-      body: JSON.stringify({
-        p: {
-          slot_id: slotId,
-          items,
-          contact_name: contactName,
-          phone,
-          email,
-          social_name: socialName,
-          code,
-          token,
-          photo_ok: b.photoOk === true,
-          marketing: b.marketing === true,
-          consent_version: ACTIVITY_CONSENT_VERSION,
-          answers,
-          message: clean(b.message, 1000),
-          people,
-        },
-      }),
-    });
+    const res = await sbFetch("rpc/book_activity", { method: "POST", body: JSON.stringify({ p: { ...p, code } }) });
     if (res.ok) {
       const r = (await res.json()) as { code: string; status: string; amount: number };
-      return NextResponse.json({ ok: true, code: r.code, status: r.status, link: `/signup/done/${r.code}?t=${token}` });
+      return { ok: true, code: r.code, status: r.status };
     }
     const err = (await res.json().catch(() => ({}))) as { message?: string; code?: string };
     if (err.code === "23505" && /code/.test(err.message ?? "")) continue; // 報名編號撞號，換一個再試
     // 資料庫函式丟出的訊息（例如「這個場次已額滿」）直接給家長看；其他錯誤不外露
     const msg = err.code === "P0001" && err.message ? err.message : "送出失敗，請稍後再試或私訊粉專";
-    return NextResponse.json({ error: msg }, { status: 400 });
+    return { ok: false, error: msg, status: 400 };
   }
-  return NextResponse.json({ error: "送出失敗，請稍後再試" }, { status: 500 });
+  return { ok: false, error: "送出失敗，請稍後再試", status: 500 };
 }

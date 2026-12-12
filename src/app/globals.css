@@ -2481,3 +2481,16 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
   .mj-photos, .mj-photos.cols3 { grid-template-columns: repeat(2, 1fr); }
   .mj-other img { width: 96px; height: 96px; }
 }
+
+/* 冬夏令營一次報名多梯次（2026-12-12） */
+.su-form fieldset.su-also { border: 2px dashed var(--green, #5CBEAA); border-radius: 14px; padding: 10px 14px 14px; background: #f3fbf9; }
+.su-also legend { padding: 0 6px; }
+.su-also .hint { margin: 0 0 8px; }
+.su-receipt .su-multi { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.su-multi li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; }
+.su-multi li span { display: grid; }
+.su-multi li small { color: var(--ink-soft); font-size: 13px; }
+.su-multi li b { font-size: 18px; white-space: nowrap; }
+.su-multi-sum { display: grid; margin: 12px 0 0; font-weight: 700; }
+.su-multi-sum strong { font-size: 22px; }
+.su-multi-sum small { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
