@@ -112,7 +112,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
           <div className="section-head">
             <p className="eyebrow">CAMPS</p>
             <h2>選一個營隊</h2>
-            <p className="lead">每一梯都是獨立的營隊、一律全天參加，請分別報名。名額即時更新。</p>
+            <p className="lead">每一梯都是獨立的營隊、一律全天參加；想報好幾梯，在報名表勾選其他梯次就能一起報名。名額即時更新。</p>
           </div>
           <CampExplorer cards={cards} />
         </div>
