@@ -130,6 +130,15 @@ export default function SeasonForm({ season: s, programCovers }: { season: CampS
             早鳥說明（不寫金額，例：12/15 前完成報名享早鳥優惠，詳見報名頁）
             <input name="early_text" defaultValue={s.early_text ?? ""} maxLength={80} />
           </label>
+          <label>
+            多梯優惠：第二梯每人折（元，0＝不折）
+            <input type="number" name="multi_d2" min={0} max={99999} step={1} defaultValue={s.multi_discounts?.[0] ?? 0} />
+          </label>
+          <label>
+            多梯優惠：第三梯起每人折（元）
+            <input type="number" name="multi_d3" min={0} max={99999} step={1} defaultValue={s.multi_discounts?.[1] ?? s.multi_discounts?.[0] ?? 0} />
+          </label>
+          <p className="hint ph-wide">多梯優惠：家長在報名表一次勾選好幾梯時，第一梯原價（早鳥期間是早鳥價），一起報的第二梯、第三梯每人再折上面的金額。個別分開報名不會折。</p>
           <p className="hint ph-wide">頁面只在發布後才會出現在選單。早鳥價和正常價格在下面每個營隊的「💰 報名價格」填；過了早鳥截止日，報名頁會自動改收正常價格。</p>
         </div>
       </fieldset>

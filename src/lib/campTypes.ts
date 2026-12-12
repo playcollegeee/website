@@ -50,6 +50,7 @@ export type CampSeason = {
   promo_from: string | null;
   early_until: string | null;
   early_text: string | null;
+  multi_discounts: number[] | null; // 一次報名多梯次：[第二梯, 第三梯起] 每人折抵（空＝沒有；2026-12-12，migration 0035）
   day_flow: FlowStep[];
   faq: FaqItem[];
   bring: string;
@@ -207,6 +208,13 @@ export function menuVisible(s: Pick<CampSeason, "status" | "menu_mode" | "promo_
 }
 
 // 早鳥：還剩幾天（含截止當天；已過期為 null）
+// 一次報名多梯次的第 n 個「加報」梯次（0 起算＝第二梯）每人折多少；超過設定的梯數用最後一個
+export function multiDiscountAt(list: number[] | null | undefined, n: number): number {
+  const l = (list ?? []).map((x) => (Number.isFinite(x) && x > 0 ? x : 0));
+  if (l.length === 0) return 0;
+  return l[Math.min(n, l.length - 1)];
+}
+
 export function earlyDaysLeft(s: Pick<CampSeason, "early_until">, today = todayTw()): number | null {
   if (!s.early_until || today > s.early_until) return null;
   return daysBetween(today, s.early_until);

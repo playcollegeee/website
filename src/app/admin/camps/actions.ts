@@ -136,6 +136,9 @@ export async function saveSeason(fd: FormData): Promise<CampResult> {
       promo_from,
       early_until: ymdOrNull(str(fd, "early_until", 10)),
       early_text: str(fd, "early_text", 80) || null,
+      multi_discounts: ["multi_d2", "multi_d3"]
+        .map((k) => Math.min(Math.max(Math.round(Number(str(fd, k, 6)) || 0), 0), 99999))
+        .filter((_, i, a) => a.some((x) => x > 0)), // 兩個都是 0＝沒有多梯優惠（存空陣列）
       day_flow,
       faq,
       bring: lines(str(fd, "bring", 1000), 20, 40).join("\n"),

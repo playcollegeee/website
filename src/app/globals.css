@@ -2495,3 +2495,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .su-multi-sum strong { font-size: 22px; }
 .su-multi-sum small { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
 .ev-b-together { background: var(--blue-soft); border-radius: 10px; padding: 6px 10px; margin-top: 6px; }
+.su-also-off { margin: 0 0 8px; font-weight: 800; color: #b3261e; }
+.su-also .su-option-main small b { color: #b3261e; }
+.su-also .su-option-main small s { color: var(--ink-soft); }
+.su-total small.su-saved { color: #b3261e; font-weight: 700; }

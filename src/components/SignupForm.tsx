@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { burstConfetti } from "@/lib/confetti";
 import { ACTIVITY_CONSENT_NOTICE } from "@/lib/consent";
+import { multiDiscountAt } from "@/lib/campTypes";
 import { gradesInRange, money, type Price, type Question, type Unit, type Who } from "@/lib/eventTypes";
 
 // 官網活動報名表：選場次 → 選方案 → 填參加者 → 聯絡方式 → 須知與同意
@@ -45,6 +46,7 @@ export default function SignupForm({
   gradeMin,
   gradeMax,
   extraCamps = [],
+  multiDiscounts = [],
 }: {
   runId: string;
   who: Who;
@@ -57,6 +59,7 @@ export default function SignupForm({
   gradeMin?: number | null;
   gradeMax?: number | null;
   extraCamps?: ExtraCamp[];
+  multiDiscounts?: number[]; // 多梯優惠：一起報的第二梯、第三梯起每人折抵
 }) {
   const unitLabel = unit === "group" ? "組" : "位";
   const [slotId, setSlotId] = useState(slots.length === 1 ? slots[0].id : "");
@@ -72,8 +75,16 @@ export default function SignupForm({
   const [also, setAlso] = useState<string[]>([]);
   // 名額不夠又不能候補的梯次不能勾（人數變多時自動取消）
   const tooFew = (c: ExtraCamp) => !c.waitlist && c.left < Math.max(seats, 1);
-  const alsoCamps = extraCamps.filter((c) => also.includes(c.runId) && !tooFew(c));
-  const total = mainTotal + alsoCamps.reduce((n, c) => n + c.amount * seats, 0);
+  // 依勾選順序：第一個勾的是第二梯、再來是第三梯（伺服器也照這個順序建立報名、計算折扣）
+  const alsoCamps = also.map((id) => extraCamps.find((c) => c.runId === id)).filter((c): c is ExtraCamp => !!c && !tooFew(c));
+  const offOf = (c: ExtraCamp) => {
+    const i = alsoCamps.indexOf(c);
+    return multiDiscountAt(multiDiscounts, i >= 0 ? i : alsoCamps.length);
+  };
+  const saved = alsoCamps.reduce((n, c) => n + Math.min(c.amount, offOf(c)) * seats, 0);
+  const total = mainTotal + alsoCamps.reduce((n, c) => n + Math.max(0, c.amount - offOf(c)) * seats, 0);
+  const d2 = multiDiscountAt(multiDiscounts, 0);
+  const d3 = multiDiscountAt(multiDiscounts, 1);
   const picked = prices.filter((p) => (qtys[p.key] ?? 0) > 0);
   const [people, setPeople] = useState<PersonRow[]>([]);
   const grades = gradesInRange(gradeMin, gradeMax);
@@ -209,6 +220,12 @@ export default function SignupForm({
         <fieldset id="su-sec-also" className="su-also">
           <legend>＋ 也想參加其他梯次？（選填）</legend>
           <p className="hint">勾選後送出時會一起報名，參加者、聯絡方式都用這一份，不用再填一次；匯款可以合併成一筆。</p>
+          {d2 > 0 && (
+            <p className="su-also-off">
+              🎁 多梯優惠：一起報名的第二梯每人折 ${money(d2)}
+              {extraCamps.length > 1 && d3 > 0 ? `、第三梯折 $${money(d3)}` : ""}
+            </p>
+          )}
           <div className="su-options">
             {extraCamps.map((c) => {
               const off = tooFew(c);
@@ -226,7 +243,14 @@ export default function SignupForm({
                   <span className="su-option-main">
                     <strong>{c.title}</strong>
                     <small>{c.daysText}</small>
-                    <small>{c.priceLabel} ${money(c.amount)}{seats > 1 ? ` × ${seats} 位` : ""}</small>
+                    <small>
+                      {offOf(c) > 0 ? (
+                        <>多梯優惠 <b>${money(Math.max(0, c.amount - offOf(c)))}</b> <s>${money(c.amount)}</s></>
+                      ) : (
+                        <>{c.priceLabel} ${money(c.amount)}</>
+                      )}
+                      {seats > 1 ? ` × ${seats} 位` : ""}
+                    </small>
                   </span>
                   <span className={`su-left ${full ? "full" : ""}`}>
                     {off ? (full ? "額滿" : `只剩 ${c.left} 位`) : full ? "額滿・可候補" : c.left <= 3 ? `剩 ${c.left} 位` : "名額充足"}
@@ -365,6 +389,7 @@ export default function SignupForm({
           {payMode === "after_confirm" && !slot?.confirmed && <small>確定開課後才需要匯款</small>}
           {willWait && <small>這個場次名額不足，送出後會登記為候補</small>}
           {alsoCamps.length > 0 && <small>共 {alsoCamps.length + 1} 個梯次，每一梯各有一個報名編號</small>}
+          {saved > 0 && <small className="su-saved">多梯優惠已折 ${money(saved)}</small>}
         </span>
         <strong>${money(total)}</strong>
       </div>
