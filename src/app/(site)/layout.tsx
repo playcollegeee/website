@@ -8,6 +8,7 @@ import { getSiteFlags } from "@/lib/siteFlags";
 import { getCampMenu } from "@/lib/camps";
 import { getSiteNotice } from "@/lib/siteNotice";
 import NewsCard from "@/components/NewsCard";
+import ScrollReveal from "@/components/ScrollReveal";
 
 // 官網各頁共用的外框：公告列、頁首、頁尾、右下角最新消息小卡（或浮動預約按鈕）
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <AnnouncementBar bar={notice.bar} />
       <Header trial={trial} camp={camp} />
       <main id="main">{children}</main>
+      {/* 全站內容進場動畫：區塊捲進畫面時由下往上淡入 */}
+      <ScrollReveal />
       <Footer trial={trial} />
       {/* 右下角：有報名中的活動就放「最新消息小卡」，沒有才放預約按鈕（預約試聽打開時） */}
       {notice.news ? <NewsCard item={notice.news} /> : <FloatingCta trial={trial} />}
