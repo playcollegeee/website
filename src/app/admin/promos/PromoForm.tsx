@@ -4,11 +4,20 @@ import { useState, useTransition } from "react";
 import type { PromoCode } from "@/lib/promo";
 import type { PromoResult } from "./actions";
 
+// 自動產生優惠碼：6 碼大寫英數，去掉容易看錯的 0 O 1 I L（2026-12-14 使用者要求一鍵產生）
+const CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function randomCode(len = 6) {
+  const a = new Uint32Array(len);
+  crypto.getRandomValues(a);
+  return Array.from(a, (n) => CHARS[n % CHARS.length]).join("");
+}
+
 // 後台：新增／修改一組朋友介紹優惠碼
 export default function PromoForm({ value, save }: { value?: PromoCode; save: (fd: FormData) => Promise<PromoResult> }) {
   const [msg, setMsg] = useState<PromoResult | null>(null);
   const [busy, start] = useTransition();
   const v = value;
+  const [code, setCode] = useState(v?.code ?? "");
   return (
     <form
       className="ev-form pc-form"
@@ -19,7 +28,10 @@ export default function PromoForm({ value, save }: { value?: PromoCode; save: (f
         start(async () => {
           const r = await save(fd);
           setMsg(r);
-          if (r.ok && !v) form.reset();
+          if (r.ok && !v) {
+            form.reset();
+            setCode("");
+          }
         });
       }}
     >
@@ -27,8 +39,13 @@ export default function PromoForm({ value, save }: { value?: PromoCode; save: (f
       <div className="pc-grid">
         <label>
           優惠碼 *
-          <input name="code" defaultValue={v?.code ?? ""} required maxLength={20} placeholder="例：AMING" autoCapitalize="characters" className="pc-code" />
-          <small className="hint">3～20 個英文或數字，家長輸入不分大小寫</small>
+          <span className="pc-code-row">
+            <input name="code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={20} placeholder="例：AMING" autoCapitalize="characters" className="pc-code" />
+            {!v && (
+              <button type="button" className="btn btn-sm" onClick={() => setCode(randomCode())}>🎲 自動產生</button>
+            )}
+          </span>
+          <small className="hint">{v ? "3～20 個英文或數字，家長輸入不分大小寫" : "可以自己取（例：朋友名字），或按「自動產生」"}</small>
         </label>
         <label>
           介紹人 *
