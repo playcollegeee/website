@@ -1262,6 +1262,16 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 .su-kind label.on { border-color: var(--green); background: var(--green-soft); }
 .su-link { background: none; border: 0; padding: 0; font: inherit; font-size: 14px; color: #1c6aa8; font-weight: 700; cursor: pointer; justify-self: start; }
 .su-refund .su-pre { font-size: 14px; color: var(--ink); }
+/* 朋友介紹優惠碼（2026-12-14） */
+.su-promo { margin: 12px 0 4px; }
+.su-promo-row { display: flex; gap: 8px; }
+.su-promo-row input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.06em; }
+.su-promo-err { color: #b3261e; font-weight: 700; }
+.su-promo-on { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--green-soft); border: 1px dashed var(--green); }
+.su-promo-on span { display: grid; gap: 2px; }
+.su-promo-on small { color: var(--ink-soft); font-size: 13px; }
+.su-promo-on strong { font-family: inherit; letter-spacing: 0.02em; }
+.su-promo-on .su-link { white-space: nowrap; flex-shrink: 0; }
 .su-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--yellow-soft); border-radius: 12px; padding: 12px 16px; margin: 8px 0; }
 .su-total span { display: grid; font-weight: 700; }
 .su-total small { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
@@ -2499,3 +2509,21 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .su-also .su-option-main small b { color: #b3261e; }
 .su-also .su-option-main small s { color: var(--ink-soft); }
 .su-total small.su-saved { color: #b3261e; font-weight: 700; }
+
+/* 後台：朋友介紹優惠碼（2026-12-14） */
+.pc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 10px; align-items: start; }
+.pc-form label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; }
+.pc-form label.check input { margin-top: 4px; }
+.pc-code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+.pc-list { display: grid; gap: 8px; }
+.pc-item { border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.pc-item[open] { padding-bottom: 14px; }
+.pc-item summary { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; cursor: pointer; }
+.pc-item summary small { color: var(--ink-soft); }
+.pc-stat { margin-left: auto; font-size: 14px; font-weight: 700; }
+.pc-item .pc-form { margin-top: 12px; }
+.pc-uses { margin-top: 12px; }
+.pc-void td { color: var(--ink-soft); text-decoration: line-through; }
+.pc-runs h3 { font-size: 16px; margin: 12px 0 6px; }
+.pc-amt { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.pc-amt input { width: 110px; }

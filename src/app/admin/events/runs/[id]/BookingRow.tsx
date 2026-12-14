@@ -25,8 +25,10 @@ export default function BookingRow({
   refundHint,
   link,
   together = [],
+  promo,
 }: {
   b: Booking;
+  promo?: { code: string; referrer: string };
   people: BookingPerson[];
   notices: Notice[];
   messages: Msg[];
@@ -62,6 +64,11 @@ export default function BookingRow({
         <div className="ev-b-pay">
           <span>{b.price_label}{b.qty > 1 ? `×${b.qty}` : ""} ${money(b.amount)}</span>
           {b.pay_last5 && <span className="tag tag-yellow">末五碼 {b.pay_last5}</span>}
+          {promo && (
+            <span className="tag tag-yellow" title="朋友介紹優惠碼">
+              🎁 {promo.code}（{promo.referrer}）{b.promo_discount ? ` −$${money(b.promo_discount)}` : "・只記介紹人"}
+            </span>
+          )}
           {together.length > 0 && <span className="tag tag-blue">🔗 同一次報名 {together.length + 1} 梯</span>}
           {b.claims_returning && !b.is_returning && <span className="tag tag-red" title="選了舊生方案，但系統查不到以前的報名紀錄（舊表單還沒匯入），請核對">舊生待核對</span>}
           {b.is_returning && <span className="tag tag-green">舊生</span>}

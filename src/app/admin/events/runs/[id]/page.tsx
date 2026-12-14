@@ -49,6 +49,12 @@ export default async function RunPage({ params, searchParams }: Props) {
         `activity_bookings?token=in.(${tokens.join(",")})&run_id=neq.${run.id}&select=token,code,amount,status,run_id,activity_runs(title,activity_themes(title))&order=created_at`,
       ).catch(() => [])
     : [];
+  // 朋友介紹優惠碼（2026-12-14）：名單上標出介紹人
+  const promoIds = [...new Set(bookings.map((b) => b.promo_code_id).filter((x): x is string => !!x && isUuid(x)))];
+  const promos = promoIds.length
+    ? await sbGet<{ id: string; code: string; referrer: string }[]>(`promo_codes?id=in.(${promoIds.join(",")})&select=id,code,referrer`).catch(() => [])
+    : [];
+  const promoOf = (id?: string | null) => promos.find((p) => p.id === id);
   const togetherOf = (token: string) =>
     mates
       .filter((m) => m.token === token)
@@ -151,6 +157,7 @@ export default async function RunPage({ params, searchParams }: Props) {
                     refundHint={suggestRefund(b.amount, s.first_start)}
                     link={ctx.link}
                     together={togetherOf(b.token)}
+                    promo={promoOf(b.promo_code_id)}
                   />
                 );
               })}

@@ -4,6 +4,7 @@ import { getRunBundle, newCode, newToken, runTitle } from "@/lib/events";
 import { campAllowedPriceKeys, getCampOfRun, multiDiscountAt } from "@/lib/camps";
 import { sbFetch, supabaseConfig, isUuid } from "@/lib/supabase";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
+import { normPromo } from "@/lib/promo";
 
 // 活動報名：驗證後交給資料庫函式 book_activity()（鎖住場次、檢查名額、建名單、建報名）
 const PHONE = /^[0-9+\-()\s]{8,20}$/;
@@ -139,6 +140,8 @@ export async function POST(req: Request) {
     consent_version: ACTIVITY_CONSENT_VERSION,
     message: clean(b.message, 1000),
     people,
+    // 朋友介紹優惠碼（2026-12-14）：每一梯都帶同一組碼，能不能折、折多少由資料庫函式決定
+    promo_code: normPromo(b.promoCode),
   };
   const first = await book({ ...base, slot_id: slotId, items, answers });
   if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });

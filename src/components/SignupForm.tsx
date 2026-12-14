@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { burstConfetti } from "@/lib/confetti";
 import { ACTIVITY_CONSENT_NOTICE } from "@/lib/consent";
-import { multiDiscountAt } from "@/lib/campTypes";
+import { multiDiscountAt, PRICE_KEY_EARLY } from "@/lib/campTypes";
+import { normPromo, promoApplies, type PromoPreview } from "@/lib/promo";
 import { gradesInRange, money, type Price, type Question, type Unit, type Who } from "@/lib/eventTypes";
 
 // 官網活動報名表：選場次 → 選方案 → 填參加者 → 聯絡方式 → 須知與同意
@@ -27,6 +28,7 @@ export type ExtraCamp = {
   priceLabel: string;
   left: number;
   waitlist: boolean;
+  early?: boolean; // 現在是早鳥價（不能併用的優惠碼不折）
 };
 // grade：年級數字的字串；大人小孩都可以的活動多一個 "adult"（成人）
 type PersonRow = { name: string; grade: string; care: string; careConsent: boolean; showCare: boolean };
@@ -82,7 +84,52 @@ export default function SignupForm({
     return multiDiscountAt(multiDiscounts, i >= 0 ? i : alsoCamps.length);
   };
   const saved = alsoCamps.reduce((n, c) => n + Math.min(c.amount, offOf(c)) * seats, 0);
-  const total = mainTotal + alsoCamps.reduce((n, c) => n + Math.max(0, c.amount - offOf(c)) * seats, 0);
+  // 朋友介紹優惠碼（2026-12-14）：每位參加者折固定金額；不能併用的碼遇到早鳥價或多梯優惠就不折（伺服器同一套規則）
+  const [promo, setPromo] = useState<PromoPreview | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoMsg, setPromoMsg] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const mainEarly = prices.some((p) => p.key === PRICE_KEY_EARLY && (qtys[p.key] ?? 0) > 0);
+  // 每個活動／梯次的折抵金額不同（後台各自設定）
+  const promoOf = (id: string) => promo?.amounts[id] ?? 0;
+  const mainPromo = promo && promoApplies(promo, mainEarly, 0) ? Math.min(mainTotal, promoOf(runId) * seats) : 0;
+  const promoSaved =
+    mainPromo +
+    alsoCamps.reduce((n, c) => {
+      if (!promo || !promoApplies(promo, !!c.early, offOf(c))) return n;
+      return n + Math.min(Math.max(0, c.amount - offOf(c)), promoOf(c.runId)) * seats;
+    }, 0);
+  const promoIdle = !!promo && seats > 0 && promoSaved === 0;
+  const total = mainTotal + alsoCamps.reduce((n, c) => n + Math.max(0, c.amount - offOf(c)) * seats, 0) - promoSaved;
+
+  async function applyPromo(raw: string) {
+    const code = normPromo(raw);
+    setPromoMsg("");
+    if (!code) return setPromoMsg("請輸入優惠碼");
+    setPromoBusy(true);
+    try {
+      const res = await fetch("/api/promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, runId, runIds: extraCamps.map((c) => c.runId) }) });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; promo?: PromoPreview };
+      if (!res.ok || !data.promo) throw new Error(data.error ?? "找不到這組優惠碼");
+      setPromo(data.promo);
+      setPromoInput(data.promo.code);
+    } catch (err) {
+      setPromo(null);
+      setPromoMsg(err instanceof Error ? err.message : "找不到這組優惠碼");
+    } finally {
+      setPromoBusy(false);
+    }
+  }
+  // 朋友分享的報名連結可以帶 ?promo=代碼，打開就自動套用
+  useEffect(() => {
+    const code = normPromo(new URLSearchParams(window.location.search).get("promo"));
+    if (!code) return;
+    setPromoOpen(true);
+    setPromoInput(code);
+    void applyPromo(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const d2 = multiDiscountAt(multiDiscounts, 0);
   const d3 = multiDiscountAt(multiDiscounts, 1);
   const picked = prices.filter((p) => (qtys[p.key] ?? 0) > 0);
@@ -144,6 +191,7 @@ export default function SignupForm({
       photoOk: f.get("photoOk") === "on",
       marketing: f.get("marketing") === "on",
       website: s("website"),
+      promoCode: promo?.code ?? "",
     };
     setSending(true);
     try {
@@ -383,6 +431,50 @@ export default function SignupForm({
 
       <input className="honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
+      <div className="su-promo">
+        {!promoOpen && !promo ? (
+          <button type="button" className="su-link" onClick={() => setPromoOpen(true)}>＋ 有朋友介紹的優惠碼？</button>
+        ) : promo ? (
+          <p className="su-promo-on" role="status">
+            <span>
+              <strong>✓ 已套用優惠碼 {promo.code}</strong>
+              {mainPromo > 0 && <small>這個{extraCamps.length > 0 ? "梯次" : "活動"}每位折 ${money(promoOf(runId))}</small>}
+              {promoIdle && (
+                <small>
+                  {Object.values(promo.amounts).some((n) => n > 0)
+                    ? "這組優惠碼不能和早鳥價或多梯優惠一起用，這次以目前的優惠為準，我們仍會記下是朋友介紹的。"
+                    : "這個活動沒有朋友介紹折扣，我們仍會記下是朋友介紹的。"}
+                </small>
+              )}
+            </span>
+            <button type="button" className="su-link" onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(""); }}>清除</button>
+          </p>
+        ) : (
+          <div className="field">
+            <label htmlFor="promoCode">朋友介紹的優惠碼（選填）</label>
+            <div className="su-promo-row">
+              <input
+                id="promoCode"
+                value={promoInput}
+                onChange={(e) => setPromoInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void applyPromo(promoInput);
+                  }
+                }}
+                maxLength={20}
+                autoComplete="off"
+                autoCapitalize="characters"
+                placeholder="例：AMING"
+              />
+              <button type="button" className="btn" onClick={() => void applyPromo(promoInput)} disabled={promoBusy}>{promoBusy ? "檢查中…" : "套用"}</button>
+            </div>
+            {promoMsg && <small className="su-promo-err" role="alert">{promoMsg}</small>}
+          </div>
+        )}
+      </div>
+
       <div className="su-total">
         <span>
           應繳金額
@@ -390,6 +482,7 @@ export default function SignupForm({
           {willWait && <small>這個場次名額不足，送出後會登記為候補</small>}
           {alsoCamps.length > 0 && <small>共 {alsoCamps.length + 1} 個梯次，每一梯各有一個報名編號</small>}
           {saved > 0 && <small className="su-saved">多梯優惠已折 ${money(saved)}</small>}
+          {promoSaved > 0 && <small className="su-saved">朋友介紹優惠已折 ${money(promoSaved)}</small>}
         </span>
         <strong>${money(total)}</strong>
       </div>

@@ -107,6 +107,8 @@ export type Booking = {
   admin_note: string | null;
   photo_ok: boolean;
   marketing: boolean;
+  promo_code_id?: string | null; // 朋友介紹優惠碼（0036）
+  promo_discount?: number; // 這筆折了多少
   created_at: string;
 };
 export type BookingPerson = {

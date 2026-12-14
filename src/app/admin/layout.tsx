@@ -80,6 +80,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               { href: "/admin/events", label: "活動報名", icon: "🎟️", badge: toVerify },
               { href: "/admin/camps", label: "冬夏令營頁面", icon: "🏕️" },
               { href: "/admin/contacts", label: "活動名單", icon: "📇" },
+              { href: "/admin/promos", label: "朋友介紹優惠碼", icon: "🎁" },
             ],
           },
           {

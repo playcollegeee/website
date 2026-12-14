@@ -77,7 +77,7 @@ export default async function CampSignupPage({ params }: Props) {
       daysText: `${bundles.length > 1 ? `第 ${i + 1} 梯・` : ""}${fmtDays(x.days)}（${x.days.length} 天）`,
       amount: pr.amount,
       priceLabel: pr.key === PRICE_KEY_EARLY ? "早鳥價" : "每位",
-
+      early: pr.key === PRICE_KEY_EARLY,
       left: sl.left,
       waitlist: sl.waitlist,
     }];
