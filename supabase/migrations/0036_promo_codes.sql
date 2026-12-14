@@ -2,7 +2,7 @@
 --   1. promo_codes：老師在後台幫每位介紹的朋友建一組碼（期間、使用上限、可否和早鳥／多梯優惠併用）
 --   2. activity_runs.promo_amount：每個活動／營隊梯次各自的「朋友介紹優惠」每位折抵金額（使用者：不同的課程優惠要不同）；0＝這個活動不折
 --   3. activity_bookings 記錄用了哪一組碼（promo_code_id）與這筆折了多少（promo_discount）
---   3. book_activity 多收一個 promo_code：在資料庫裡鎖住這組碼、檢查期限與上限後才折抵，網頁傳來的金額不採用
+--   4. book_activity 多收一個 promo_code：在資料庫裡鎖住這組碼、檢查期限與上限後才折抵，網頁傳來的金額不採用
 
 create table if not exists promo_codes (
   id uuid primary key default gen_random_uuid(),
