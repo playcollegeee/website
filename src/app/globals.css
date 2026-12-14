@@ -2515,6 +2515,8 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .pc-form label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0; }
 .pc-form label.check input { margin-top: 4px; }
 .pc-code { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+.pc-adv { margin: 0 0 10px; }
+.pc-adv summary { cursor: pointer; font-weight: 700; font-size: 14px; color: #1c6aa8; margin-bottom: 8px; }
 .pc-list { display: grid; gap: 8px; }
 .pc-item { border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .pc-item[open] { padding-bottom: 14px; }
