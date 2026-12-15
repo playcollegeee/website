@@ -70,12 +70,14 @@ export function campSeoText(s: CampSeason, cards: CampCard[]): { title: string; 
   const title = `${s.year} 台中兒童${label}｜${subjects.length ? `${subjects.join("・")} ` : ""}STEAM ${holiday}營隊`;
   const grades = [...new Set(cards.map((c) => c.grade_text).filter(Boolean))];
   const names = cards.map((c) => `「${c.title}」`).join("");
-  const when = [grades.length === 1 && `適合${grades[0]}`, cards[0]?.time_text && `${cards[0].time_text}全天`, "台中北屯小班上課"]
+  const when = [grades.length === 1 && `適合${grades[0]}`, cards[0]?.time_text && `${cards[0].time_text} 全天`, "小班上課"]
     .filter(Boolean)
     .join("，");
+  // 搜尋結果只顯示前面約 80–100 字，所以先講「台中北屯＋冬令營＋營隊名稱」，標語（headline）留給分享預覽
   const parts = [
-    s.headline && `${s.headline.replace(/[。！!]+$/, "")}！`,
-    cards.length > 0 && `玩學院 ${s.year} ${label}共 ${cards.length} 個營隊：${names}，從設計、動手做到完成作品。`,
+    cards.length > 0
+      ? `台中北屯 玩學院 ${s.year} 兒童${label}共 ${cards.length} 個營隊：${names}，從設計、動手做到帶回自己的作品。`
+      : s.headline && `${s.headline.replace(/[。！!]+$/, "")}！`,
     `${when}。`,
     earlyActive(s.early_until) && s.early_until && `${fmtMd(s.early_until)}前報名享早鳥優惠。`,
   ].filter(Boolean) as string[];
