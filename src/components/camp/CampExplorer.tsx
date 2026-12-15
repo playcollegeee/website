@@ -125,7 +125,7 @@ export default function CampExplorer({ cards }: { cards: CampCard[] }) {
             <button type="button" className="cp-card-hit" onClick={() => open(c.id)} aria-label={`看「${c.title}」的內容`} />
             <div className="cp-card-img">
               {c.cover_url ? (
-                <Image src={c.cover_url} alt="" width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" style={cropStyle(c.cover_crop)} />
+                <Image src={c.cover_url} alt={`${c.title}營隊照片`} width={640} height={800} sizes="(max-width: 700px) 100vw, 360px" style={cropStyle(c.cover_crop)} />
               ) : (
                 <div className="cp-card-ph" aria-hidden="true"><img src="/brand/parts/roof.png" alt="" /></div>
               )}

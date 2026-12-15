@@ -10,8 +10,18 @@ import SeriesStrip from "@/components/SeriesStrip";
 import { campRunIds } from "@/lib/camps";
 
 export const metadata: Metadata = {
-  title: "活動與工作坊",
-  description: "台中親子與兒童假日工作坊：積木故事屋、樂高動滋動、節慶派對、小小職人、3D造物工作坊，每個系列都有新主題。",
+  // 搜尋標題（2026-12-15 SEO）：加上家長會搜的「台中兒童・親子工作坊」「3D 列印體驗」
+  title: "台中兒童・親子工作坊｜3D 列印體驗、樂高、積木活動",
+  description:
+    "台中北屯兒童與親子假日工作坊：3D造物體驗工作坊、樂高動滋動、積木故事屋、節慶派對、小小職人，每個系列都有新主題；寒暑假另有冬夏令營。玩學院 Play Collegeee。",
+  openGraph: {
+    title: "活動與工作坊｜玩學院",
+    description: "台中親子與兒童假日工作坊：積木故事屋、樂高動滋動、節慶派對、小小職人、3D造物工作坊，每個系列都有新主題。",
+    url: "/workshops",
+    siteName: "玩學院 Play Collegeee",
+    locale: "zh_TW",
+    type: "website",
+  },
   alternates: { canonical: "/workshops" },
 };
 

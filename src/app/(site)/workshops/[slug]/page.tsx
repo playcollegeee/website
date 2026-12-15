@@ -4,7 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import InterestForm from "@/components/InterestForm";
 import RichText, { FlowImage, RichList } from "@/components/RichText";
-import { fmtTimes, getSeriesOf, getThemeBySlug, plainText, runTitle } from "@/lib/events";
+import { fmtTimes, getSeriesOf, getThemeBySlug, runTitle } from "@/lib/events";
+import { site } from "@/lib/content";
+import { breadcrumbJsonLd, ldJson, runEventsJsonLd, themeCourseJsonLd } from "@/lib/jsonLd";
+import { majorOfSeries, themeSeoText } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -13,7 +16,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const d = await getThemeBySlug(slug).catch(() => null);
   if (!d) return { title: "工作坊" };
-  return { title: d.theme.title, description: plainText(d.theme.summary).slice(0, 150), alternates: { canonical: `/workshops/${slug}` } };
+  // 搜尋標題與描述（2026-12-15 SEO）：加上「台中」與對象，描述在句號處截斷，不從句子中間切
+  const { title, description } = themeSeoText(d.theme);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/workshops/${slug}` },
+    // 分享預覽：標題維持主題名稱；預覽圖由同資料夾的 opengraph-image.ts 產生
+    openGraph: {
+      title: `${d.theme.title}｜${site.name}`,
+      description,
+      url: `/workshops/${slug}`,
+      siteName: `${site.name} ${site.nameEn}`,
+      locale: "zh_TW",
+      type: "website",
+    },
+  };
 }
 
 // 官網：一個工作坊主題的介紹頁（照片、特色、正在報名的場次、我想上這堂）
@@ -23,9 +41,21 @@ export default async function ThemePage({ params }: Props) {
   if (!d) notFound();
   const { theme, photos, runs } = d;
   const series = await getSeriesOf(theme);
+  const major = majorOfSeries(series?.title);
+  // 結構化資料：課程、麵包屑、正在報名的場次（Event，連到報名頁）
+  const jsonLd = [
+    themeCourseJsonLd(theme, themeSeoText(theme).description),
+    breadcrumbJsonLd([
+      { name: "首頁", path: "/" },
+      { name: "活動與工作坊", path: "/workshops" },
+      { name: theme.title, path: `/workshops/${theme.slug}` },
+    ]),
+    ...runs.flatMap((r) => runEventsJsonLd(r)),
+  ];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <section>
         <div className="container">
           <p className="eyebrow">
@@ -112,6 +142,12 @@ export default async function ThemePage({ params }: Props) {
           <h2>{runs.length > 0 ? "這些時間都不行？" : "我想上這堂"}</h2>
           <p className="lead">留下聯絡方式和方便的時間。同一個主題湊到 3 人以上，我們就為你們開一班；學校、親子館想包班也歡迎。</p>
           <InterestForm themeId={theme.id} themeTitle={theme.title} />
+          {/* 想長期學：連到對應的主修介紹頁（2026-12-15 SEO：工作坊與主修頁互相連結） */}
+          {major && (
+            <p className="hint wk-major-link">
+              想長期學？看 <Link href={major.href}>{major.label}</Link>，國小到國中一路銜接。
+            </p>
+          )}
         </div>
       </section>
     </>

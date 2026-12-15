@@ -6,6 +6,7 @@ import { FlowImage, RichList } from "@/components/RichText";
 import SignupForm, { type ExtraCamp } from "@/components/SignupForm";
 import { mapUrl, site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings } from "@/lib/events";
+import { ldJson, runEventsJsonLd } from "@/lib/jsonLd";
 import {
   CAMP_PROMISE,
   MAJOR_INFO,
@@ -84,8 +85,12 @@ export default async function CampSignupPage({ params }: Props) {
   });
   const seatText = card.seat === "few" && card.left ? `剩 ${card.left} 位` : SEAT_TEXT[card.seat];
 
+  // 結構化資料（2026-12-15 SEO）：這個營隊的 Event，價格只放現在報得到的（早鳥期間是早鳥價）
+  const jsonLd = runB && run ? runEventsJsonLd({ ...runB, run: { ...run, prices } }, { url: campSignupHref(b.program.id), name: `${s.title}｜${card.title}` }) : [];
+
   return (
     <div className={`cp cp-${s.season}`}>
+      {jsonLd.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />}
       {/* 上方：和營隊頁同一套首屏樣式 */}
       <section className="cp-hero cp-su-hero">
         <span className="cp-flakes" aria-hidden="true" />

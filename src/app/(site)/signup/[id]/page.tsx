@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cleanText } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -6,7 +7,7 @@ import RichText, { FlowImage, RichList } from "@/components/RichText";
 import SignupForm from "@/components/SignupForm";
 import SignupJumpBar from "@/components/SignupJumpBar";
 import { site } from "@/lib/content";
-import { fmtTimes, getRunBundle, getSettings, plainText, runTitle, WHO_LABEL } from "@/lib/events";
+import { fmtTimes, getRunBundle, getSettings, runTitle, WHO_LABEL } from "@/lib/events";
 import { isUuid } from "@/lib/supabase";
 import { campSignupHref, getCampOfRun } from "@/lib/camps";
 import { ldJson, runEventsJsonLd } from "@/lib/jsonLd";
@@ -21,7 +22,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!b || b.run.status === "draft") return { title: "活動報名" };
   return {
     title: `報名｜${runTitle(b.run, b.theme)}`,
-    description: plainText(b.run.intro || b.theme.summary).slice(0, 150),
+    // 描述在句號處截斷（2026-12-15 SEO），後面補上對象與時間長度
+    description: [
+      cleanText(b.run.intro || b.theme.summary, 100),
+      b.theme.audience_text && `適合：${b.theme.audience_text}。`,
+      b.theme.duration_text && `時間：${b.theme.duration_text}。`,
+      "台中 玩學院 Play Collegeee。",
+    ]
+      .filter(Boolean)
+      .join(" "),
     alternates: { canonical: `/signup/${id}` },
   };
 }
