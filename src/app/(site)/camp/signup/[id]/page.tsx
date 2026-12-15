@@ -6,6 +6,9 @@ import { FlowImage, RichList } from "@/components/RichText";
 import SignupForm, { type ExtraCamp } from "@/components/SignupForm";
 import { mapUrl, site } from "@/lib/content";
 import { fmtTimes, getRunBundle, getSettings } from "@/lib/events";
+import { ldJson, runEventsJsonLd } from "@/lib/jsonLd";
+import { cleanText } from "@/lib/seo";
+import { SEASON_LABEL } from "@/lib/campTypes";
 import {
   CAMP_PROMISE,
   MAJOR_INFO,
@@ -34,9 +37,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await getProgramSignup(id).catch(() => null);
   if (!d || d.season.status !== "published") return { title: "營隊報名", robots: { index: false, follow: false } };
   const p = d.bundle.program;
+  const c = toCard(d.bundle, d.index);
+  // 搜尋標題與描述（2026-12-15 SEO）：營隊名稱＋「2027 台中兒童冬令營報名」，描述補上日期、天數、年級
+  const facts = [
+    c.days.length ? `${d.season.title}・${fmtDays(c.days)}（${c.days.length} 天全天）` : d.season.title,
+    c.grade_text && `適合${c.grade_text}`,
+    c.takeaway && `帶回作品：${c.takeaway}`,
+    "台中北屯 玩學院 Play Collegeee",
+  ].filter(Boolean);
   return {
-    title: `報名｜${d.season.title}｜${p.title}`,
-    description: p.tagline || d.season.headline || undefined,
+    title: `${p.title}｜${d.season.year} 台中兒童${SEASON_LABEL[d.season.season]}報名`,
+    description: [cleanText(p.tagline || d.season.headline, 80).replace(/[。！!]+$/, ""), ...facts].filter(Boolean).join("。") + "。",
+    openGraph: {
+      title: `報名｜${d.season.title}｜${p.title}｜${site.name}`,
+      description: p.tagline || d.season.headline || undefined,
+      url: campSignupHref(id),
+      siteName: `${site.name} ${site.nameEn}`,
+      locale: "zh_TW",
+      type: "website",
+    },
     alternates: { canonical: campSignupHref(id) },
   };
 }
@@ -84,8 +103,12 @@ export default async function CampSignupPage({ params }: Props) {
   });
   const seatText = card.seat === "few" && card.left ? `剩 ${card.left} 位` : SEAT_TEXT[card.seat];
 
+  // 結構化資料（2026-12-15 SEO）：這個營隊的 Event，價格只放現在報得到的（早鳥期間是早鳥價）
+  const jsonLd = runB && run ? runEventsJsonLd({ ...runB, run: { ...run, prices } }, { url: campSignupHref(b.program.id), name: `${s.title}｜${card.title}` }) : [];
+
   return (
     <div className={`cp cp-${s.season}`}>
+      {jsonLd.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />}
       {/* 上方：和營隊頁同一套首屏樣式 */}
       <section className="cp-hero cp-su-hero">
         <span className="cp-flakes" aria-hidden="true" />

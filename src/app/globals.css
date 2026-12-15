@@ -2532,3 +2532,6 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .pc-runs h3 { font-size: 16px; margin: 12px 0 6px; }
 .pc-amt { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
 .pc-amt input { width: 110px; }
+
+/* 工作坊主題頁：想長期學的主修連結（2026-12-15） */
+.wk-major-link { margin-top: 18px; }

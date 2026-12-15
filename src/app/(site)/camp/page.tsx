@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CampView from "@/components/camp/CampView";
 import { getCurrentSeason } from "@/lib/camps";
-import { cardsOf } from "./load";
+import { campMetadata, cardsOf } from "./load";
+import { campEventsJsonLd, ldJson } from "@/lib/jsonLd";
 
 export const dynamic = "force-dynamic"; // 名額要即時
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getCurrentSeason().catch(() => null);
+  if (s) return campMetadata(s, await cardsOf(s), "/camp");
   return {
-    title: s ? s.title : "冬夏令營",
-    description: s?.headline || "玩學院寒暑假營隊：LEGO 樂高、3D 列印造物、美術，全天動手做，帶回自己的作品。",
+    title: "冬夏令營",
+    description: "玩學院寒暑假營隊：LEGO 樂高、3D 列印造物、美術，全天動手做，帶回自己的作品。",
     alternates: { canonical: "/camp" },
     // 還沒有營隊時頁面只有「準備中」一行，先不讓搜尋引擎收錄
-    ...(s ? {} : { robots: { index: false, follow: true } }),
+    robots: { index: false, follow: true },
   };
 }
 
@@ -35,5 +37,12 @@ export default async function CampPage() {
       </section>
     );
   }
-  return <CampView season={s} cards={await cardsOf(s)} />;
+  const cards = await cardsOf(s);
+  return (
+    <>
+      {/* 結構化資料：每個營隊一筆 Event（2026-12-15 SEO） */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(campEventsJsonLd(s, cards)) }} />
+      <CampView season={s} cards={cards} />
+    </>
+  );
 }

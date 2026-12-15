@@ -16,6 +16,8 @@ export type MajorPage = {
   photos: { src: string; alt: string; w: number; h: number }[];
   /** 這個主修專屬的常見問題（共同問題在 commonFaq） */
   faq: { q: string; a: string }[];
+  /** 先來體驗：連到對應的工作坊、營隊（2026-12-15 SEO：主修頁與活動頁互相連結；網址改了要跟著改） */
+  tryFirst?: { title: string; text: string; href: string }[];
 };
 
 export const majorPages: Record<string, MajorPage> = {
@@ -84,6 +86,14 @@ export const majorPages: Record<string, MajorPage> = {
         q: "會做出什麼樣的作品？",
         a: "玩具、桌遊配件、公仔、實用小物，到玩創班以上的機構零件與 Arduino 互動裝置；重點是從設計、測試到修正的完整過程。",
       },
+    ],
+    tryFirst: [
+      {
+        title: "3D造物體驗工作坊",
+        text: "約 3 小時，從設計到列印完整走一次，帶回自己的 3D 列印作品。國小三年級以上，大人小孩都能參加。",
+        href: "/workshops/3d-intro",
+      },
+      { title: "冬夏令營", text: "寒暑假的全天營隊，連續幾天專心完成一件作品。", href: "/camp" },
     ],
   },
   art: {

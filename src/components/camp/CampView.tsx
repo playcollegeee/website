@@ -29,8 +29,8 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
   const stagesUsed = CAMP_STAGES.filter((st) => cards.some((c) => c.stages.includes(st.slug)));
   // 首屏照片（2026-11-30）：預設放各梯封面；老師另外上傳首屏照片時放最前面。都用直式 4:5 框、照老師拖曳縮放的位置
   const covers = [
-    ...(s.cover_url ? [{ url: s.cover_url, crop: normCrop(s.cover_crop) }] : []),
-    ...cards.filter((c) => c.cover_url).map((c) => ({ url: c.cover_url!, crop: c.cover_crop })),
+    ...(s.cover_url ? [{ url: s.cover_url, crop: normCrop(s.cover_crop), alt: `${s.title}活動照片` }] : []),
+    ...cards.filter((c) => c.cover_url).map((c) => ({ url: c.cover_url!, crop: c.cover_crop, alt: `${c.title}營隊照片` })),
   ].slice(0, 3);
   const faq = s.faq.filter((f) => !isPending(f.a));
   const cats = [...new Set(faq.map((f) => f.cat))];
@@ -51,7 +51,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
         <span className="cp-flakes" aria-hidden="true" />
         <div className="container cp-hero-inner">
           <div className="cp-hero-text">
-            <p className="eyebrow">玩學院 Play Collegeee｜{s.season === "winter" ? "寒假" : "暑假"}營隊</p>
+            <p className="eyebrow">台中北屯・兒童{s.season === "winter" ? "寒假" : "暑假"}營隊｜玩學院 Play Collegeee</p>
             <h1>{s.title}</h1>
             {s.headline && <p className="cp-headline">{s.headline}</p>}
             <ul className="cp-facts">
@@ -70,7 +70,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
           <div className="cp-hero-pics" aria-hidden={covers.length === 0}>
             {covers.map((c, i) => (
               <div key={c.url + i} className={`cp-pic cp-pic-${i} cp-pics-${covers.length}`}>
-                <Image src={c.url} alt="" width={480} height={600} sizes="(max-width: 760px) 45vw, 260px" priority={i === 0} style={cropStyle(c.crop)} />
+                <Image src={c.url} alt={c.alt} width={480} height={600} sizes="(max-width: 760px) 45vw, 260px" priority={i === 0} style={cropStyle(c.crop)} />
               </div>
             ))}
             <img src="/brand/parts/roof.png" alt="" className="cp-part cp-part-a" />

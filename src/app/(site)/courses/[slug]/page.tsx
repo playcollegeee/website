@@ -192,6 +192,29 @@ export default async function MajorPage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
+      {/* 先來體驗：工作坊、營隊（2026-12-15 SEO） */}
+      {page.tryFirst && page.tryFirst.length > 0 && (
+        <section className="bg-yellow">
+          <div className="container">
+            <div className="section-head">
+              <h2>想先體驗看看？</h2>
+              <p className="lead">還沒決定報主修，可以先從一次工作坊或寒暑假營隊開始。</p>
+            </div>
+            <div className="grid cols-2">
+              {page.tryFirst.map((t) => (
+                <Link key={t.href} href={t.href} className={`card bar-${m.color} mj-other`}>
+                  <div>
+                    <h3>{t.title}</h3>
+                    <p>{t.text}</p>
+                    <span className="mj-more">看{t.title} →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 常見問題 */}
       <section>
         <div className="container">
