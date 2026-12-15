@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cleanText } from "@/lib/seo";
+import { cleanText, themeSeoText } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -22,15 +22,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!b || b.run.status === "draft") return { title: "活動報名" };
   return {
     title: `報名｜${runTitle(b.run, b.theme)}`,
-    // 描述在句號處截斷（2026-12-15 SEO），後面補上對象與時間長度
-    description: [
-      cleanText(b.run.intro || b.theme.summary, 100),
-      b.theme.audience_text && `適合：${b.theme.audience_text}。`,
-      b.theme.duration_text && `時間：${b.theme.duration_text}。`,
-      "台中 玩學院 Play Collegeee。",
-    ]
-      .filter(Boolean)
-      .join(" "),
+    // 描述（2026-12-15 SEO）：開課有自己的介紹就用它（在句號處截斷＋對象與時間），沒有就用主題的搜尋描述
+    description: b.run.intro
+      ? [
+          cleanText(b.run.intro, 100),
+          b.theme.audience_text && `適合：${b.theme.audience_text}。`,
+          b.theme.duration_text && `時間：${b.theme.duration_text}。`,
+          "台中 玩學院 Play Collegeee。",
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : themeSeoText(b.theme).description,
     alternates: { canonical: `/signup/${id}` },
   };
 }
