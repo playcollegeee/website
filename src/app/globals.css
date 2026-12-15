@@ -2535,3 +2535,68 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 
 /* 工作坊主題頁：想長期學的主修連結（2026-12-15） */
 .wk-major-link { margin-top: 18px; }
+
+/* ---------- 無障礙：文字對比與點擊範圍（2026-12-15，Impeccable 健檢） ----------
+   品牌色保留給背景、邊框與陰影；只要「字壓在品牌色上」或「品牌色當字」，改用同色系較深的版本，
+   讓對比至少 4.5:1（大字 3:1）。 */
+:root {
+  --red-deep: #c93b38;
+  --blue-deep: #33709f;
+  --green-deep: #1f7a66;
+  --yellow-deep: #7a5c00;
+  --line-deep: #00802f;
+}
+.nav a.cta { background: var(--red-deep); }
+.nav a.cta:hover { background: #b03230; }
+.nav a.nav-camp { background: var(--blue-deep); }
+.nav a.nav-camp:hover, .nav a.nav-camp[aria-current="page"] { background: #2b5f88; }
+.nav a.nav-camp-summer, .header-camp.nav-camp-summer { background: var(--yellow); color: var(--ink); }
+.btn.line { background: var(--line-deep); }
+.news-tag { background: var(--red-deep); }
+.news-go { color: var(--red-deep); }
+.hc-front.c-red .hc-label, .hc-back.c-red { background: var(--red-deep); }
+.hc-front.c-blue .hc-label, .hc-back.c-blue { background: var(--blue-deep); }
+.act-badge.aud-family { background: var(--green); border-color: var(--green); color: var(--ink); }
+.act-badge.aud-adult { background: var(--blue-deep); border-color: var(--blue-deep); }
+.act-badge.aud-all { background: var(--red-deep); border-color: var(--red-deep); }
+.stat-value { color: var(--red-deep); }
+.stat:nth-child(2) .stat-value { color: var(--green-deep); }
+.stat:nth-child(3) .stat-value { color: var(--blue-deep); }
+.b-red { background: var(--red-deep); }
+.b-blue { background: var(--blue-deep); }
+.b-red .studs i { background: var(--red-deep); }
+.b-blue .studs i { background: var(--blue-deep); }
+.stack-brick .step { opacity: 1; }
+.stack-brick p { opacity: 1; }
+/* 冬夏令營：各色系的深色版本（日期文字、標籤） */
+.cp-c-yellow, .cp-chip-yellow, .cp-flow-yellow { --c-deep: var(--yellow-deep); }
+.cp-c-green, .cp-chip-green, .cp-flow-green { --c-deep: var(--green-deep); }
+.cp-c-red, .cp-chip-red, .cp-flow-red { --c-deep: var(--red-deep); }
+.cp-c-blue, .cp-chip-blue, .cp-flow-blue, .cp-card, .cp-dlg-in { --c-deep: var(--blue-deep); }
+.cp-c-yellow { --c-deep: var(--yellow-deep); } .cp-c-green { --c-deep: var(--green-deep); }
+.cp-c-red { --c-deep: var(--red-deep); } .cp-c-blue { --c-deep: var(--blue-deep); }
+.cp-date { filter: none; color: var(--c-deep, var(--blue-deep)); }
+.cp-m-lego { background: var(--red-deep) !important; }
+.cp-m-3d { background: var(--blue-deep) !important; }
+.cp-m-art { background: var(--green) !important; color: var(--ink) !important; }
+.cp-facts li.cp-fact-major.cp-m-art { color: var(--ink); }
+.cp-bg-blue { background: var(--blue-deep); }
+.cp-bg-red { background: var(--red-deep); }
+.cp-bg-green { background: var(--green); color: var(--ink) !important; }
+.cp-sched-slots em { background: var(--c-deep, var(--blue-deep)); }
+.cp-price em { background: var(--red-deep); }
+.cp-su-form-tag { background: var(--c-deep, var(--blue-deep)); color: #fff; }
+.cp-c-yellow .cp-su-form-tag { background: var(--yellow); color: var(--ink); }
+.cp-c-green .cp-su-form-tag { background: var(--green); color: var(--ink); }
+.su-left em, .ev-ok { color: #176b5a; }
+.cp-seat.cp-s-few { background: var(--red-deep); border-color: var(--red-deep); }
+/* 勾選框與單選框放大到 22px，整行文字本來就能點；手機也好點 */
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; flex: none; }
+.adm input[type="checkbox"], .adm input[type="radio"] { width: auto; height: auto; }
+.check, .radios label, .enroll-majors label { min-height: 32px; }
+.enroll-majors input, .check input, .radios input { margin-top: 0; }
+/* 鍵盤焦點：欄位除了邊框變色，再加一圈明顯外框 */
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible,
+.lg-field input:focus-visible, .ph-fields input:focus-visible, .ph-fields textarea:focus-visible, .ph-fields select:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 2px;
+}
