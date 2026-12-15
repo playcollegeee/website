@@ -2585,14 +2585,14 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cp-bg-green { background: var(--green); color: var(--ink) !important; }
 .cp-sched-slots em { background: var(--c-deep, var(--blue-deep)); }
 .cp-price em { background: var(--red-deep); }
-.cp-su-form-tag { background: var(--c-deep, var(--blue-deep)); color: #fff; }
-.cp-c-yellow .cp-su-form-tag { background: var(--yellow); color: var(--ink); }
-.cp-c-green .cp-su-form-tag { background: var(--green); color: var(--ink); }
+.card p.cp-su-form-tag { background: var(--c-deep, var(--blue-deep)); color: #fff; }
+.cp-c-yellow .card p.cp-su-form-tag, .card.cp-c-yellow p.cp-su-form-tag { background: var(--yellow); color: var(--ink); }
+.cp-c-green .card p.cp-su-form-tag, .card.cp-c-green p.cp-su-form-tag { background: var(--green); color: var(--ink); }
 .su-left em, .ev-ok { color: #176b5a; }
 .cp-seat.cp-s-few { background: var(--red-deep); border-color: var(--red-deep); }
 /* 勾選框與單選框放大到 22px，整行文字本來就能點；手機也好點 */
-input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; flex: none; }
-.adm input[type="checkbox"], .adm input[type="radio"] { width: auto; height: auto; }
+input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22px !important; flex: none; }
+.adm input[type="checkbox"], .adm input[type="radio"] { width: auto !important; height: auto !important; }
 .check, .radios label, .enroll-majors label { min-height: 32px; }
 .enroll-majors input, .check input, .radios input { margin-top: 0; }
 /* 鍵盤焦點：欄位除了邊框變色，再加一圈明顯外框 */
