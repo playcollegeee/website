@@ -2600,3 +2600,14 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .lg-field input:focus-visible, .ph-fields input:focus-visible, .ph-fields textarea:focus-visible, .ph-fields select:focus-visible {
   outline: 3px solid var(--ink); outline-offset: 2px;
 }
+
+/* 常見問題頁 /faq（2026-12-16） */
+.faq-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 8px; }
+.faq-toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none; }
+.faq-toc a:hover, .faq-toc a:focus-visible { border-color: var(--ink); }
+.faq-group { scroll-margin-top: 90px; }
+.faq-item { padding: 4px 0 10px; border-bottom: 1px dashed var(--line); }
+.faq-item:last-child { border-bottom: 0; }
+.faq-item p { margin: 4px 0; }
+.prose .faq-more { margin-top: 2px; }
+.faq-more a { font-weight: 700; }
