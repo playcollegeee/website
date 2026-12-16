@@ -70,7 +70,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
           <div className="cp-hero-pics" aria-hidden={covers.length === 0}>
             {covers.map((c, i) => (
               <div key={c.url + i} className={`cp-pic cp-pic-${i} cp-pics-${covers.length}`}>
-                <Image src={c.url} alt={c.alt} width={480} height={600} sizes="(max-width: 760px) 45vw, 260px" priority={i === 0} style={cropStyle(c.crop)} />
+                <Image src={c.url} alt={c.alt} width={480} height={600} sizes="(max-width: 760px) 45vw, 260px" preload={i === 0} fetchPriority={i === 0 ? "high" : undefined} style={cropStyle(c.crop)} />
               </div>
             ))}
             <img src="/brand/parts/roof.png" alt="" className="cp-part cp-part-a" />

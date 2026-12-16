@@ -27,7 +27,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" }],
   },
   // 後台上傳照片：瀏覽器先縮圖，伺服器端最多收 4 MB
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // inlineCss（2026-12-16）：把 CSS 直接放進網頁裡，手機不用等兩個 CSS 檔下載完才開始畫畫面
+  experimental: { serverActions: { bodySizeLimit: "4mb" }, inlineCss: true },
   // 安全標頭：避免網站被嵌入別人的頁面、限制可載入的資源與瀏覽器權限
   async headers() {
     return [

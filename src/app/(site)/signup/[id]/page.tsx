@@ -95,7 +95,7 @@ export default async function SignupPage({ params }: Props) {
           )}
           {cover && (
             <div className="su-cover">
-              <Image src={cover} alt={`${title}活動照片`} width={1200} height={900} sizes="(max-width: 960px) 100vw, 520px" priority />
+              <Image src={cover} alt={`${title}活動照片`} width={1200} height={900} sizes="(max-width: 960px) 100vw, 520px" preload fetchPriority="high" />
             </div>
           )}
           <RichText text={run.intro || theme.summary} className="su-intro" />

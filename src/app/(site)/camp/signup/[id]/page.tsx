@@ -149,7 +149,7 @@ export default async function CampSignupPage({ params }: Props) {
           <div className="su-info cp-su-info">
             {poster && (
               <div className="su-cover cp-su-poster">
-                <Image src={poster} alt={`${card.title}海報`} width={1200} height={1500} sizes="(max-width: 960px) 100vw, 520px" priority />
+                <Image src={poster} alt={`${card.title}海報`} width={1200} height={1500} sizes="(max-width: 960px) 100vw, 520px" preload fetchPriority="high" />
               </div>
             )}
 
