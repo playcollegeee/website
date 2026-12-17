@@ -38,7 +38,7 @@ export default async function AboutPage() {
         <div className="container grid cols-2">
           {values.map((v) => (
             <div key={v.title} className={`card bar-${v.color}`}>
-              <h3>{v.title}</h3>
+              <h2>{v.title}</h2>
               <p>{v.text}</p>
             </div>
           ))}
@@ -54,7 +54,7 @@ export default async function AboutPage() {
             </p>
           </div>
           <div className="card bar-blue">
-            <h3>想更認識我們？</h3>
+            <h2>想更認識我們？</h2>
             <p>歡迎帶孩子來試聽一堂課，親自看看孩子在玩學院的樣子。</p>
             <div className="btn-row">
               <TrialCta />

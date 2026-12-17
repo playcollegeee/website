@@ -28,7 +28,7 @@ export default function SchoolsPage() {
         <div className="container grid cols-2">
           {schoolServices.map((s, i) => (
             <div key={s.title} className={`card bar-${["yellow", "red", "blue", "green"][i % 4]}`}>
-              <h3>{s.title}</h3>
+              <h2>{s.title}</h2>
               <p>{s.text}</p>
             </div>
           ))}
