@@ -61,8 +61,10 @@ export async function updateTeacher(fd: FormData) {
     nickname: optStr(fd, "nickname", 20),
     phone: optStr(fd, "phone", 20),
     is_admin: isAdmin,
+    // 行政（0037）：畫面有這個欄位時才寫入
+    ...(fd.get("has_office") ? { is_office: fd.get("is_office") === "on" } : {}),
     active,
   });
-  await audit(actorOf(staff), "teacher.update", `teachers:${id}`, { is_admin: isAdmin, active });
+  await audit(actorOf(staff), "teacher.update", `teachers:${id}`, { is_admin: isAdmin, is_office: fd.get("is_office") === "on", active });
   revalidatePath("/admin/teachers");
 }
