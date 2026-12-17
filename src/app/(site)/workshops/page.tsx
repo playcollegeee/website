@@ -324,7 +324,7 @@ function FeaturedCard({ theme, runs, series }: { theme: Theme; runs: RunBundle[]
 function OpenRun({ bundle: { run, theme, slots } }: { bundle: RunBundle }) {
   return (
     <div className="ser-run">
-      <h4>{runTitle(run, theme)}</h4>
+      <h3>{runTitle(run, theme)}</h3>
       {theme.audience_text && <p className="hint">適合對象：{theme.audience_text}</p>}
       <ul className="wk-slots">
         {slots.map((s) => (

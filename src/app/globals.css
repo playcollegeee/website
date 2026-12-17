@@ -2328,7 +2328,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-card.is-open { border-color: var(--red); }
 .ser-run { display: grid; gap: 6px; justify-items: start; }
 .act-badges a.act-badge { text-decoration: none; }
-.ser-run h4 { margin: 0; font-size: 20px; }
+.ser-run h3 { margin: 0; font-size: 20px; }
 .ser-run .hint { margin: 0; }
 .ser-run .wk-slots { width: 100%; padding-left: 0; }
 .ser-themes { margin: 12px 0 0 !important; color: var(--ink-soft); font-size: 15px; }
@@ -2667,3 +2667,6 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .exp-month-form { display: flex; gap: 8px; align-items: flex-end; }
 .exp-month-form label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
 .exp-month-form input { font: inherit; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; }
+
+/* 標題層級修正（2026-12-15）：卡片內標題由 h3 改為 h2 後，維持原本的 20px 大小 */
+.card > h2, .bar-yellow > h2 { font-size: 20px; }
