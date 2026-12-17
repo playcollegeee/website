@@ -22,7 +22,11 @@ export default function AdminNav({
   const path = usePathname() ?? "";
   const [open, setOpen] = useState(false);
   const isOn = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
-  const itemOn = (i: NavItem) => isOn(i.href) || !!i.also?.some((h) => path.startsWith(h));
+  const all = groups.flatMap((g) => g.items);
+  // 子頁有自己的選單項目時（例 /admin/expenses/review），上一層（/admin/expenses）不要一起亮
+  const itemOn = (i: NavItem) =>
+    (isOn(i.href) && !all.some((o) => o.href !== i.href && o.href.startsWith(i.href + "/") && path.startsWith(o.href))) ||
+    !!i.also?.some((h) => path.startsWith(h));
   const current = groups.flatMap((g) => g.items).find(itemOn);
   // 分類可以收起來；目前所在頁面的分類一定展開
   const [closed, setClosed] = useState<string[]>([]);

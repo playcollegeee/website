@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireStaff } from "@/lib/staff";
+import { canReviewExpenses, requireStaff } from "@/lib/staff";
 import { sbFetch } from "@/lib/supabase";
 import { logout } from "../login/actions";
 import AdminNav, { type NavGroup } from "./AdminNav";
@@ -41,6 +41,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         .catch(() => 0)
     : 0;
 
+  // 報帳（0037 還沒執行時當 0）：我被退回的筆數；管理員與行政另外看待審核筆數
+  const countOf = (q: string) =>
+    sbFetch(q, { method: "HEAD", headers: { Prefer: "count=exact" } })
+      .then((r) => (r.ok ? Number(r.headers.get("content-range")?.split("/")[1] ?? 0) : 0))
+      .catch(() => 0);
+  const reviewer = canReviewExpenses(staff);
+  const [myReturned, toReview] = await Promise.all([
+    countOf(`expense_claims?teacher_id=eq.${staff.id}&status=eq.returned&select=id`),
+    reviewer ? countOf("expense_claims?status=eq.submitted&select=id") : Promise.resolve(0),
+  ]);
+
   // 依用途分類：每天上課 → 學生與家長 → 課程 → 招生與官網 → 系統設定
   // 後台選單分類（2026-11-29 重新整理：一類只放同一件事，管理員才看得到後三類）
   const groups: NavGroup[] = [
@@ -69,6 +80,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/lessons", label: "教案庫", icon: "📚" },
         { href: "/admin/plans", label: "課程規劃與會議", icon: "🗓️", badge: myTasks, also: ["/admin/meetings"] },
         { href: "/admin/office", label: "行政會議", icon: "🗂️" },
+      ],
+    },
+    {
+      title: "報帳",
+      color: "red",
+      items: [
+        { href: "/admin/expenses", label: "我的報帳", icon: "🧾", badge: myReturned },
+        ...(reviewer ? [{ href: "/admin/expenses/review", label: "報帳審核", icon: "✅", badge: toReview }] : []),
       ],
     },
     ...(staff.is_admin

@@ -2612,5 +2612,61 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .prose .faq-more { margin-top: 2px; }
 .faq-more a { font-weight: 700; }
 
+/* 後台：老師報帳（2026-12-17，migration 0037） */
+.exp-form { display: grid; gap: 10px; }
+.exp-form label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 2px 0; }
+.exp-form label.check input { margin-top: 4px; }
+.exp-receipt { display: grid; gap: 6px; }
+.exp-drop { border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: var(--paper); }
+.exp-drop input[type="file"] { border: 0; padding: 4px 0; background: transparent; }
+.exp-thumb { max-width: 220px; max-height: 260px; border-radius: 10px; border: 2px solid var(--line); object-fit: contain; background: #fff; }
+.exp-returned { background: var(--red-soft); border-left: 4px solid var(--red); border-radius: 8px; padding: 8px 12px; margin: 0; font-weight: 700; }
+.exp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.exp-stats div { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; display: grid; }
+.exp-stats small { color: var(--ink-soft); font-size: 13px; }
+.exp-stats b { font-size: 22px; }
+@media (max-width: 560px) { .exp-stats div { padding: 8px 10px; } .exp-stats small { font-size: 12px; } .exp-stats b { font-size: 17px; } }
+.exp-list { display: grid; gap: 8px; }
+.exp-item { border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.exp-item.returned { border-color: var(--red); }
+.exp-item.withdrawn { opacity: 0.6; }
+.exp-item summary { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; cursor: pointer; }
+.exp-item summary .tag { margin-left: auto; }
+.exp-date { font-size: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.exp-amt { font-size: 18px; font-variant-numeric: tabular-nums; }
+.exp-purpose { color: var(--ink-soft); font-size: 14px; flex-basis: 100%; }
+@media (min-width: 760px) { .exp-purpose { flex-basis: auto; } }
+.exp-body { margin-top: 10px; display: grid; gap: 8px; }
+.exp-body > p { margin: 0; }
+.exp-timeline { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-soft); }
+.exp-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.exp-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-weight: 700; text-decoration: none; color: var(--ink); min-height: 44px; }
+.exp-tabs a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.exp-count { background: var(--red-deep, #b3261e); color: #fff; border-radius: 999px; font-size: 12px; padding: 0 7px; line-height: 20px; }
+.exp-cards { display: grid; gap: 10px; }
+.exp-card { border: 2px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 10px; background: #fff; }
+.exp-card-main { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; }
+.exp-card-main p { margin: 0 0 4px; }
+.exp-card-img { width: 96px; height: 120px; border-radius: 10px; border: 2px solid var(--line); overflow: hidden; display: grid; place-items: center; background: var(--paper); font-size: 13px; color: var(--ink-soft); text-decoration: none; }
+.exp-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.exp-card-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.exp-card-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.exp-return summary { list-style: none; cursor: pointer; }
+.exp-return summary::-webkit-details-marker { display: none; }
+.exp-return[open] form { margin-top: 8px; display: grid; gap: 8px; min-width: min(360px, 80vw); }
+.exp-group { border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px 12px; margin: 0 0 12px; display: grid; gap: 8px; }
+.exp-group legend { font-weight: 700; padding: 0 6px; }
+.exp-card-pick { grid-template-columns: 32px 1fr; align-items: start; }
+.exp-pick input { width: 22px; height: 22px; margin-top: 4px; }
+.exp-pay-bar { position: sticky; bottom: 0; background: #fff; border-top: 2px solid var(--line); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.exp-pay-bar label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.exp-pay-bar input { font: inherit; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; }
+.exp-inline { display: flex !important; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.exp-inline input { flex: 1; min-width: 160px; }
+.exp-month { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+.exp-month-form { display: flex; gap: 8px; align-items: flex-end; }
+.exp-month-form label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+.exp-month-form input { font: inherit; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; }
+
 /* 標題層級修正（2026-12-15）：卡片內標題由 h3 改為 h2 後，維持原本的 20px 大小 */
 .card > h2, .bar-yellow > h2 { font-size: 20px; }

@@ -8,7 +8,7 @@ export const metadata = { title: "老師" };
 
 type T = {
   id: string; name: string; nickname: string | null; email: string | null; phone: string | null;
-  is_admin: boolean; active: boolean; auth_user_id: string | null;
+  is_admin: boolean; is_office?: boolean; active: boolean; auth_user_id: string | null;
   cards: { uid: string; revoked_at: string | null }[];
 };
 type Shift = { teacher_id: string; check_in_at: string; check_out_at: string | null };
@@ -18,7 +18,10 @@ export default async function TeachersPage() {
   const since = taipeiDay().start;
   const weekAgo = new Date(new Date(since).getTime() - 6 * 86400000).toISOString();
   const [teachers, shifts] = await Promise.all([
-    sbGet<T[]>("teachers?order=active.desc,name&select=id,name,nickname,email,phone,is_admin,active,auth_user_id,cards(uid,revoked_at)"),
+    // is_office（行政）是 0037 新增的欄位；還沒執行時改用舊欄位
+    sbGet<T[]>("teachers?order=active.desc,name&select=id,name,nickname,email,phone,is_admin,is_office,active,auth_user_id,cards(uid,revoked_at)").catch(() =>
+      sbGet<T[]>("teachers?order=active.desc,name&select=id,name,nickname,email,phone,is_admin,active,auth_user_id,cards(uid,revoked_at)"),
+    ),
     sbGet<Shift[]>(`teacher_attendance?check_in_at=gte.${weekAgo}&order=check_in_at.desc&select=teacher_id,check_in_at,check_out_at`),
   ]);
   const hours = (id: string) =>
@@ -45,6 +48,12 @@ export default async function TeachersPage() {
                   <small>{t.auth_user_id ? "已登入過" : "尚未登入過"}・卡片 {t.cards.filter((c) => !c.revoked_at).length} 張</small>
                 </div>
                 <label className="adm-check"><input type="checkbox" name="is_admin" defaultChecked={t.is_admin} disabled={t.id === me.id} /> 管理員</label>
+                {t.is_office !== undefined && (
+                  <label className="adm-check">
+                    <input type="hidden" name="has_office" value="1" />
+                    <input type="checkbox" name="is_office" defaultChecked={t.is_office} /> 行政（可審核報帳）
+                  </label>
+                )}
                 <label className="adm-check"><input type="checkbox" name="active" defaultChecked={t.active} disabled={t.id === me.id} /> 在職</label>
                 {t.id === me.id && <><input type="hidden" name="is_admin" value="on" /><input type="hidden" name="active" value="on" /></>}
                 <div className="adm-wide adm-btns">
