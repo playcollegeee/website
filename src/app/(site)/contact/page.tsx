@@ -35,7 +35,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           </p>
           <p>已經決定要上課了？<a href="/enroll">直接線上報名 →</a></p>
           <div className="card bar-yellow" style={{ marginTop: 24 }}>
-            <h3>其他聯絡方式</h3>
+            <h2>其他聯絡方式</h2>
             <p>
               Email：<a href={`mailto:${site.email}`}>{site.email}</a>
             </p>
