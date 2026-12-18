@@ -38,6 +38,8 @@ export type Theme = {
 
 export type ThemePhoto = { id: string; theme_id: string; url: string; storage_path: string | null; width: number; height: number; sort: number };
 
+// 報名方案：seats＝報一次佔幾個名額（後台顯示「報一次佔 N 人／組」）；
+// returning_only＝限舊生，只給參加過玩學院活動的孩子選（報名時系統會核對報名紀錄）
 export type Price = { key: string; label: string; amount: number; seats: number; returning_only?: boolean };
 export type Question = { key: string; label: string; type: "text" | "choice"; options?: string[]; required?: boolean };
 
