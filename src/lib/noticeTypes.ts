@@ -47,14 +47,14 @@ export const autoNoticeText = (r: OpenRunSummary) => `報名中｜${r.title} ${r
 
 // 冬夏令營模式的公告文字：手機只顯示一行，重點放前面
 export const campNoticeText = (c: CampPromo) =>
-  `${c.title}報名中｜${c.count > 1 ? `${c.count} 梯任選，` : ""}${c.early ? `早鳥 ${c.early} 前` : `${c.firstDate.replace(/（.）$/, "")} 開始`}`;
+  `${c.title}｜${c.early ? `早鳥 ${c.early} 前` : `${c.firstDate.replace(/（.）$/, "")} 開始`}${c.count > 1 ? `・${c.count} 梯任選` : "報名中"}`;
 
 export const campNoticeCta = (c: CampPromo) => (c.title.includes("夏") ? "看夏令營" : "看冬令營");
 
 // 冬夏令營宣傳小卡（關掉後記在瀏覽器，換季才會再出現）
 export const campNewsItem = (c: CampPromo): OpenRunSummary => ({
   runId: `camp:${c.slug}`,
-  title: c.count > 1 ? `${c.title}｜${c.count} 梯主題任選` : c.title,
+  title: c.count > 1 ? `${c.title}｜${c.count} 梯任選` : c.title,
   date: c.early ? `早鳥 ${c.early} 前` : `${c.firstDate} 開始`,
   time: "",
   area: "",
