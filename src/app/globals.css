@@ -13,7 +13,7 @@
   --paper: #fffdf7;
   --line: #ece7da;
   --radius: 20px;
-  --shadow: 0 6px 0 rgba(0, 0, 0, 0.06);
+  /* 2026-12-18：不需浮起的卡片不用灰色投影，改靠邊框區分；彈出視窗、選單等真的浮起的元素才用投影 */
   --max: 1120px;
 }
 
@@ -115,7 +115,6 @@ h3 { font-size: 20px; }
 
 .card {
   background: #fff; border: 2px solid var(--line); border-radius: var(--radius); padding: 24px;
-  box-shadow: var(--shadow);
 }
 .card .card-img { margin: -8px -8px 16px; border-radius: 14px; background: var(--paper); }
 .card p { margin: 0 0 8px; color: var(--ink-soft); }
@@ -193,7 +192,7 @@ h3 { font-size: 20px; }
 .stats-band { padding: 0 0 72px; margin-top: -24px; }
 .stats {
   display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border: 2px solid var(--line);
-  border-radius: var(--radius); box-shadow: var(--shadow);
+  border-radius: var(--radius);
 }
 .stat { padding: 24px; text-align: center; }
 .stat + .stat { border-left: 2px solid var(--line); }
@@ -217,7 +216,7 @@ h3 { font-size: 20px; }
 
 /* ---------- 主打課程 ---------- */
 .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-.featured-img { background: #fff; border-radius: var(--radius); padding: 24px; border: 2px solid var(--line); box-shadow: var(--shadow); }
+.featured-img { background: #fff; border-radius: var(--radius); padding: 24px; border: 2px solid var(--line); }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 0; }
 .facts div { background: #fff; border-radius: 14px; padding: 12px; border: 2px solid var(--line); }
 .facts dt { font-size: 13px; color: var(--ink-soft); }
@@ -304,7 +303,7 @@ h3 { font-size: 20px; }
 .card .card-img { overflow: hidden; aspect-ratio: 4 / 3; }
 .featured-img { padding: 0; overflow: hidden; }
 .photo-wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.photo-item { margin: 0; position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 3; border: 3px solid #fff; box-shadow: var(--shadow); }
+.photo-item { margin: 0; position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 4 / 3; border: 3px solid #fff; outline: 1px solid var(--line); }
 .photo-item:nth-child(3n + 2) { transform: rotate(-1.2deg); }
 .photo-item:nth-child(3n) { transform: rotate(1deg); }
 .photo-item img { width: 100%; height: 100%; object-fit: cover; }
@@ -730,7 +729,7 @@ button[data-pending]::after { content: " …"; }
 .ac-svg { width: 100%; max-width: 360px; display: block; margin: 0 auto; }
 .ac-toast { min-height: 34px; text-align: center; font-weight: 800; margin-top: 8px; }
 .ac-toast span { display: inline-block; background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 14px; }
-.ac-panel { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+.ac-panel { background: #fff; border: 2px solid var(--line); border-radius: 24px; padding: 22px; }
 .ac-field { border: 0; padding: 0; margin: 0 0 20px; }
 .ac-field legend { font-weight: 800; font-size: 18px; margin-bottom: 10px; }
 .ac-tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1180,7 +1179,7 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 .pln-filter a.on { background: #333; color: #fff; border-color: #333; }
 .pln-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .pln-card { display: grid; gap: 4px; padding: 14px; border: 1px solid #eee4cc; border-radius: 12px; background: #fff; text-decoration: none; color: inherit; }
-.pln-card:hover { border-color: var(--yellow); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.pln-card:hover { border-color: var(--yellow); }
 .pln-card .pln-badge { justify-self: start; margin-left: 0; }
 .pln-card strong { font-size: 1.05rem; }
 .pln-card small { color: var(--ink-soft); }
@@ -1820,7 +1819,7 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .cp-facts li { display: inline-flex; gap: 6px; align-items: center; background: #fff; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px; }
 /* 首屏照片（2026-11-30 改直式 4:5）：容器固定比例，照片用百分比排，大小隨畫面縮放 */
 .cp-hero-pics { position: relative; aspect-ratio: 10 / 9; max-width: 560px; width: 100%; justify-self: center; }
-.cp-pic { position: absolute; width: 44%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14); background: #fff; }
+.cp-pic { position: absolute; width: 44%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; border: 6px solid #fff; outline: 1px solid var(--line); background: #fff; }
 .cp-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cp-pic-0 { left: 4%; top: 6%; transform: rotate(-5deg); z-index: 2; outline: 4px solid var(--blue); }
 .cp-pic-1 { right: 3%; top: 0; transform: rotate(6deg); width: 38%; outline: 4px solid var(--red); }
@@ -2364,7 +2363,6 @@ html.intro-on .intro { display: grid; place-items: center; position: fixed; inse
 .ser-nav .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
 /* 主打入門自己一個區塊（不在系列滑動裡），系列卡大小一致 */
 .ser-feat-sec { padding-top: 32px; padding-bottom: 32px; }
-.ser-feat { box-shadow: var(--shadow); }
 .ser-feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; border-color: var(--yellow); border-width: 3px; }
 .ser-feat-cover { margin: -8px 0 -8px -8px; }
 .ser-feat-cover { display: grid; place-items: center; }
@@ -2674,7 +2672,7 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 /* 後台 App（PWA，2026-12-18）：加到主畫面說明卡、登入頁「保持登入」 */
 .adm-app { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
 .adm-app h2 { margin: 0 0 4px; }
-.adm-app-icon { flex: none; border-radius: 14px; box-shadow: 0 2px 8px rgba(38, 30, 22, 0.15); }
+.adm-app-icon { flex: none; border-radius: 14px; border: 1px solid var(--line); }
 .adm-app-body { min-width: 0; }
 .adm-app-body .btn-row { margin-top: 12px; }
 .adm-app-steps { margin: 10px 0 0; padding-left: 1.3em; line-height: 1.8; font-size: 15px; }
