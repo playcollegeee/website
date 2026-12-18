@@ -27,7 +27,8 @@ export async function getSettings(): Promise<Record<string, string>> {
 
 export async function slotsWithUsage(runIds: string[]): Promise<SlotWithUsage[]> {
   if (runIds.length === 0) return [];
-  const slots = await sbGet<Slot[]>(`activity_slots?run_id=in.(${runIds.join(",")})&select=*&order=sort,first_start`);
+  // 場次一律依上課日期排序（2026-12-18 使用者要求：主題頁、首頁卡片、後台都從早到晚列）
+  const slots = await sbGet<Slot[]>(`activity_slots?run_id=in.(${runIds.join(",")})&select=*&order=first_start.asc.nullslast,sort`);
   if (slots.length === 0) return [];
   const usage = await sbGet<SlotUsage[]>(`activity_slot_usage?slot_id=in.(${slots.map((s) => s.id).join(",")})&select=*`);
   const u = new Map(usage.map((x) => [x.slot_id, x]));
