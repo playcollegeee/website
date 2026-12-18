@@ -19,6 +19,7 @@ import PlanHeader from "./PlanHeader";
 import Meetings, { type Meeting } from "./Meetings";
 import { sttConfigured } from "@/lib/stt";
 import AutoRefresh from "../AutoRefresh";
+import { loadSeries } from "@/lib/planSeries";
 
 
 type T = { id: string; name: string; nickname: string | null };
@@ -54,6 +55,7 @@ export default async function PlanView({ id }: { id: string }) {
   ]);
   const plan = plans[0];
   if (!plan) notFound();
+  const series = await loadSeries(plan.id, plan.kind);
   // 匿名點子：伺服器端先拿掉作者，只告訴本人「這是你的」
   const ideasSafe = ideas?.map((x) => (x.anonymous ? { ...x, author: null, author_id: x.author_id === staff.id ? staff.id : null } : x)) ?? null;
   const meetingIds = (meetings ?? []).map((m) => m.id);
@@ -96,9 +98,15 @@ export default async function PlanView({ id }: { id: string }) {
       {office ? (
         <p className="hint">不屬於課程規劃的會議都在這裡：店面、招生行政、老師排班……。安排會議後進入會議室，一樣有議程、白板、錄音整理；待辦、決議、參考檔案都集中在右邊。</p>
       ) : <>
+      {plan.kind === "month" ? (
+        <p className={plan.theme ? "pln-theme big" : "pln-theme big none"}>
+          {plan.theme ? <>主題：<strong>{plan.theme}</strong></> : "主題還沒決定（討論完後在下方「積木故事屋」「樂高動滋動」各自填寫）"}
+        </p>
+      ) : (
       <p className={plan.theme ? "pln-theme big" : "pln-theme big none"}>
         {plan.theme ? <>主題：<strong>{plan.theme}</strong></> : "主題還沒決定（討論完後按「編輯名稱、主題與日期」填寫）"}
       </p>
+      )}
       <p className="pln-meta">
         📅 {fmtRange(plan.start_date, plan.end_date)}　👤 負責：{planOwners(plan).length ? namesOf(planOwners(plan), teachers, plan.owner) : "未指定"}
       </p>
@@ -110,7 +118,7 @@ export default async function PlanView({ id }: { id: string }) {
         <div className="pln-main">
           {!office && <>
           <h2 className="pln-zone">📅 時程安排</h2>
-          <PlanSchedule plan={plan} items={items} comments={comments} teachers={teachers} lessons={lessonOpts}
+          <PlanSchedule plan={plan} items={items} comments={comments} teachers={teachers} lessons={lessonOpts} series={series}
             me={staff.id} isAdmin={staff.is_admin} editable={editable} />
           </>}
           {meetings !== null && (

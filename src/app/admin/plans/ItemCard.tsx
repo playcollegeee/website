@@ -16,7 +16,7 @@ export type LessonOpt = { id: string; title: string; major: string | null };
 // 規劃內容的一項（主修某一堂、走讀／工作坊／故事屋／動滋動一場、營隊某天上午或下午）
 // 可修改規劃的人、或這一項的負責老師可以編輯；每一項都可以留言討論
 export default function ItemCard({
-  planId, section, seq, day, slot, label, item, isNew, canEditPlan, me, isAdmin, lessons, teachers, comments,
+  planId, section, seq, day, slot, label, item, isNew, canEditPlan, me, isAdmin, lessons, teachers, comments, badge,
 }: {
   planId: string;
   section: string;
@@ -32,6 +32,7 @@ export default function ItemCard({
   lessons: LessonOpt[];
   teachers: T[];
   comments: PlanComment[];
+  badge?: string; // 例：月份主題「✓ 已在報名」
 }) {
   const sec = SECTIONS[section];
   const blank = { day: day ?? "", title: "", lessonId: "", teacherIds: [] as string[], notes: "" };
@@ -112,6 +113,7 @@ export default function ItemCard({
       <div className="pln-item-head">
         {label && <span className="pln-item-label">{label}</span>}
         {item?.day && section !== "camp" && <span className="pln-item-label">{fmtDay(item.day)}</span>}
+        {badge && <span className="pln-item-badge">{badge}</span>}
         <div className="pln-item-main">
           {editing ? null : empty ? (
             <span className="muted">{canEdit ? "尚未安排" : "—"}</span>

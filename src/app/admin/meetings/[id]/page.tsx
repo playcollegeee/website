@@ -14,6 +14,7 @@ import Discussion from "../../plans/Discussion";
 import IdeaBoard from "../../plans/IdeaBoard";
 import MeetingAfter from "../../plans/MeetingAfter";
 import PlanSchedule from "../../plans/PlanSchedule";
+import { loadSeries } from "@/lib/planSeries";
 import Tasks from "../../plans/Tasks";
 import { meetingStatus, type Meeting } from "@/lib/meetingTypes";
 import { type LessonOpt } from "../../plans/ItemCard";
@@ -70,6 +71,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
     pid ? sbGet<PlanRef[]>(`plan_refs?meeting_id=eq.${id}&select=*,author:teachers!plan_refs_created_by_fkey(${PERSON})&order=created_at`).catch(() => null) : Promise.resolve(null),
   ]);
   const plan = plans[0] ?? null;
+  const series = plan ? await loadSeries(plan.id, plan.kind) : [];
   const editable = plan ? canEditPlan(plan, staff) : staff.is_admin;
   // 標決議：行政會議所有老師都可以（2026-12-10）
   const decide = plan ? canDecidePlan(plan, staff) : staff.is_admin;
@@ -110,7 +112,7 @@ export default async function MeetingRoom({ params }: { params: Promise<{ id: st
           {plan && !office && (
             <details className="adm-panel room-sec room-schedule">
               <summary><h2>📅 時程安排 <small>和規劃頁同步，點開可以直接排課</small></h2></summary>
-              <PlanSchedule plan={plan} items={items} comments={comments} teachers={teachers} lessons={lessonOpts}
+              <PlanSchedule plan={plan} items={items} comments={comments} teachers={teachers} lessons={lessonOpts} series={series}
                 me={staff.id} isAdmin={staff.is_admin} editable={editable} />
             </details>
           )}
