@@ -9,6 +9,8 @@ import RichTextarea from "../../RichTextarea";
 // 後台：開課設定（標題、參加方式、價格方案、自訂題目、退費辦法）
 export default function RunEditor({ run, defaultRefund, save }: { run: Run; defaultRefund: string; save: (fd: FormData) => Promise<EvResult> }) {
   const [prices, setPrices] = useState<Price[]>(run.prices?.length ? run.prices : [{ key: "p1", label: "單人", amount: 0, seats: 1 }]);
+  // 名額單位（人／組）：報名方案的「報一次佔幾人／組」跟著這個選項顯示
+  const [unit, setUnit] = useState<keyof typeof UNIT_LABEL>(run.unit);
   const [questions, setQuestions] = useState<Question[]>(run.questions ?? []);
   const [img, setImg] = useState<{ blob: Blob; width: number; height: number; url: string } | null>(null);
   const [msg, setMsg] = useState<EvResult | null>(null);
@@ -55,7 +57,7 @@ export default function RunEditor({ run, defaultRefund, save }: { run: Run; defa
         </label>
         <label>
           名額算
-          <select name="unit" defaultValue={run.unit}>
+          <select name="unit" value={unit} onChange={(e) => setUnit(e.target.value as keyof typeof UNIT_LABEL)}>
             {Object.entries(UNIT_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
@@ -91,14 +93,17 @@ export default function RunEditor({ run, defaultRefund, save }: { run: Run; defa
       </div>
 
       <h3 className="ev-h">報名方案</h3>
-      <p className="hint">「含名額」是一份方案佔幾個名額，例如兩人同行填 2。舊生方案會在報名時提醒老師核對。</p>
+      {/* 每個方案的兩個設定：
+          「報一次佔幾人／組」（存在 seats）＝家長選這個方案報名一次，會從場次名額扣掉幾位，一般填 1、兩人同行填 2
+          「限舊生」（存在 returning_only）＝只給參加過玩學院活動的孩子選；報名頁會加註，系統查不到報名紀錄時名單會標「舊生待核對」，價格也不會放進 Google 搜尋結果 */}
+      <p className="hint">報一次佔幾個名額：一般填 1，兩人同行填 2。勾「限舊生」＝只給參加過的孩子選，報名時系統會幫您核對。</p>
       <div className="ev-rows">
         {prices.map((p, i) => (
           <div key={p.key} className="ev-row">
             <input aria-label="方案名稱" value={p.label} placeholder="例：兩人同行" maxLength={40} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
             <label className="ev-inline">$<input aria-label="金額" type="number" min={0} value={p.amount || ""} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, amount: Number(e.target.value) } : x)))} /></label>
-            <label className="ev-inline">含名額<input aria-label="含名額" type="number" min={1} max={20} value={p.seats} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, seats: Number(e.target.value) } : x)))} /></label>
-            <label className="adm-check"><input type="checkbox" checked={!!p.returning_only} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, returning_only: e.target.checked } : x)))} />舊生</label>
+            <label className="ev-inline">報一次佔<input aria-label={`報一次佔幾${UNIT_LABEL[unit]}`} type="number" min={1} max={20} value={p.seats} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, seats: Number(e.target.value) } : x)))} />{UNIT_LABEL[unit]}</label>
+            <label className="adm-check"><input type="checkbox" checked={!!p.returning_only} onChange={(e) => setPrices(prices.map((x, j) => (j === i ? { ...x, returning_only: e.target.checked } : x)))} />限舊生</label>
             <button type="button" className="adm-link danger" onClick={() => setPrices(prices.filter((_, j) => j !== i))} disabled={prices.length <= 1}>移除</button>
           </div>
         ))}
