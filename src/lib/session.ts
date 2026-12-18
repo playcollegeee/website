@@ -4,6 +4,9 @@
 
 export const STAFF_COOKIE = "pc_staff";
 export const STAFF_MAX_AGE = 60 * 60 * 12; // 12 小時後要重新登入
+// 勾「在這台裝置保持登入」（手機主畫面 App 預設勾選，2026-12-18）：30 天。
+// 老師被停用時 requireStaff() 每次都回資料庫確認，所以仍會立刻失效。
+export const STAFF_MAX_AGE_REMEMBER = 60 * 60 * 24 * 30;
 
 export type StaffToken = { t: string; a: boolean; exp: number }; // 老師 id、是否管理員、到期時間（秒）
 

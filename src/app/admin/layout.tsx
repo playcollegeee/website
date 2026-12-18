@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { appMetadata, appViewport } from "@/lib/pwa";
+import AppServiceWorker from "./AppServiceWorker";
 import { canReviewExpenses, requireStaff } from "@/lib/staff";
 import { sbFetch } from "@/lib/supabase";
 import { logout } from "../login/actions";
@@ -9,7 +11,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { default: "後台", template: "%s｜玩學院後台" },
   robots: { index: false, follow: false },
+  // 可以「加到手機主畫面」當 App 用（PWA，2026-12-18）
+  ...appMetadata,
 };
+export const viewport: Viewport = appViewport;
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff();
@@ -141,6 +146,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       />
       <main id="main" className="adm-main">{children}</main>
       <PendingFeedback />
+      <AppServiceWorker />
     </div>
   );
 }

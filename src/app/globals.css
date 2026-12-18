@@ -2670,3 +2670,18 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 
 /* 標題層級修正（2026-12-15）：卡片內標題由 h3 改為 h2 後，維持原本的 20px 大小 */
 .card > h2, .bar-yellow > h2 { font-size: 20px; }
+
+/* 後台 App（PWA，2026-12-18）：加到主畫面說明卡、登入頁「保持登入」 */
+.adm-app { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+.adm-app h2 { margin: 0 0 4px; }
+.adm-app-icon { flex: none; border-radius: 14px; box-shadow: 0 2px 8px rgba(38, 30, 22, 0.15); }
+.adm-app-body { min-width: 0; }
+.adm-app-body .btn-row { margin-top: 12px; }
+.adm-app-steps { margin: 10px 0 0; padding-left: 1.3em; line-height: 1.8; font-size: 15px; }
+.lg-remember { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; line-height: 1.5; }
+.lg-remember input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--blue); }
+.lg-remember small { display: block; color: var(--ink-soft); font-size: 12px; }
+@media (max-width: 520px) { .adm-app-icon { width: 44px; height: 44px; border-radius: 11px; } .adm-app { gap: 12px; } }
+.adm-app-emoji { flex: none; font-size: 34px; line-height: 1; width: 56px; text-align: center; }
+.adm-push { margin-top: 20px; }
+@media (max-width: 520px) { .adm-app-emoji { width: 44px; font-size: 28px; } }

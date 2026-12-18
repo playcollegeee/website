@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   // 安全標頭：避免網站被嵌入別人的頁面、限制可載入的資源與瀏覽器權限
   async headers() {
     return [
+      // 後台 App 的 service worker：每次都檢查有沒有新版
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       {
         source: "/(.*)",
         headers: [

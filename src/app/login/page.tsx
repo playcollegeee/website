@@ -1,11 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { appMetadata, appViewport } from "@/lib/pwa";
+import AppServiceWorker from "../admin/AppServiceWorker";
 import Link from "next/link";
 import { getStaff } from "@/lib/staff";
 import LoginForm from "./LoginForm";
 import LogoFloat from "./LogoFloat";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "老師登入", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "老師登入", robots: { index: false, follow: false }, ...appMetadata };
+export const viewport: Viewport = appViewport;
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
@@ -16,6 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="login">
       <LogoFloat />
+      <AppServiceWorker />
       <div className="login-card">
         <Link href="/" className="login-brand">
           <img src="/brand/logo-icon.png" alt="" width={44} height={44} />
