@@ -98,15 +98,17 @@ export async function updatePlan(input: {
 }): Promise<Result> {
   try {
     const staff = await requireStaff();
-    await mustEdit(input.id, staff);
+    const cur = await mustEdit(input.id, staff);
     const title = text(input.title, 80);
     if (!title) return { ok: false, message: "請填寫名稱" };
     const start = isDate(input.start) ? input.start : null;
     const end = isDate(input.end) ? input.end : null;
     if (start && end && end < start) return { ok: false, message: "結束日期不能早於開始日期" };
     const patch = {
-      title, theme: text(input.theme, 80) || null, start_date: start, end_date: end, summary: text(input.summary, 3000) || null,
+      title, start_date: start, end_date: end, summary: text(input.summary, 3000) || null,
       owner_ids: await teachersOk(input.ownerIds), updated_by: staff.id, updated_at: new Date().toISOString(),
+      // 月份主題的主題由兩個系列自動組成（seriesActions.ts），這裡不覆蓋
+      ...(cur.kind === "month" ? {} : { theme: text(input.theme, 80) || null }),
     };
     await sbPatch(`plans?id=eq.${input.id}`, patch);
     await audit(actorOf(staff), "plan.update", `plans:${input.id}`, { title });
@@ -512,12 +514,14 @@ export async function setIdeaStatus(id: string, status: "open" | "adopted" | "dr
     await mustEdit(i.plan_id, staff);
     if (!["open", "adopted", "dropped"].includes(status)) return { ok: false, message: "狀態不正確" };
     await sbPatch(`plan_ideas?id=eq.${i.id}`, { status, updated_at: new Date().toISOString() });
-    if (status === "adopted" && i.kind === "theme") {
+    // 月份主題的主題分成積木故事屋、樂高動滋動兩個（0039），採用時不直接覆蓋，請老師在各系列填
+    const month = (await loadPlan(i.plan_id)).kind === "month";
+    if (status === "adopted" && i.kind === "theme" && !month) {
       await sbPatch(`plans?id=eq.${i.plan_id}`, { theme: i.title.slice(0, 80), updated_by: staff.id, updated_at: new Date().toISOString() });
     }
     await audit(actorOf(staff), `plan.idea_${status}`, `plan_ideas:${i.id}`, { theme: status === "adopted" && i.kind === "theme" });
     refresh(i.plan_id);
-    return { ok: true, message: status === "adopted" ? (i.kind === "theme" ? `已採用，主題設為「${i.title}」` : "已採用") : status === "dropped" ? "已標為不採用" : "已重新開放投票" };
+    return { ok: true, message: status === "adopted" ? (i.kind === "theme" ? (month ? "已採用，請在積木故事屋或樂高動滋動填入主題" : `已採用，主題設為「${i.title}」`) : "已採用") : status === "dropped" ? "已標為不採用" : "已重新開放投票" };
   } catch (e) {
     return fail(e);
   }

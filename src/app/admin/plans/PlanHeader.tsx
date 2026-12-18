@@ -33,7 +33,7 @@ export default function PlanHeader({ plan, canEdit, isAdmin, teachers }: { plan:
           </button>
         ))}
       </div>
-      {canEdit && !editing && <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>編輯名稱、主題與日期</button>}
+      {canEdit && !editing && <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>{plan.kind === "month" ? "編輯名稱與月份" : "編輯名稱、主題與日期"}</button>}
       {isAdmin && (
         <ConfirmButton label="刪除規劃" disabled={busy}
           message={`確定刪除「${plan.title}」？規劃內容、留言、待辦都會一起刪除，無法復原。`}
@@ -42,8 +42,9 @@ export default function PlanHeader({ plan, canEdit, isAdmin, teachers }: { plan:
       {editing && (
         <div className="adm-panel pln-info-edit">
           <div className="adm-grid">
-            <div className="field adm-wide"><label htmlFor="p-theme">主題 <small>討論完後填寫</small></label>
-              <input id="p-theme" value={f.theme} onChange={set("theme")} maxLength={80} placeholder="例：恐龍探險隊" /></div>
+            {/* 月份主題的主題在下方「積木故事屋」「樂高動滋動」各自填（0039） */}
+            {plan.kind !== "month" && <div className="field adm-wide"><label htmlFor="p-theme">主題 <small>討論完後填寫</small></label>
+              <input id="p-theme" value={f.theme} onChange={set("theme")} maxLength={80} placeholder="例：恐龍探險隊" /></div>}
             <div className="field"><label htmlFor="p-title">名稱</label><input id="p-title" value={f.title} onChange={set("title")} maxLength={80} /></div>
             {plan.kind === "month" ? (
               <div className="field"><label htmlFor="p-month">月份</label>

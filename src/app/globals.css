@@ -1211,6 +1211,15 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 .pln-theme { font-size: .9rem; color: #2f7a6b; }
 .pln-theme.none { color: #b08a2e; }
 .pln-theme.big { font-size: 1.05rem; margin: -4px 0 6px; }
+/* 月份主題：積木故事屋／樂高動滋動各自的主題與活動報名（0039） */
+.pln-series { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #f4faf8; display: grid; gap: 8px; }
+.pln-series-theme .pln-theme { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.pln-series-theme .pln-notes { margin: 4px 0 0; }
+.pln-series-signup { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .9rem; }
+.pln-run-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: .78rem; font-weight: 700; background: #eee; color: #555; }
+.pln-run-badge.draft { background: #fff1c2; color: #7a5b00; }
+.pln-run-badge.open { background: #d8f1ea; color: #1f6b5c; }
+.pln-item-badge { flex: none; align-self: flex-start; padding: 1px 8px; border-radius: 99px; font-size: .75rem; font-weight: 700; background: #d8f1ea; color: #1f6b5c; margin-top: 2px; }
 .pln-preview { background: #fffaf0; border-radius: 8px; padding: 8px 12px; }
 
 /* 頁面上的確認（ConfirmButton） */

@@ -1,16 +1,18 @@
 import {
   CAMP_SLOTS, LIST_SECTIONS, MAJOR_LESSONS, MAJOR_SECTIONS, SECTIONS, campDays, fmtDay,
-  type Plan, type PlanComment, type PlanItem,
+  type Plan, type PlanComment, type PlanItem, type PlanSeries,
 } from "@/lib/plans";
 import ItemCard, { type LessonOpt } from "./ItemCard";
+import SeriesHead from "./SeriesHead";
 
 type T = { id: string; name: string; nickname: string | null };
 
 // 時程安排（主修 12 堂、走讀／工作坊、故事屋／動滋動、營隊每天上下午）：規劃頁與會議室共用，改的是同一份資料
 export default function PlanSchedule({
-  plan, items, comments, teachers, lessons, me, isAdmin, editable,
+  plan, items, comments, teachers, lessons, me, isAdmin, editable, series = [],
 }: {
   plan: Plan; items: PlanItem[]; comments: PlanComment[]; teachers: T[]; lessons: LessonOpt[]; me: string; isAdmin: boolean; editable: boolean;
+  series?: PlanSeries[]; // 月份主題：積木故事屋、樂高動滋動各自的主題與報名（0039）
 }) {
   const cOf = (itemId: string) => comments.filter((c) => c.item_id === itemId);
   const common = { planId: plan.id, canEditPlan: editable, me, isAdmin, lessons, teachers };
@@ -31,8 +33,14 @@ export default function PlanSchedule({
             return (
               <section key={sec} className="adm-panel pln-sec">
                 <h2>{SECTIONS[sec].label} <small>{list.length} 場</small></h2>
+                {plan.kind === "month" && (() => {
+                  const row = series.find((x) => x.section === sec) ?? null;
+                  return <SeriesHead key={sec} planId={plan.id} section={sec} label={SECTIONS[sec].label}
+                    row={row} canEdit={editable} isAdmin={isAdmin} dated={list.filter((x) => x.day).length} />;
+                })()}
                 {list.length === 0 && <p className="muted">還沒有安排。</p>}
-                {list.map((it) => <ItemCard key={`${it.id}-${it.updated_at}`} {...common} section={sec} item={it} comments={cOf(it.id)} />)}
+                {list.map((it) => <ItemCard key={`${it.id}-${it.updated_at}`} {...common} section={sec} item={it} comments={cOf(it.id)}
+                  badge={plan.kind === "month" && it.slot_id ? "✓ 已在報名" : undefined} />)}
                 <ItemCard {...common} section={sec} isNew comments={[]} />
               </section>
             );

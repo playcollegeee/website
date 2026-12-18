@@ -1,7 +1,7 @@
 // 課程規劃（migration 0012）共用常數與型別
 export const PLAN_KINDS = [
   { value: "season", label: "季主題", icon: "🍂", hint: "一期一個主題；主修 12 堂、走讀課程、工作坊都圍繞主題" },
-  { value: "month", label: "月份主題", icon: "📆", hint: "積木故事屋、樂高動滋動，每場的主題就是該月主題" },
+  { value: "month", label: "月份主題", icon: "📆", hint: "積木故事屋、樂高動滋動各自一個主題，排好場次可一鍵帶入活動報名" },
   { value: "camp", label: "冬夏令營", icon: "🏕️", hint: "分週排每天上午、下午的課程、流程與材料" },
 ] as const;
 export type PlanKind = (typeof PLAN_KINDS)[number]["value"];
@@ -61,6 +61,7 @@ export type Plan = {
 export type PlanItem = {
   id: string; plan_id: string; section: string; seq: number; day: string | null; slot: string | null; title: string | null;
   lesson_id: string | null; teacher_id: string | null; teacher_ids?: string[] | null; notes: string | null; updated_at: string;
+  slot_id?: string | null; // 月份主題：已帶入活動報名的場次（0039）
   lesson?: { id: string; title: string } | null;
   teacher?: Person;
 };
@@ -152,3 +153,23 @@ export type AgendaItem = {
   id: string; meeting_id: string; seq: number; title: string; owner_id: string | null; owner_ids?: string[] | null; minutes: number | null;
   notes: string | null; result: string | null; created_by: string | null; owner?: Person;
 };
+
+// 月份主題的兩個系列（migration 0039，2026-12-18 使用者決定主題分開、可自動帶入活動報名）
+//   series：活動報名裡對應的系列名稱（activities.title，比對時忽略空格）
+export const MONTH_SERIES = [
+  { section: "story", label: "積木故事屋", series: "積木故事屋", icon: "📖" },
+  { section: "move", label: "樂高動滋動", series: "樂高動滋動", icon: "⚙️" },
+] as const;
+export type PlanSeries = {
+  plan_id: string; section: string; theme: string | null; summary: string | null; run_id: string | null;
+  run?: { id: string; title: string | null; status: string } | null;
+};
+// 開課標題：1月份主題【年貨採買出任務】
+export const monthRunTitle = (start: string | null, theme: string) =>
+  `${start ? Number(start.slice(5, 7)) : ""}月份主題【${theme}】`;
+// 規劃清單、會議 AI 用的主題摘要：「故事屋：A／動滋動：B」
+export const monthThemeText = (rows: { section: string; theme: string | null }[]) =>
+  MONTH_SERIES.map((s) => {
+    const t = rows.find((r) => r.section === s.section)?.theme;
+    return t ? `${s.label.slice(2)}：${t}` : "";
+  }).filter(Boolean).join("／").slice(0, 80) || null;
