@@ -5,7 +5,12 @@ import {
   NOTICE_CTA_MAX,
   NOTICE_HREF_MAX,
   NOTICE_TEXT_MAX,
+  NEWS_CAMP,
   autoNoticeText,
+  campNewsItem,
+  campNoticeCta,
+  campNoticeText,
+  type CampPromo,
   type NewsSetting,
   type NoticeMode,
   type NoticeSetting,
@@ -15,12 +20,13 @@ import { setNews, setNotice } from "./actions";
 
 const MODES: { v: NoticeMode; label: string; note: string }[] = [
   { v: "auto", label: "自動", note: "顯示最近一場報名中的活動，活動開放或結束時自動換；沒有報名中的活動時顯示「積木故事屋」的備用文字。" },
+  { v: "camp", label: "冬夏令營", note: "宣傳正在報名的整季營隊（幾梯任選、早鳥截止日），點了到營隊頁；早鳥過了文字會自動改。營隊都不在報名中時改回「自動」。" },
   { v: "custom", label: "自己寫", note: "自己填公告文字、按鈕文字與連結。" },
   { v: "off", label: "不顯示", note: "整條公告列拿掉。" },
 ];
 
 // 頂部公告列：模式、自己寫的內容、即時預覽
-export function NoticeEditor({ initial, runs, fallback }: { initial: NoticeSetting; runs: OpenRunSummary[]; fallback: string }) {
+export function NoticeEditor({ initial, runs, camp, fallback }: { initial: NoticeSetting; runs: OpenRunSummary[]; camp: CampPromo | null; fallback: string }) {
   const [n, setN] = useState<NoticeSetting>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, start] = useTransition();
@@ -34,7 +40,9 @@ export function NoticeEditor({ initial, runs, fallback }: { initial: NoticeSetti
       ? null
       : n.mode === "custom"
         ? { text: n.text || "（還沒填公告文字）", cta: n.cta || "看更多" }
-        : runs[0]
+        : n.mode === "camp" && camp
+          ? { text: campNoticeText(camp), cta: campNoticeCta(camp) }
+          : runs[0]
           ? { text: autoNoticeText(runs[0]), cta: "立即報名" }
           : { text: fallback, cta: "看活動" };
 
@@ -122,7 +130,7 @@ export function NoticeEditor({ initial, runs, fallback }: { initial: NoticeSetti
 }
 
 // 右下角最新消息小卡：開關＋放哪一場
-export function NewsEditor({ initial, runs }: { initial: NewsSetting; runs: OpenRunSummary[] }) {
+export function NewsEditor({ initial, runs, camp }: { initial: NewsSetting; runs: OpenRunSummary[]; camp: CampPromo | null }) {
   const [n, setN] = useState<NewsSetting>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, start] = useTransition();
@@ -136,7 +144,11 @@ export function NewsEditor({ initial, runs }: { initial: NewsSetting; runs: Open
       setMsg({ ok: r.ok, text: r.message });
     });
   };
-  const current = n.on ? runs.find((r) => r.runId === n.runId) ?? runs[0] : undefined;
+  const current = !n.on
+    ? undefined
+    : n.runId === NEWS_CAMP && camp
+      ? campNewsItem(camp)
+      : runs.find((r) => r.runId === n.runId) ?? runs[0];
   return (
     <div className="nt-edit">
       <div className="nt-save">
@@ -144,11 +156,12 @@ export function NewsEditor({ initial, runs }: { initial: NewsSetting; runs: Open
           <span className="flag-knob" aria-hidden="true" />
           {n.on ? "顯示中" : "已隱藏"}
         </button>
-        {n.on && runs.length > 1 && (
+        {n.on && (runs.length > 1 || camp) && (
           <label className="nt-pick">
             放哪一場
             <select value={n.runId ?? ""} disabled={busy} onChange={(e) => save({ ...n, runId: e.target.value || null })}>
               <option value="">自動（最近一場）</option>
+              {camp && <option value={NEWS_CAMP}>整季{camp.title}（連到營隊頁）</option>}
               {runs.map((r) => (
                 <option key={r.runId} value={r.runId}>
                   {r.title} {r.date}

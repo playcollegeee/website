@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { actorOf, requireStaff } from "@/lib/staff";
 import { audit, sbGet, sbInsert, sbPatch } from "@/lib/supabase";
-import { NOTICE_CTA_MAX, NOTICE_HREF_MAX, NOTICE_TEXT_MAX, validHref, type NewsSetting, type NoticeSetting } from "@/lib/noticeTypes";
+import { NOTICE_CTA_MAX, NOTICE_HREF_MAX, NOTICE_TEXT_MAX, validHref, NEWS_CAMP, type NewsSetting, type NoticeSetting } from "@/lib/noticeTypes";
 import { FLAG_INFO, HERO_CARDS_MAX, HERO_CARDS_MIN, SITE_FLAGS_TAG, clampHeroCards, type SiteFlags } from "@/lib/siteFlags";
 
 // 打開／關閉官網區塊（管理員）
@@ -42,7 +42,7 @@ async function saveSetting(key: string, value: object, staffId: string) {
 // 頂部公告列（管理員）
 export async function setNotice(n: NoticeSetting): Promise<{ ok: boolean; message: string }> {
   const staff = await requireStaff(true);
-  const mode = n.mode === "custom" || n.mode === "off" ? n.mode : "auto";
+  const mode = n.mode === "custom" || n.mode === "off" || n.mode === "camp" ? n.mode : "auto";
   const text = String(n.text ?? "").trim().slice(0, NOTICE_TEXT_MAX);
   const cta = String(n.cta ?? "").trim().slice(0, NOTICE_CTA_MAX);
   const href = String(n.href ?? "").trim().slice(0, NOTICE_HREF_MAX);
@@ -65,7 +65,7 @@ export async function setNotice(n: NoticeSetting): Promise<{ ok: boolean; messag
 // 右下角最新消息小卡（管理員）
 export async function setNews(n: NewsSetting): Promise<{ ok: boolean; message: string }> {
   const staff = await requireStaff(true);
-  const runId = n.runId && /^[0-9a-f-]{36}$/.test(n.runId) ? n.runId : null;
+  const runId = n.runId === NEWS_CAMP || (n.runId && /^[0-9a-f-]{36}$/.test(n.runId)) ? n.runId : null;
   try {
     await saveSetting("news", { on: !!n.on, runId }, staff.id);
   } catch {

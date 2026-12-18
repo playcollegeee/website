@@ -4,10 +4,16 @@ import { authHeaders, supabaseConfig } from "./supabase";
 import { SITE_FLAGS_TAG } from "./siteFlags";
 import { announcement } from "./content";
 import { fmtTimes, runTitle, type Run, type Slot, type Theme } from "./eventTypes";
+import { CAMP_TAG, fmtMd, todayTw } from "./campTypes";
 import {
   DEFAULT_NEWS,
   DEFAULT_NOTICE,
+  NEWS_CAMP,
   autoNoticeText,
+  campNewsItem,
+  campNoticeCta,
+  campNoticeText,
+  type CampPromo,
   type NewsSetting,
   type NoticeBar,
   type NoticeSetting,
@@ -96,19 +102,61 @@ export async function getOpenRunSummaries(): Promise<OpenRunSummary[]> {
   return out.sort((a, b) => a.sortKey.localeCompare(b.sortKey)).map(({ sortKey: _, ...r }) => r);
 }
 
+// 正在報名的冬夏令營（整季）：從報名中的營隊梯次找出最近開始的那一季；沒有就回 null
+export async function getCampPromo(runs?: OpenRunSummary[]): Promise<CampPromo | null> {
+  const list = (runs ?? (await getOpenRunSummaries())).filter((r) => r.href.startsWith("/camp/signup/"));
+  if (list.length === 0) return null;
+  type Row = {
+    run_id: string;
+    camp_seasons: { slug: string; title: string; status: string; early_until: string | null; cover_url: string | null; poster: { url: string } | null } | null;
+  };
+  const rows = await cachedGet<Row[]>(
+    `camp_programs?run_id=in.(${list.map((r) => r.runId).join(",")})&published=eq.true&select=run_id,camp_seasons(slug,title,status,early_until,cover_url,poster)`,
+    [OPEN_RUNS_TAG, CAMP_TAG],
+    300,
+  );
+  const seasonOf = new Map((rows ?? []).filter((r) => r.camp_seasons?.status === "published").map((r) => [r.run_id, r.camp_seasons!]));
+  // list 已依日期排序：第一個找得到季別的梯次就是最近的一季
+  const first = list.find((r) => seasonOf.has(r.runId));
+  if (!first) return null;
+  const season = seasonOf.get(first.runId)!;
+  const same = list.filter((r) => seasonOf.get(r.runId)?.slug === season.slug);
+  const today = todayTw();
+  const early = season.early_until && today <= season.early_until ? fmtMd(season.early_until).replace(/（.）$/, "") : null;
+  return {
+    slug: season.slug,
+    title: season.title,
+    count: same.length,
+    early,
+    firstDate: first.date,
+    image: season.cover_url || season.poster?.url || first.image,
+  };
+}
+
 // 官網外框用：頂部公告列要顯示什麼、右下角小卡放哪一場
 export async function getSiteNotice(): Promise<{ bar: NoticeBar | null; news: OpenRunSummary | null }> {
   const [{ notice, news }, runs] = await Promise.all([getNoticeSettings(), getOpenRunSummaries()]);
-  let bar: NoticeBar | null = null;
-  if (notice.mode === "custom" && notice.text.trim()) {
-    bar = { text: notice.text.trim(), cta: notice.cta.trim() || "看更多", href: notice.href || "/workshops" };
-  } else if (notice.mode === "auto") {
-    bar = runs[0]
+  const wantCamp = notice.mode === "camp" || (news.on && news.runId === NEWS_CAMP);
+  const camp = wantCamp ? await getCampPromo(runs) : null;
+  const autoBar = (): NoticeBar | null =>
+    runs[0]
       ? { text: autoNoticeText(runs[0]), cta: "立即報名", href: runs[0].href }
       : announcement.text
         ? { text: announcement.text, cta: announcement.cta, href: announcement.href }
         : null;
+  let bar: NoticeBar | null = null;
+  if (notice.mode === "custom" && notice.text.trim()) {
+    bar = { text: notice.text.trim(), cta: notice.cta.trim() || "看更多", href: notice.href || "/workshops" };
+  } else if (notice.mode === "camp") {
+    // 營隊都不在報名中時，自動退回「自動」模式
+    bar = camp ? { text: campNoticeText(camp), cta: campNoticeCta(camp), href: "/camp" } : autoBar();
+  } else if (notice.mode === "auto") {
+    bar = autoBar();
   }
-  const card = news.on ? (news.runId ? runs.find((r) => r.runId === news.runId) : undefined) ?? runs[0] ?? null : null;
+  let card: OpenRunSummary | null = null;
+  if (news.on) {
+    if (news.runId === NEWS_CAMP) card = camp ? campNewsItem(camp) : runs[0] ?? null;
+    else card = (news.runId ? runs.find((r) => r.runId === news.runId) : undefined) ?? runs[0] ?? null;
+  }
   return { bar, news: card };
 }
