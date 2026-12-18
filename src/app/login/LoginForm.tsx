@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { login, type LoginState } from "./actions";
+import { isStandalone } from "@/lib/pwa";
 
 // 登入表單：欄位編號＋底線輸入框（版面參考 @Lattice_Node 的 Sign-in Set，ludion.ai/p/auth-set，MIT；程式為自行撰寫）
 // 登入成功後播「學院圖示打開」：LOGO 組起來 → 屋頂往上掀、柱子往兩邊滑開、底座往下 → 進入後台
@@ -12,6 +13,11 @@ export default function LoginForm({ next, signedIn }: { next: string; signedIn: 
   const [show, setShow] = useState(false);
   const [door, setDoor] = useState<"" | "closed" | "open">("");
   const router = useRouter();
+  // 從手機主畫面 App 打開時，預設勾選「保持登入」
+  const [remember, setRemember] = useState(false);
+  useEffect(() => {
+    if (isStandalone()) setRemember(true);
+  }, []);
 
   useEffect(() => {
     router.prefetch(next);
@@ -57,6 +63,10 @@ export default function LoginForm({ next, signedIn }: { next: string; signedIn: 
             </button>
           </div>
         </div>
+        <label className="lg-remember">
+          <input type="checkbox" name="remember" value="1" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <span>在這台裝置保持登入 30 天<small>（自己的手機才勾，公用電腦不要勾）</small></span>
+        </label>
         {state.error && (
           <p className="notice err" role="alert">
             {state.error}

@@ -2,7 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { STAFF_COOKIE, STAFF_MAX_AGE, signToken } from "@/lib/session";
+import { STAFF_COOKIE, STAFF_MAX_AGE, STAFF_MAX_AGE_REMEMBER, signToken } from "@/lib/session";
 import { audit, sbAuthFetch, sbGet, sbPatch, supabaseConfig } from "@/lib/supabase";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 
@@ -51,14 +51,16 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (t.auth_user_id && t.auth_user_id !== authId) return fail("帳號對應有誤，請聯絡管理員。");
   if (!t.auth_user_id) await sbPatch(`teachers?id=eq.${t.id}`, { auth_user_id: authId });
 
-  const token = await signToken({ t: t.id, a: t.is_admin, exp: Math.floor(Date.now() / 1000) + STAFF_MAX_AGE });
+  // 保持登入：自己的手機（或主畫面 App）30 天，其他 12 小時
+  const maxAge = formData.get("remember") === "1" ? STAFF_MAX_AGE_REMEMBER : STAFF_MAX_AGE;
+  const token = await signToken({ t: t.id, a: t.is_admin, exp: Math.floor(Date.now() / 1000) + maxAge });
   const jar = await cookies();
   jar.set(STAFF_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: STAFF_MAX_AGE,
+    maxAge,
   });
   await audit(`teacher:${t.id}`, "staff.login", `teachers:${t.id}`);
   return { error: "", email, to: safeNext(formData.get("next")) };

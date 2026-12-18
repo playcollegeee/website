@@ -45,7 +45,8 @@
 - 資安（2026-11-06）：`next.config.ts` 有 CSP／Permissions-Policy／COOP（新增外部服務要把網域加進 CSP；定位只開給本站線上打卡）；公開表單、登入、讀卡站用 `src/lib/rateLimit.ts` 的 `allow()` 做次數限制（`rate_limits` 表，migration 0006，表不存在時放行）；`/api/health` 給監控用；`.github/workflows/uptime.yml` 每 30 分鐘監控、失敗開 Issue；`.github/dependabot.yml` 每週檢查套件。詳見專案文件「玩學院系統開發_資安與維運計畫」
 - 後台選單（2026-11-29 重新分類）：`src/app/admin/layout.tsx` 的 `groups` 分六類：每天上課／學生與家長／課程與教學（開班、教案庫、課程規劃與會議）＋管理員才看得到的 活動與營隊報名／官網（詢問、公告與區塊開關、活動卡片、照片）／系統設定。每類有品牌色小方塊（`color`），點分類標題可收起（存 localStorage `pc_adm_closed`，所在頁面的分類一定展開，收起時顯示待處理數）；`also` 讓子頁（例 `/admin/meetings`）也亮起對應項目。`AdminNav.tsx` 桌機側邊欄、手機「☰ 選單」；新頁面要放進分類，一類不要超過 4 項
 - 頁面分組：官網各頁在 `src/app/(site)/`（有頁首頁尾）；後台 `src/app/admin/`、登入 `src/app/login/`、讀卡站 `src/app/kiosk/` 不套官網外框
-- 老師登入：每位老師一個帳號，帳密交給 Supabase Auth 驗證（`/auth/v1/token`，用 fetch 呼叫，沒有裝 supabase-js），成功後發自簽 cookie `pc_staff`（`src/lib/session.ts`，HMAC 金鑰由 service key 推導，12 小時）。`src/proxy.ts` 擋 `/admin`；每個頁面與 server action 開頭都要呼叫 `requireStaff()`（管理員限定用 `requireStaff(true)`），它會回資料庫確認老師仍在職。老師資料在 `teachers` 表，用 `email` 對應登入帳號
+- 老師登入：每位老師一個帳號，帳密交給 Supabase Auth 驗證（`/auth/v1/token`，用 fetch 呼叫，沒有裝 supabase-js），成功後發自簽 cookie `pc_staff`（`src/lib/session.ts`，HMAC 金鑰由 service key 推導，12 小時；勾「保持登入」30 天）。`src/proxy.ts` 擋 `/admin`；每個頁面與 server action 開頭都要呼叫 `requireStaff()`（管理員限定用 `requireStaff(true)`），它會回資料庫確認老師仍在職。老師資料在 `teachers` 表，用 `email` 對應登入帳號
+- 後台可「加到手機主畫面」當 App（PWA，2026-12-18）：manifest、sw.js 只掛在後台與登入頁，sw.js 不快取後台資料；細節見 `docs/功能說明.md`「後台手機 App」
 - 卡片建議 13.56 MHz NTAG213／215；卡號統一去冒號轉大寫（`normalizeUid` 與 SQL 規則一致）
 - 伺服器地區：`vercel.json` 的 `regions` 設為 `bom1`（孟買），必須和 Supabase 同地區，否則每次查資料都要繞地球；搬資料庫時一起改
 - 刪除等需要確認的動作一律用 `admin/ConfirmButton.tsx`（頁面上「確定／取消」），不要用 `window.confirm`：Claude 內建瀏覽器不會跳出確認視窗，按了等於取消（2026-11-07 使用者回報刪除按不下去，PR #18）
