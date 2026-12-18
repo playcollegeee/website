@@ -2682,3 +2682,6 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .lg-remember input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--blue); }
 .lg-remember small { display: block; color: var(--ink-soft); font-size: 12px; }
 @media (max-width: 520px) { .adm-app-icon { width: 44px; height: 44px; border-radius: 11px; } .adm-app { gap: 12px; } }
+.adm-app-emoji { flex: none; font-size: 34px; line-height: 1; width: 56px; text-align: center; }
+.adm-push { margin-top: 20px; }
+@media (max-width: 520px) { .adm-app-emoji { width: 44px; font-size: 28px; } }

@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyTeachers } from "@/lib/push";
 import { revalidatePath } from "next/cache";
 import { actorOf, canReviewExpenses, requireExpenseReviewer, requireStaff } from "@/lib/staff";
 import { audit, isUuid, sbGet, sbInsert, sbPatch, sbRemoveFile, sbUpload } from "@/lib/supabase";
@@ -137,6 +138,14 @@ export async function reviewClaim(fd: FormData) {
     if (c.status !== "submitted" && c.status !== "approved") throw new Error("這筆報帳不能退回，請重新整理");
     if (!note) throw new Error("退回時請寫原因，老師才知道要補什麼");
     await sbPatch(`expense_claims?id=eq.${c.id}`, { status: "returned", review_note: note, reviewed_by: staff.id, reviewed_at: now, updated_at: now });
+    // 手機推播：通知報帳的老師補件（自己退回自己的不用通知）
+    if (c.teacher_id !== staff.id)
+      notifyTeachers([c.teacher_id], {
+        title: "報帳被退回，請補件",
+        body: `${c.vendor} $${c.amount.toLocaleString("zh-TW")}：${note}`.slice(0, 160),
+        url: "/admin/expenses",
+        tag: `expense-${c.id}`,
+      });
   } else {
     throw new Error("資料不正確");
   }

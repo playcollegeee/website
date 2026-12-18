@@ -4,6 +4,8 @@ import { sbGet } from "@/lib/supabase";
 import { OPEN_WINDOW_HOURS, fmtDate, fmtTime, taipeiDay, ymd } from "@/lib/admin";
 import PunchCard from "./timesheet/PunchCard";
 import InstallApp from "./InstallApp";
+import PushToggle from "./PushToggle";
+import { vapidKeys } from "@/lib/push";
 import Tasks from "./plans/Tasks";
 import type { PlanTask } from "@/lib/plans";
 
@@ -94,6 +96,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       </div>
 
       <InstallApp />
+      <PushToggle vapidKey={vapidKeys()?.publicKey ?? null} place="home" />
 
       <PunchCard
         open={openShift ? { since: openShift.check_in_at, location: openShift.location } : null}

@@ -4,7 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actorOf, requireStaff } from "@/lib/staff";
 import { audit, isUuid, sbGet, sbInsert, sbPatch, sbRpc } from "@/lib/supabase";
-import { CLASS_KIND, LEVEL_NAME, MAJOR_NAME, fromTaipeiLocal, optStr, str } from "@/lib/admin";
+import { CLASS_KIND, LEVEL_NAME, MAJOR_NAME, fmtDateTime, fromTaipeiLocal, optStr, str } from "@/lib/admin";
+import { notifyTeachers } from "@/lib/push";
+
+// 手機推播（2026-12-18）：排到新課程、加開或改期時通知授課老師（操作的人自己不通知）
+async function classInfo(id: string) {
+  const rows = await sbGet<{ name: string; teacher_ids: string[] | null; teacher_id: string | null }[]>(
+    `classes?id=eq.${id}&select=name,teacher_ids,teacher_id`,
+  ).catch(() => []);
+  const c = rows[0];
+  return c ? { name: c.name, teachers: c.teacher_ids?.length ? c.teacher_ids : c.teacher_id ? [c.teacher_id] : [] } : null;
+}
+const others = (ids: string[], me: string) => ids.filter((id) => id !== me);
 
 // 授課老師（0034 起可以複選）：依點選順序，第一位是主教；去掉重複、最多 6 位、都要是在職老師
 async function classTeachers(fd: FormData): Promise<string[]> {
@@ -60,6 +71,12 @@ export async function createClass(fd: FormData) {
   });
   await sbRpc("generate_sessions", { p_class: cl.id, p_first: first.toISOString(), p_count: count, p_minutes: minutes, p_every_days: every });
   await audit(actorOf(staff), "class.create", `classes:${cl.id}`, { name, count });
+  notifyTeachers(others(teacherIds, staff.id), {
+    title: `你有新課程：${name}`,
+    body: `第一堂 ${fmtDateTime(first)}，共 ${count} 堂`,
+    url: `/admin/classes/${cl.id}`,
+    tag: `class-${cl.id}`,
+  });
   revalidatePath("/admin/classes");
   redirect(`/admin/classes/${cl.id}`);
 }
@@ -68,14 +85,30 @@ export async function updateClass(fd: FormData) {
   const staff = await requireStaff();
   const id = str(fd, "id", 40);
   if (!isUuid(id)) throw new Error("資料不正確");
+  const before = await classInfo(id);
+  const teacherIds = await classTeachers(fd);
   await sbPatch(`classes?id=eq.${id}`, {
     name: str(fd, "name", 60) || undefined,
-    teacher_ids: await classTeachers(fd),
+    teacher_ids: teacherIds,
     room: optStr(fd, "room", 20),
     capacity: int(str(fd, "capacity", 3), 1, 100, 8),
     note: optStr(fd, "note", 500),
   });
   await audit(actorOf(staff), "class.update", `classes:${id}`);
+  // 新加進來的授課老師
+  const added = others(teacherIds.filter((t) => !before?.teachers.includes(t)), staff.id);
+  if (added.length) {
+    const next = await sbGet<{ starts_at: string }[]>(
+      `sessions?class_id=eq.${id}&starts_at=gte.${new Date().toISOString()}&order=starts_at&limit=1&select=starts_at`,
+    ).catch(() => []);
+    const name = str(fd, "name", 60) || before?.name || "課程";
+    notifyTeachers(added, {
+      title: `你被排進課程：${name}`,
+      body: next[0] ? `下一堂 ${fmtDateTime(next[0].starts_at)}` : "點開看課程內容",
+      url: `/admin/classes/${id}`,
+      tag: `class-${id}`,
+    });
+  }
   revalidatePath(`/admin/classes/${id}`);
 }
 
@@ -91,6 +124,14 @@ export async function moveSession(fd: FormData) {
   const len = new Date(s.ends_at).getTime() - new Date(s.starts_at).getTime();
   await sbPatch(`sessions?id=eq.${id}`, { starts_at: start.toISOString(), ends_at: new Date(start.getTime() + len).toISOString() });
   await audit(actorOf(staff), "session.move", `sessions:${id}`, { from: s.starts_at, to: start.toISOString() });
+  const c = await classInfo(s.class_id);
+  if (c)
+    notifyTeachers(others(c.teachers, staff.id), {
+      title: `上課時間異動：${c.name}`,
+      body: `${fmtDateTime(s.starts_at)} → 改到 ${fmtDateTime(start)}`,
+      url: `/admin/sessions/${id}`,
+      tag: `session-${id}`,
+    });
   revalidatePath(`/admin/classes/${s.class_id}`);
   revalidatePath(`/admin/sessions/${id}`);
 }
@@ -106,5 +147,13 @@ export async function addSession(fd: FormData) {
     class_id: classId, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + minutes * 60000).toISOString(),
   });
   await audit(actorOf(staff), "session.add", `sessions:${s.id}`, { class: classId });
+  const c = await classInfo(classId);
+  if (c)
+    notifyTeachers(others(c.teachers, staff.id), {
+      title: `加開一堂：${c.name}`,
+      body: fmtDateTime(start),
+      url: `/admin/sessions/${s.id}`,
+      tag: `session-${s.id}`,
+    });
   revalidatePath(`/admin/classes/${classId}`);
 }
