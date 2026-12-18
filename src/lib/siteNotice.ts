@@ -135,10 +135,7 @@ export async function getCampPromo(runs?: OpenRunSummary[]): Promise<CampPromo |
 
 // 官網外框用：頂部公告列要顯示什麼、右下角小卡放哪一場
 export async function getSiteNotice(): Promise<{ bar: NoticeBar | null; news: OpenRunSummary | null }> {
-  const [{ notice: n0 }, runs] = await Promise.all([getNoticeSettings(), getOpenRunSummaries()]);
-  // 預覽用：強制冬夏令營模式（不合併）
-  const notice = { ...n0, mode: "camp" as const };
-  const news = { on: true, runId: NEWS_CAMP };
+  const [{ notice, news }, runs] = await Promise.all([getNoticeSettings(), getOpenRunSummaries()]);
   const wantCamp = notice.mode === "camp" || (news.on && news.runId === NEWS_CAMP);
   const camp = wantCamp ? await getCampPromo(runs) : null;
   const autoBar = (): NoticeBar | null =>
