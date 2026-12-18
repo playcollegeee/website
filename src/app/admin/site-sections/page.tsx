@@ -6,7 +6,7 @@ import { Quests, Ribbon } from "@/components/HomeExtras";
 import FlagSwitch from "./FlagSwitch";
 import HeroCount from "./HeroCount";
 import { NewsEditor, NoticeEditor } from "./NoticeEditor";
-import { getNoticeSettings, getOpenRunSummaries } from "@/lib/siteNotice";
+import { getCampPromo, getNoticeSettings, getOpenRunSummaries } from "@/lib/siteNotice";
 import { announcement } from "@/lib/content";
 
 export const metadata = { title: "公告與區塊開關" };
@@ -21,6 +21,7 @@ export default async function SiteSectionsPage() {
     getNoticeSettings(),
     getOpenRunSummaries(),
   ]);
+  const camp = await getCampPromo(runs);
   const withPhoto = activities.filter((a) => a.image_url).length;
   return (
     <>
@@ -36,12 +37,12 @@ export default async function SiteSectionsPage() {
         <div className="adm-panel">
           <h2>頂部公告列</h2>
           <p className="hint">每一頁最上面那條黑色通知。</p>
-          <NoticeEditor initial={notice} runs={runs} fallback={announcement.text} />
+          <NoticeEditor initial={notice} runs={runs} camp={camp} fallback={announcement.text} />
         </div>
         <div className="adm-panel">
           <h2>右下角最新消息小卡</h2>
-          <p className="hint">每一頁右下角的小卡，放報名中的活動（照片、日期、立即報名）。家長按 ✕ 關掉後，同一場不會再出現；有新的一場報名時會再出現。</p>
-          <NewsEditor initial={news} runs={runs} />
+          <p className="hint">每一頁右下角的小卡，放報名中的活動（照片、日期、立即報名），也可以改放整季冬夏令營。家長按 ✕ 關掉後，同一場不會再出現；有新的一場報名時會再出現。</p>
+          <NewsEditor initial={news} runs={runs} camp={camp} />
         </div>
         <div className="adm-panel flag-row">
           <div>

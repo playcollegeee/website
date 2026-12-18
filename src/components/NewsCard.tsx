@@ -55,12 +55,12 @@ export default function NewsCard({ item }: { item: OpenRunSummary }) {
         </span>
         <span className="news-text">
           <span className="news-meta">
-            <span className="news-tag">報名中</span>
+            <span className="news-tag">{item.tag ?? "報名中"}</span>
             {item.date}
             {item.area ? `・${item.area}` : ""}
           </span>
           <strong className="news-title">{item.title}</strong>
-          <span className="news-go">立即報名 →</span>
+          <span className="news-go">{item.cta ?? "立即報名"} →</span>
         </span>
       </Link>
       <button type="button" className="news-x" onClick={close} aria-label="關閉最新消息">
