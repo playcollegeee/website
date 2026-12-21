@@ -55,9 +55,29 @@ export async function getShortLink(code: string): Promise<ShortLink | null> {
   return rows[0] ?? null;
 }
 
-// 縮網址要轉去哪裡：冬夏令營梯次 → 營隊報名頁；其他開課 → 報名頁
+// 舊 QR 碼沿用（2026-12-21，使用者問「3D造物體驗工作坊的 QR 可不可以沿用」）：
+// 開課已結束或停止報名時，改帶到「同一個主題」正在報名的開課（有多個時挑最近一場還沒上的），
+// 所以海報、廣告上的舊 QR 碼不用重印。同主題沒有報名中的開課時，照舊帶到原本的報名頁。
+export async function openRunOfTheme(themeId: string): Promise<string | null> {
+  const runs = await sbGet<{ id: string }[]>(`activity_runs?theme_id=eq.${themeId}&status=eq.open&select=id`).catch(() => []);
+  if (runs.length <= 1) return runs[0]?.id ?? null;
+  const next = await sbGet<{ run_id: string }[]>(
+    `activity_slots?run_id=in.(${runs.map((r) => r.id).join(",")})&state=neq.cancelled&first_start=gte.${new Date().toISOString()}&select=run_id&order=first_start&limit=1`,
+  ).catch(() => []);
+  return next[0]?.run_id ?? runs[0].id;
+}
+
+// 這個開課的縮網址實際會帶到哪一個開課（結束或停止報名時轉到同主題報名中的那一場）
+export async function forwardRunId(runId: string): Promise<string> {
+  const run = (await sbGet<{ theme_id: string; status: string }[]>(`activity_runs?id=eq.${runId}&select=theme_id,status`).catch(() => []))[0];
+  if (!run || (run.status !== "done" && run.status !== "closed")) return runId;
+  return (await openRunOfTheme(run.theme_id)) ?? runId;
+}
+
+// 縮網址要轉去哪裡：冬夏令營梯次 → 營隊報名頁；其他開課 → 報名頁（已結束的轉到同主題報名中的那一場）
 export async function resolveShortLink(l: ShortLink): Promise<string> {
   if (!l.run_id) return l.target || "/workshops";
   const camp = await sbGet<{ id: string }[]>(`camp_programs?run_id=eq.${l.run_id}&published=eq.true&select=id&limit=1`).catch(() => []);
-  return camp[0] ? `/camp/signup/${camp[0].id}` : `/signup/${l.run_id}`;
+  if (camp[0]) return `/camp/signup/${camp[0].id}`;
+  return `/signup/${await forwardRunId(l.run_id)}`;
 }

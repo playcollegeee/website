@@ -19,7 +19,8 @@ import {
   WHO_LABEL,
   PAY_MODE_LABEL,
 } from "@/lib/events";
-import { shortLinksForRuns } from "@/lib/shortLinks";
+import { forwardRunId, openRunOfTheme, shortLinksForRuns, shortUrlText } from "@/lib/shortLinks";
+import type { Run } from "@/lib/eventTypes";
 import ShortLinkBox from "../../../ShortLinkBox";
 import ActBtn from "../../ActBtn";
 import { copyRun, deleteRun, saveRun, saveSlot, setRunStatus } from "../../actions";
@@ -71,6 +72,20 @@ export default async function RunPage({ params, searchParams }: Props) {
         runId: m.run_id,
         title: m.activity_runs?.title?.trim() || m.activity_runs?.activity_themes?.title || "其他開課",
       }));
+  // 舊 QR 碼沿用：這場結束後掃到會轉去哪一場；這場報名中時，同主題已結束開課的舊 QR 碼也會帶到這裡
+  const isCamp = camp.length > 0;
+  let forwardTo: { id: string; title: string } | null = null;
+  let oldCodes: string[] = [];
+  if (!isCamp && (run.status === "done" || run.status === "closed")) {
+    const to = await forwardRunId(run.id);
+    if (to !== run.id) {
+      const r = (await sbGet<Run[]>(`activity_runs?id=eq.${to}&select=*`))[0];
+      if (r) forwardTo = { id: r.id, title: runTitle(r, theme) };
+    }
+  } else if (!isCamp && run.status === "open" && (await openRunOfTheme(run.theme_id)) === run.id) {
+    const ended = await sbGet<{ id: string }[]>(`activity_runs?theme_id=eq.${run.theme_id}&status=in.(done,closed)&select=id`);
+    if (ended.length) oldCodes = [...(await shortLinksForRuns(ended.map((e) => e.id))).values()].map((l) => l.code);
+  }
   const unitLabel = UNIT_LABEL[run.unit];
   // 複製成新的一場：顯示原本第一場的日期，讓老師對照要挪到哪一天
   const liveSlots = slots.filter((s) => s.state !== "cancelled");
@@ -130,6 +145,17 @@ export default async function RunPage({ params, searchParams }: Props) {
         <h2 className="sl-h">報名縮網址與 QR 碼（放海報、廣告、貼文）</h2>
         {run.status === "draft" && <p className="hint">還沒開放報名：可以先下載 QR 碼做海報，開放報名前掃到的人會看到「目前沒有開放報名」。</p>}
         <ShortLinkBox link={short.get(run.id)} name={title} />
+        {forwardTo && (
+          <p className="notice ok">
+            這場已{run.status === "done" ? "結束" : "停止報名"}：現在掃這個 QR 碼，會自動帶到同主題正在報名的
+            <Link href={`/admin/events/runs/${forwardTo.id}`} className="adm-inline">{forwardTo.title}</Link>，舊海報不用重印。
+          </p>
+        )}
+        {oldCodes.length > 0 && (
+          <p className="hint">
+            舊海報上的 QR 碼（{oldCodes.map((c) => shortUrlText(c)).join("、")}）現在也會帶到這一場，可以繼續用。
+          </p>
+        )}
         <p className="hint">原本的長網址：<code>{publicUrl}</code></p>
       </div>
       {!settings.bank?.trim() && <p className="adm-warn">⚠ 還沒有填匯款資訊，家長報名後看不到匯款帳號。請到 <Link href="/admin/events/settings">活動報名設定</Link> 填寫。</p>}
