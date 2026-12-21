@@ -6,6 +6,7 @@ import { isUuid, sbGet } from "@/lib/supabase";
 import {
   bookingLink,
   buildMessage,
+  fmtTimes,
   getSettings,
   gradeLabel,
   money,
@@ -21,7 +22,7 @@ import {
 import { shortLinksForRuns } from "@/lib/shortLinks";
 import ShortLinkBox from "../../../ShortLinkBox";
 import ActBtn from "../../ActBtn";
-import { deleteRun, saveRun, saveSlot, setRunStatus } from "../../actions";
+import { copyRun, deleteRun, saveRun, saveSlot, setRunStatus } from "../../actions";
 import { buildQueue, loadRunDetail } from "../../data";
 import BookingRow from "./BookingRow";
 import RunEditor from "./RunEditor";
@@ -29,15 +30,20 @@ import SlotCard from "./SlotCard";
 import SlotEditor from "./SlotEditor";
 
 export const metadata = { title: "開課與報名名單" };
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ edit?: string; copy?: string; copied?: string; copyErr?: string }> };
 
 // 後台：一次開課的設定、場次、報名名單與對帳
 export default async function RunPage({ params, searchParams }: Props) {
   await requireStaff(true);
   const { id } = await params;
-  const { edit } = await searchParams;
+  const { edit, copy, copied, copyErr } = await searchParams;
   if (!isUuid(id)) notFound();
-  const [d, settings, short] = await Promise.all([loadRunDetail(id), getSettings(), shortLinksForRuns([id])]);
+  const [d, settings, short, camp] = await Promise.all([
+    loadRunDetail(id),
+    getSettings(),
+    shortLinksForRuns([id]),
+    sbGet<{ id: string }[]>(`camp_programs?run_id=eq.${id}&select=id&limit=1`).catch(() => []),
+  ]);
   if (!d) notFound();
   const { run, theme, slots, bookings } = d;
   const title = runTitle(run, theme);
@@ -66,6 +72,9 @@ export default async function RunPage({ params, searchParams }: Props) {
         title: m.activity_runs?.title?.trim() || m.activity_runs?.activity_themes?.title || "其他開課",
       }));
   const unitLabel = UNIT_LABEL[run.unit];
+  // 複製成新的一場：顯示原本第一場的日期，讓老師對照要挪到哪一天
+  const liveSlots = slots.filter((s) => s.state !== "cancelled");
+  const firstStart = (liveSlots.length ? liveSlots : slots).flatMap((s) => s.times.map((t) => t.start)).sort()[0];
   const publicUrl = `${siteUrl()}/signup/${run.id}`;
   const queue = buildQueue([d], settings);
   const paidTotal = bookings.filter((b) => b.status === "paid").reduce((s, b) => s + b.amount, 0);
@@ -90,6 +99,29 @@ export default async function RunPage({ params, searchParams }: Props) {
           {run.status !== "draft" && <a className="btn btn-sm" href={`/signup/${run.id}`} target="_blank" rel="noopener noreferrer">看報名頁 ↗</a>}
         </div>
       </div>
+      {copied === "1" && (
+        <p className="notice ok">
+          ✓ 已複製成新的草稿。請檢查標題、場次日期、海報與報名截止日，沒問題再按右上角「開放報名」。
+        </p>
+      )}
+      {camp.length === 0 && (
+        <details className="ev-details" id="copy" open={copy === "1" || !!copyErr}>
+          <summary>📋 複製成新的一場（下個月再開一次）</summary>
+          <form action={copyRun} className="adm-panel adm-inline-form">
+            <input type="hidden" name="id" value={run.id} />
+            <label>
+              新的第一場日期 <input type="date" name="new_date" />
+            </label>
+            <button type="submit" className="btn btn-sm primary">複製</button>
+            <span className="hint">
+              會帶入標題、簡介、海報、方案金額、題目、退費辦法、朋友介紹折抵，以及每個場次的名稱、地點、名額
+              {firstStart ? `；所有場次照原本的時段挪到新日期（原本第一場是 ${fmtTimes([{ start: firstStart, end: firstStart }]).split(" ")[0]}）` : ""}。
+              不填日期的話場次時間留空，之後再填。報名名單不會帶過去，存成草稿，不會馬上公開。
+            </span>
+            {copyErr && <p className="notice err">{copyErr}</p>}
+          </form>
+        </details>
+      )}
       <p className="hint">
         主題：{theme.title}・{WHO_LABEL[run.who]}・名額算「{unitLabel}」・{PAY_MODE_LABEL[run.pay_mode]}
         {run.prices.length > 0 && <>・{run.prices.map((p) => `${p.label} $${money(p.amount)}`).join("、")}</>}

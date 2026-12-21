@@ -6,7 +6,7 @@ import { SITE_FLAGS_TAG } from "@/lib/siteFlags";
 import { FEATURED_KEY } from "@/lib/featured";
 import { redirect } from "next/navigation";
 import { actorOf, requireStaff } from "@/lib/staff";
-import { audit, isUuid, sbDelete, sbGet, sbInsert, sbPatch, sbRemoveFile, sbUpload } from "@/lib/supabase";
+import { audit, isUuid, sbCopyFile, sbDelete, sbGet, sbInsert, sbPatch, sbRemoveFile, sbUpload } from "@/lib/supabase";
 import { PHOTO_BUCKET } from "@/lib/sitePhotos";
 import { str } from "@/lib/admin";
 import { fromTaipeiLocal } from "@/lib/admin";
@@ -296,6 +296,84 @@ export async function createRun(fd: FormData): Promise<void> {
   }
   await audit(actorOf(staff), "run.create", `activity_runs:${row.id}`, { themeId, copiedFrom: prev?.id ?? null });
   redirect(`/admin/events/runs/${row.id}?edit=1`);
+}
+
+// 複製開課（2026-12-21，使用者要求「活動結束後要開下個月那場，不用全部重新填」）：
+// 把這次開課的所有設定（標題、簡介、海報、參加方式、方案金額、題目、退費辦法、截止日、提醒天數、朋友介紹折抵）
+// 和場次（名稱、地點、名額、最低開課、候補）複製成一個新的草稿；報名名單不會帶過去。
+// new_date（新的第一場日期，台灣日期）有填時，所有場次照原本的間隔與時段往後挪；沒填時場次時間留空。
+// 停課的場次不複製（除非全部都停課）。冬夏令營梯次由冬夏令營頁面管理，不能從這裡複製。
+const DAY = 86_400_000;
+const taipeiDate = (iso: string) => new Date(new Date(iso).getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
+
+export async function copyRun(fd: FormData): Promise<void> {
+  const staff = await requireStaff(true);
+  const id = str(fd, "id", 40);
+  if (!isUuid(id)) redirect("/admin/events?err=資料不正確");
+  const back = (msg: string) => redirect(`/admin/events/runs/${id}?copyErr=${encodeURIComponent(msg)}#copy`);
+  const src = (await sbGet<(Run & { promo_amount?: number })[]>(`activity_runs?id=eq.${id}&select=*`))[0];
+  if (!src) redirect("/admin/events?err=找不到這個開課");
+  const camp = await sbGet<{ id: string }[]>(`camp_programs?run_id=eq.${id}&select=id&limit=1`).catch(() => []);
+  if (camp.length) back("冬夏令營梯次請到「冬夏令營」頁面新增");
+  const all = await sbGet<Slot[]>(`activity_slots?run_id=eq.${id}&select=*&order=sort`);
+  const live = all.filter((s) => s.state !== "cancelled");
+  const slots = live.length ? live : all;
+  const newDate = str(fd, "new_date", 10);
+  let shift: number | null = null;
+  if (newDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) back("日期格式不正確");
+    const firsts = slots.flatMap((s) => s.times.map((t) => t.start)).sort();
+    if (firsts.length) shift = Math.round((Date.parse(`${newDate}T00:00:00Z`) - Date.parse(`${taipeiDate(firsts[0])}T00:00:00Z`)) / DAY);
+  }
+  const move = (iso: string) => new Date(new Date(iso).getTime() + (shift ?? 0) * DAY).toISOString();
+  // 海報：複製一份新檔案；複製失敗就不帶海報（避免兩個開課共用同一個檔案，換海報時被刪掉）
+  let cover: { cover_url: string | null; cover_path: string | null } = { cover_url: null, cover_path: null };
+  if (src.cover_path) {
+    const ext = src.cover_path.split(".").pop() || "webp";
+    const path = `runs/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    if (await sbCopyFile(PHOTO_BUCKET, src.cover_path, path)) {
+      const base = src.cover_url?.split(`/${PHOTO_BUCKET}/`)[0];
+      cover = { cover_url: base ? `${base}/${PHOTO_BUCKET}/${path}` : null, cover_path: base ? path : null };
+    }
+  } else if (src.cover_url) {
+    cover = { cover_url: src.cover_url, cover_path: null };
+  }
+  const row = await sbInsert<Run>("activity_runs", {
+    theme_id: src.theme_id,
+    title: src.title,
+    intro: src.intro,
+    status: "draft",
+    who: src.who,
+    unit: src.unit,
+    pay_mode: src.pay_mode,
+    prices: src.prices,
+    questions: src.questions,
+    refund_text: src.refund_text,
+    deadline: src.deadline && shift !== null ? taipeiDate(move(`${src.deadline}T04:00:00Z`)) : null,
+    reminder_days: src.reminder_days,
+    promo_amount: src.promo_amount ?? 0,
+    ...cover,
+    created_by: staff.id,
+  });
+  for (const [i, s] of slots.entries()) {
+    const times = shift === null ? [] : s.times.map((t) => ({ start: move(t.start), end: move(t.end) }));
+    await sbInsert("activity_slots", {
+      run_id: row.id,
+      label: s.label,
+      area: s.area,
+      venue: s.venue,
+      address: s.address,
+      capacity: s.capacity,
+      min_seats: s.min_seats,
+      waitlist: s.waitlist,
+      sort: i + 1,
+      times,
+      first_start: times[0]?.start ?? null,
+    });
+  }
+  await audit(actorOf(staff), "run.copy", `activity_runs:${row.id}`, { copiedFrom: id, shiftDays: shift, slots: slots.length, cover: !!cover.cover_url });
+  revalidatePath("/admin/events");
+  redirect(`/admin/events/runs/${row.id}?edit=1&copied=1`);
 }
 
 function parseJson<T>(v: string, fallback: T): T {

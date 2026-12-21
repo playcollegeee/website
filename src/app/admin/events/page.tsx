@@ -30,14 +30,17 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
       </>
     );
   }
-  const [slots, { queue, settings }, bookings, interests] = await Promise.all([
+  const [slots, { queue, settings }, bookings, interests, campRuns] = await Promise.all([
     slotsWithUsage(runs.map((r) => r.id)),
     loadQueue(),
     sbGet<{ run_id: string; status: string; amount: number; pay_last5: string | null }[]>(
       `activity_bookings?run_id=in.(${runs.map((r) => r.id).join(",") || "00000000-0000-0000-0000-000000000000"})&select=run_id,status,amount,pay_last5`,
     ),
     sbGet<{ theme_id: string; headcount: number }[]>("activity_interests?status=eq.new&select=theme_id,headcount"),
+    // 冬夏令營梯次由冬夏令營頁面管理，不顯示「複製」
+    sbGet<{ run_id: string | null }[]>("camp_programs?select=run_id").catch(() => []),
   ]);
+  const campIds = new Set(campRuns.map((c) => c.run_id));
   const tm = new Map(themes.map((t) => [t.id, t]));
   const toVerify = bookings.filter((b) => b.status === "pending" && b.pay_last5).length;
   const interestBy = new Map<string, number>();
@@ -84,7 +87,7 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
         </select>
         <input name="title" placeholder="這次的標題（可不填）" maxLength={80} />
         <button type="submit" className="btn btn-sm primary">建立</button>
-        <span className="hint">會沿用同一主題上一次的方案、題目和地點。主題不在清單裡？先到 <Link href="/admin/events/themes">主題</Link> 新增。</span>
+        <span className="hint">會沿用同一主題上一次的方案、題目和地點。想跟某一場一模一樣（含海報、簡介、日期）？在下面那場按「📋 複製成新的一場」。主題不在清單裡？先到 <Link href="/admin/events/themes">主題</Link> 新增。</span>
       </form>
 
       {groups.map((g) =>
@@ -105,7 +108,10 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
                       <tr key={r.id}>
                         <td>
                           <Link href={`/admin/events/runs/${r.id}`} className="adm-strong">{t ? runTitle(r, t) : r.title}</Link>
-                          <div className="hint">{RUN_STATUS_LABEL[r.status]}</div>
+                          <div className="hint">
+                            {RUN_STATUS_LABEL[r.status]}
+                            {!campIds.has(r.id) && <> ・<Link href={`/admin/events/runs/${r.id}?copy=1#copy`} className="adm-inline">📋 複製成新的一場</Link></>}
+                          </div>
                         </td>
                         <td>
                           {ss.length === 0 && <span className="hint">還沒有場次</span>}

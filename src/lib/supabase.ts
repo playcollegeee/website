@@ -197,6 +197,19 @@ export async function sbObjectExists(bucket: string, path: string): Promise<bool
   return list.some((o) => o.name === path.slice(slash + 1));
 }
 
+// 在同一個 bucket 裡複製檔案（複製開課時給新開課一份自己的海報，之後換掉其中一張不會刪到另一張）
+export async function sbCopyFile(bucket: string, from: string, to: string): Promise<boolean> {
+  const cfg = supabaseConfig();
+  if (!cfg) return false;
+  const res = await fetch(`${cfg.url}/storage/v1/object/copy`, {
+    method: "POST",
+    headers: { ...authHeaders(cfg.key), "Content-Type": "application/json" },
+    body: JSON.stringify({ bucketId: bucket, sourceKey: from, destinationKey: to }),
+    cache: "no-store",
+  }).catch(() => null);
+  return !!res?.ok;
+}
+
 export async function sbRemoveFile(bucket: string, path: string): Promise<void> {
   const cfg = supabaseConfig();
   if (!cfg) return;
