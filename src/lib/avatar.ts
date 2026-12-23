@@ -88,10 +88,23 @@ export const MOODS: Mood[] = [
   { id: "sad", label: "難過", mouth: "SAD", brow: "SAD", emote: "GLOOM" },
 ];
 
-export const JOBS: Record<Job, { name: string; next: string; role: string; major: string; majorKey: string; color: string }> = {
-  machinist: { name: "見習機工", next: "機關騎士", role: "機關工程師", major: "LEGO 積木建構與機器人", majorKey: "lego", color: "#ea5754" },
-  artificer: { name: "見習工匠", next: "鍛造師", role: "造物工匠", major: "3D 列印與造物", majorKey: "3d", color: "#5098d2" },
-  colorist: { name: "見習畫士", next: "色彩術士", role: "色彩魔法師", major: "美學教育與視覺創作", majorKey: "art", color: "#5cbeaa" },
+type JobInfo = { name: string; next: string; role: string; major: string; majorKey: string; color: string; style: string; intro: string; look: Partial<Recipe> };
+export const JOBS: Record<Job, JobInfo> = {
+  machinist: {
+    name: "見習機工", next: "機關騎士", role: "機關工程師", major: "LEGO 積木建構與機器人", majorKey: "lego", color: "#ea5754",
+    style: "近戰", intro: "用齒輪和動力機關戰鬥，站在最前面保護夥伴。",
+    look: { skin: "01", hair: "02", hairColor: "DARKBROWN", eyes: "01", eyeColor: "DEEPBLUE", brow: "02" },
+  },
+  artificer: {
+    name: "見習工匠", next: "鍛造師", role: "造物工匠", major: "3D 列印與造物", majorKey: "3d", color: "#5098d2",
+    style: "遠程", intro: "什麼都做得出來，用親手打造的道具從遠處支援。",
+    look: { skin: "02", hair: "09", hairColor: "LIGHTBROWN", eyes: "02", eyeColor: "GREEN", brow: "01" },
+  },
+  colorist: {
+    name: "見習畫士", next: "色彩術士", role: "色彩魔法師", major: "美學教育與視覺創作", majorKey: "art", color: "#5cbeaa",
+    style: "魔法", intro: "揮動畫筆，把顏色變成魔法。",
+    look: { skin: "05", hair: "08", hairColor: "PINK", eyes: "04", eyeColor: "RED", brow: "01" },
+  },
 };
 export const JOB_IDS = Object.keys(JOBS) as Job[];
 
@@ -178,6 +191,39 @@ export function cleanRecipe(raw: Partial<Recipe> | null | undefined, lesson: num
   };
 }
 
+/* ---------- 瀏覽器存檔 ---------- */
+
+const STORE = "pc_avatar_v2";
+/** touched：捏過外觀（沒捏過時，換職業會換成該職業的預設外觀）；done：已完成創角 */
+export type Save = { recipe: Recipe; name: string; lesson: number; tryAll: boolean; touched: boolean; done: boolean; mute: boolean };
+
+export function readSave(): Save {
+  let s: Partial<Save> = {};
+  try {
+    s = JSON.parse(localStorage.getItem(STORE) ?? "null") ?? {};
+  } catch {
+    // 存檔壞掉或瀏覽器不給存：從頭開始
+  }
+  const lesson = Math.min(LESSONS, Math.max(0, Math.floor(Number(s.lesson)) || 0));
+  const first = { ...DEFAULT_RECIPE, ...JOBS[DEFAULT_RECIPE.job].look };
+  return {
+    recipe: cleanRecipe(s.recipe ?? first, lesson, !!s.tryAll),
+    name: typeof s.name === "string" ? s.name.slice(0, 8) : "",
+    lesson,
+    tryAll: !!s.tryAll,
+    touched: !!s.touched,
+    done: !!s.done,
+    mute: !!s.mute,
+  };
+}
+export function writeSave(s: Save) {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(s));
+  } catch {
+    // 無痕模式等情況存不了，不影響遊玩
+  }
+}
+
 /* ---------- 合成 ---------- */
 
 const N = 128; // 原生畫布
@@ -210,8 +256,8 @@ function layer() {
   return c.getContext("2d", { willReadFrequently: true })!;
 }
 
-/** 依配方畫出 128×128 的角色 */
-export function compose({ img, map }: Atlas, r: Recipe): HTMLCanvasElement {
+/** 依配方畫出 128×128 的角色；blink＝待機動態的眨眼影格 */
+export function compose({ img, map }: Atlas, r: Recipe, blink = false): HTMLCanvasElement {
   const out = layer();
   const draw = (ctx: CanvasRenderingContext2D, key: string) => {
     const s = map[key];
@@ -244,7 +290,7 @@ export function compose({ img, map }: Atlas, r: Recipe): HTMLCanvasElement {
   if (e.back) draw(out, `backF:${e.back}`);
 
   draw(out, `mouth:${mood.mouth}${dark}`);
-  if (mood.eyes === "CLOSED") draw(out, "eyes:CLOSED");
+  if (mood.eyes === "CLOSED" || blink) draw(out, "eyes:CLOSED");
   else if (mood.eyes === "WINK") {
     out.save();
     out.beginPath();

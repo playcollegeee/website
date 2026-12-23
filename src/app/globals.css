@@ -721,102 +721,38 @@ button[data-pending]::after { content: " …"; }
 .adm-dl dt { color: var(--ink-soft); font-size: 14px; }
 .adm-dl dd { margin: 0; }
 
-/* ---------- 首頁：角色試玩 ---------- */
-.ac { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 28px; align-items: start; }
-.ac canvas { image-rendering: pixelated; }
-/* 像素角色舞台：深色場景＋職業色光暈＋RPG 對話框 */
-.ac-stage {
-  position: sticky; top: 90px; z-index: 2; padding: 20px; border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--ink); color: #fff;
-  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--ac) 50%, transparent) 0, transparent 58%), linear-gradient(180deg, #1e1a2e 0%, #3a2f4e 100%);
+/* ---------- 首頁：角色試玩（遊戲標題畫面；全螢幕遊戲的樣式在 components/avatar-game.css） ---------- */
+/* 俐方體 11 號（OFL 授權，見 public/avatar/OFL.txt）只留遊戲畫面用到的字 */
+@font-face { font-family: "PC Pixel"; src: url("/avatar/pc-pixel-v1.woff2") format("woff2"); font-display: swap; }
+/* 暱稱用的常用字，畫面上出現主字型沒有的字才會下載 */
+@font-face { font-family: "PC Pixel Name"; src: url("/avatar/pc-pixel-name-v1.woff2") format("woff2"); font-display: swap; }
+.rpg-title {
+  position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-height: 640px; width: 100%; border: 4px solid var(--yellow); outline: 4px solid #1b1838;
+  background: #1b1838; color: #fff;
+  font-family: "PC Pixel", "PC Pixel Name", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
-.ac-sprite { position: relative; width: 360px; max-width: 100%; aspect-ratio: 90 / 108; margin: 0 auto; }
-.ac-sprite::before { content: ""; position: absolute; left: 21%; width: 52%; bottom: 0; height: 6%; border-radius: 50%; background: rgba(0, 0, 0, 0.38); }
-.ac-sprite canvas { position: relative; display: block; width: 100%; height: 100%; }
-.ac-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-weight: 700; color: #ddd9ee; }
-.ac-dialog { margin-top: 14px; background: rgba(14, 12, 24, 0.92); border: 3px solid #fbc20f; border-radius: 6px; padding: 10px 14px; line-height: 1.5; }
-.ac-dialog strong { color: #fbc20f; font-size: 22px; margin-right: 12px; }
-.ac-dialog span { color: #ddd9ee; font-weight: 700; font-size: 14px; }
-.ac-dialog p { margin: 4px 0 0; min-height: 3em; font-size: 15px; font-weight: 600; color: #c9c5da; }
-.ac-dialog p.hot { color: #fff; font-weight: 800; }
-.ac-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.ac-tool { min-height: 44px; padding: 4px 6px; border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 12px; background: rgba(14, 12, 24, 0.5); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.ac-tool i { display: inline-block; font-style: normal; } /* 放不下時兩字一行 */
-.ac-tool:hover { background: rgba(255, 255, 255, 0.16); }
-.ac-tool:disabled { opacity: 0.5; cursor: default; }
-
-.ac-panel { background: #fff; border: 2px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: clip; }
-.ac-tabs { display: flex; background: var(--paper); border-bottom: 2px solid var(--line); }
-.ac-tabs button { flex: 1 1 auto; min-height: 52px; padding: 6px 4px; border: 0; border-bottom: 4px solid transparent; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink-soft); cursor: pointer; white-space: nowrap; }
-.ac-tabs button[aria-selected="true"] { color: var(--ink); background: #fff; border-bottom-color: var(--ac); }
-.ac-body { padding: 22px 22px 6px; }
-.ac-field { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
-.ac-field legend { font-weight: 800; font-size: 17px; margin-bottom: 8px; padding: 0; }
-.ac-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.ac-swatch { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); cursor: pointer; }
-.ac-swatch.on { border-color: var(--ink); box-shadow: 0 0 0 3px #fff inset; }
-.ac-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.ac-look {
-  position: relative; display: grid; justify-items: center; align-content: end; gap: 4px; min-width: 0; padding: 8px 4px 6px;
-  border: 2px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; line-height: 1.3; cursor: pointer;
+.rpg-title.near { background: linear-gradient(180deg, rgba(27, 24, 56, 0.35), transparent 40%, rgba(27, 24, 56, 0.7)), url("/avatar/stage-v1.webp") 50% 100% / cover; } /* 快捲到才下載場景圖 */
+.rpg-title canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.rpg-title-cast { position: absolute; left: 0; right: 0; bottom: 25%; display: flex; justify-content: center; align-items: flex-end; }
+.rpg-title-cast > div { position: relative; width: 180px; aspect-ratio: 90 / 108; }
+.rpg-title-cast > div::before { content: ""; position: absolute; left: 20%; width: 54%; bottom: 0; height: 7%; border-radius: 50%; background: rgba(40, 20, 50, 0.45); }
+.rpg-title-cast canvas { position: relative; }
+.rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 270px; margin: 0 -20px -5%; z-index: 1; }
+.rpg-title-ui { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 16px 24px; text-align: center; }
+.rpg-logo { margin: 0; font-size: clamp(30px, 5vw, 54px); line-height: 1.2; color: #fff6dc; text-shadow: 0 4px 0 #1b1838, 4px 0 0 #1b1838, -4px 0 0 #1b1838, 0 -4px 0 #1b1838, 0 8px 0 rgba(27, 24, 56, 0.6); }
+.rpg-logo small { display: block; font-size: 0.42em; margin-bottom: 6px; color: var(--yellow); letter-spacing: 0.1em; text-shadow: 0 2px 0 #1b1838, 2px 0 0 #1b1838, -2px 0 0 #1b1838, 0 -2px 0 #1b1838; }
+.rpg-start { min-height: 60px; padding: 8px 40px; border: 4px solid #1b1838; background: var(--yellow); color: #2a1a08; font: inherit; font-size: 26px; cursor: pointer; box-shadow: inset 0 4px 0 #ffe58a, inset 0 -5px 0 #c98a06; animation: rpg-blink 1.4s steps(2) infinite; }
+.rpg-start::before { content: ""; display: inline-block; width: 16px; height: 20px; margin-right: 14px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.rpg-start:hover { filter: brightness(1.08); }
+@keyframes rpg-blink { 50% { box-shadow: inset 0 4px 0 #ffe58a, inset 0 -5px 0 #c98a06, 0 0 0 6px rgba(255, 246, 220, 0.85); } }
+@media (max-width: 860px) { .rpg-title-cast > div { width: 135px; } .rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 180px; } }
+@media (max-width: 620px) {
+  .rpg-title { aspect-ratio: 4 / 5; }
+  .rpg-title-cast { bottom: 24%; }
+  .rpg-title-cast > div { width: 112px; }
+  .rpg-title-cast > div:nth-child(2) { width: 180px; margin: 0 -34px -8%; }
 }
-.ac-look canvas { width: 72px; height: auto; }
-.ac-look small { font-size: 13px; font-weight: 700; }
-.ac-look em { font-size: 13px; font-style: normal; color: var(--ink-soft); }
-.ac-look:hover:not(:disabled), .ac-track:hover { border-color: var(--ac); }
-.ac-look.on { border-color: var(--ink); background: color-mix(in srgb, var(--ac) 16%, #fff); }
-.ac-look:disabled { cursor: not-allowed; border-style: dashed; background: var(--paper); }
-.ac-look:disabled canvas { filter: grayscale(1); opacity: 0.4; }
-.ac canvas.ac-icon { width: 56px; height: 56px; object-fit: contain; }
-.ac-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ac-track { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 6px; border: 2px solid var(--line); border-top: 6px solid var(--c); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; line-height: 1.4; text-align: center; cursor: pointer; }
-.ac-track canvas { width: 90px; height: auto; }
-.ac-track small { color: var(--ink-soft); font-size: 13px; }
-.ac-track.on { border-color: var(--ink); border-top-color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
-.ac-name { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-weight: 800; }
-.ac-name input { flex: 1; min-width: 140px; max-width: 240px; min-height: 44px; padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; font: inherit; }
-.ac-all { display: flex; gap: 10px; align-items: center; min-height: 44px; margin-bottom: 16px; padding: 8px 12px; border-radius: 12px; background: var(--yellow-soft); font-size: 15px; cursor: pointer; }
-.ac-all input { flex: none; width: 22px; height: 22px; accent-color: var(--ink); }
-.ac-lessons { display: flex; gap: 10px; align-items: center; }
-.ac-lessons input { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--ac); }
-.ac-lessons .btn { min-width: 44px; min-height: 44px; white-space: nowrap; }
-.ac-lessons .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.ac-road { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ac-road li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 8px 10px; border: 2px dashed var(--line); border-radius: 12px; line-height: 1.4; }
-.ac-road canvas { grid-row: 1 / 3; }
-.ac-road strong { align-self: end; font-size: 15px; }
-.ac-road small { align-self: start; font-size: 13px; color: var(--ink-soft); }
-.ac-road li:not(.got) .ac-icon { filter: grayscale(1); opacity: 0.45; }
-.ac-road li.got { border-style: solid; border-color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, #fff); }
-.ac-road .ac-next { grid-column: 1 / -1; grid-template-columns: 72px minmax(0, 1fr); }
-.ac-sil { width: 72px; height: auto; }
-.ac-foot { padding: 4px 22px 18px; }
-.ac-foot .hint { margin: 10px 0 0; }
-@media (max-width: 860px) {
-  /* 手機、平板：角色縮小並固定在畫面上方，往下選的時候看得到變化 */
-  .ac { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .ac-stage { top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 12px; border-radius: 18px; }
-  .ac-sprite { width: 180px; margin: 0; }
-  .ac-dialog { margin-top: 0; }
-}
-@media (min-width: 761px) and (max-width: 860px) { .ac-stage { top: 80px; } }
-@media (max-width: 860px) and (max-height: 500px) { .ac-stage { position: static; } } /* 手機橫放：畫面太矮，不固定 */
-@media (max-width: 520px) {
-  .ac-stage { gap: 8px; }
-  .ac-sprite { width: 135px; }
-  .ac-dialog { padding: 6px 10px; }
-  .ac-dialog strong { display: block; font-size: 18px; margin: 0; }
-  .ac-dialog span { font-size: 13px; }
-  .ac-dialog p { font-size: 13px; margin-top: 2px; }
-  .ac-tools { gap: 6px; margin-top: 6px; }
-  .ac-tool { font-size: 13px; padding: 2px; line-height: 1.2; }
-  .ac-tabs button { font-size: 14px; }
-  .ac-body { padding: 16px 14px 4px; }
-  .ac-foot { padding: 4px 14px 16px; }
-  .ac-looks { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
-  .ac-look canvas { width: 64px; }
-  .ac-track canvas { width: 72px; }
-  .ac-road { grid-template-columns: minmax(0, 1fr); }
-}
+@media (prefers-reduced-motion: reduce) { .rpg-start { animation: none; } }
 
 /* ---------- 後台：官網照片 ---------- */
 .ph-h { font-size: 18px; margin: 24px 0 10px; }
