@@ -246,7 +246,7 @@ function SeriesCard({ a, runs, themes, featured }: { a: Activity; runs: RunBundl
         ) : (
           href &&
           (external ? (
-            <a href={href} className="btn primary" target="_blank" rel="noopener noreferrer">
+            <a href={href} className="btn primary btn-star" target="_blank" rel="noopener noreferrer">
               我要報名 ↗
             </a>
           ) : (
@@ -306,7 +306,7 @@ function FeaturedCard({ theme, runs, series }: { theme: Theme; runs: RunBundle[]
                   </li>
                 ))}
               </ul>
-              <Link href={`/signup/${r.run.id}`} className="btn primary">我要報名</Link>
+              <Link href={`/signup/${r.run.id}`} className="btn primary btn-star">我要報名</Link>
             </div>
           ))
         ) : (
@@ -334,7 +334,7 @@ function OpenRun({ bundle: { run, theme, slots } }: { bundle: RunBundle }) {
           </li>
         ))}
       </ul>
-      <Link href={`/signup/${run.id}`} className="btn primary">我要報名</Link>
+      <Link href={`/signup/${run.id}`} className="btn primary btn-star">我要報名</Link>
     </div>
   );
 }

@@ -321,7 +321,7 @@ export default async function CampSignupPage({ params }: Props) {
       {open && (
         <div className="cp-sticky show cp-su-sticky">
           <span>{card.title}</span>
-          <a href="#form" className="btn primary btn-sm btn-star">填報名表</a>
+          <a href="#form" className="btn primary btn-sm">填報名表</a>
         </div>
       )}
     </div>

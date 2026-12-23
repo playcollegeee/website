@@ -261,7 +261,8 @@ function Seat({ c, inline }: { c: CampCard; inline?: boolean }) {
 
 function SignupBtn({ c, small }: { c: CampCard; small?: boolean }) {
   const cls = `btn primary ${small ? "btn-sm" : ""}`;
-  if (c.signup_href) return <Link href={c.signup_href} className={cls}>{c.seat === "waitlist" ? "登記候補" : "立即報名"}</Link>;
+  // 報名按鈕加流光邊框（2026-12-23 使用者要求：冬令營頁的報名按鈕都要）
+  if (c.signup_href) return <Link href={c.signup_href} className={`${cls} btn-star`}>{c.seat === "waitlist" ? "登記候補" : "立即報名"}</Link>;
   if (c.seat === "soon") return <Link href={c.notify_href} className={`btn ${small ? "btn-sm" : ""}`}>開放時通知我</Link>;
   return null;
 }

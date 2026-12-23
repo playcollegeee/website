@@ -66,7 +66,7 @@ export default async function ThemePage({ params }: Props) {
           <RichText text={theme.summary} className="su-intro" />
           <div className="btn-row">
             {runs.length > 0 ? (
-              <a href="#runs" className="btn primary btn-star">報名中，看場次</a>
+              <a href="#runs" className="btn primary">報名中，看場次</a>
             ) : (
               <a href="#interest" className="btn primary">我想上這堂</a>
             )}
@@ -129,7 +129,7 @@ export default async function ThemePage({ params }: Props) {
                       </li>
                     ))}
                   </ul>
-                  <div className="btn-row"><Link href={`/signup/${run.id}`} className="btn primary btn-star">我要報名</Link></div>
+                  <div className="btn-row"><Link href={`/signup/${run.id}`} className="btn primary">我要報名</Link></div>
                 </article>
               ))}
             </div>

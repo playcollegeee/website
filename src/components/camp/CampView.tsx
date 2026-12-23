@@ -63,7 +63,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
               )}
             </ul>
             <div className="btn-row">
-              <a href="#camps" className="btn primary">看營隊{anyOpen ? "・立即報名" : ""}</a>
+              <a href="#camps" className={`btn primary${anyOpen ? " btn-star" : ""}`}>看營隊{anyOpen ? "・立即報名" : ""}</a>
               <a href="#calendar" className="btn">日期一覽</a>
             </div>
           </div>
@@ -240,7 +240,7 @@ export default function CampView({ season: s, cards, preview }: { season: CampSe
           <h2>還有問題？歡迎問我們</h2>
           <p className="lead">{site.taglineShort}</p>
           <div className="btn-row">
-            {anyOpen && <a href="#camps" className="btn primary">立即報名</a>}
+            {anyOpen && <a href="#camps" className="btn primary btn-star">立即報名</a>}
             <Link href={`/contact?type=workshop&activity=${encodeURIComponent(s.title)}`} className="btn">留言詢問</Link>
             <a href={site.line} className="btn line" target="_blank" rel="noopener noreferrer">LINE 問我們 ↗</a>
             <a href={site.facebook} className="btn" target="_blank" rel="noopener noreferrer">Facebook 私訊 ↗</a>
