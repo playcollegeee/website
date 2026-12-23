@@ -1,12 +1,12 @@
 "use server";
 
-import { notifyTeachers } from "@/lib/push";
+import { notifyTeachers, type PushMessage } from "@/lib/push";
 import { revalidatePath } from "next/cache";
 import { actorOf, canReviewExpenses, requireExpenseReviewer, requireStaff } from "@/lib/staff";
 import { audit, isUuid, sbGet, sbInsert, sbPatch, sbRemoveFile, sbUpload } from "@/lib/supabase";
 import { str } from "@/lib/admin";
 import {
-  INVOICE_RE, normInvoice, RECEIPT_BUCKET, RECEIPT_MAX_BYTES, RECEIPT_MIME, TAX_ID_RE,
+  INVOICE_RE, monthLabel, normInvoice, ntd, RECEIPT_BUCKET, RECEIPT_MAX_BYTES, RECEIPT_MIME, TAX_ID_RE,
   type ExpenseClaim,
 } from "@/lib/expenses";
 
@@ -24,6 +24,13 @@ function revalidate() {
 
 async function logEvent(claimId: string, actorId: string, action: string, note?: string | null) {
   await sbInsert("expense_claim_events", { claim_id: claimId, actor_id: actorId, action, note: note || null }).catch(() => undefined);
+}
+
+// 手機推播給所有能審核的人（在職的管理員與行政）；送出的人自己不通知
+async function notifyReviewers(exceptId: string, msg: PushMessage) {
+  const rows = await sbGet<{ id: string }[]>("teachers?active=eq.true&or=(is_admin.eq.true,is_office.eq.true)&select=id").catch(() => []);
+  const ids = rows.map((r) => r.id).filter((id) => id !== exceptId);
+  if (ids.length) notifyTeachers(ids, msg);
 }
 
 async function getClaim(id: string): Promise<ExpenseClaim | null> {
@@ -97,6 +104,14 @@ export async function saveClaim(fd: FormData): Promise<ExpenseResult> {
     const action = !old ? "submit" : old.status === "returned" ? "resubmit" : "edit";
     await logEvent(claim.id, staff.id, action);
     await audit(actorOf(staff), `expense.${action}`, `expense_claims:${claim.id}`, { amount, vendor });
+    // 新報帳或補件後重新送出：通知審核的人（待審核時自己改內容不通知，避免一直響）
+    if (action !== "edit")
+      await notifyReviewers(staff.id, {
+        title: action === "submit" ? "有新的報帳待審核" : "報帳已補件，請再審核",
+        body: `${staff.nickname ?? staff.name}：${vendor} $${ntd(amount)}（${purpose}）`.slice(0, 160),
+        url: "/admin/expenses/review",
+        tag: `expense-review-${claim.id}`,
+      });
 
     // 同一張發票號碼已經報過（撤回的不算）：照樣送出，但提醒老師；審核頁也會標出來
     let warn: string | undefined;
@@ -134,6 +149,14 @@ export async function reviewClaim(fd: FormData) {
   if (decision === "approve") {
     if (c.status !== "submitted") throw new Error("這筆報帳已經處理過了，請重新整理");
     await sbPatch(`expense_claims?id=eq.${c.id}&status=eq.submitted`, { status: "approved", review_note: note || null, reviewed_by: staff.id, reviewed_at: now, updated_at: now });
+    // 手機推播：告訴老師核准了；紙本還沒交的順便提醒
+    if (c.teacher_id !== staff.id)
+      notifyTeachers([c.teacher_id], {
+        title: "報帳已核准",
+        body: `${c.vendor} $${ntd(c.amount)}，會併入薪水一起轉帳。${c.has_paper && !c.paper_received_at ? "記得把紙本收據交給管理員或行政。" : ""}`.slice(0, 160),
+        url: "/admin/expenses",
+        tag: `expense-${c.id}`,
+      });
   } else if (decision === "return") {
     if (c.status !== "submitted" && c.status !== "approved") throw new Error("這筆報帳不能退回，請重新整理");
     if (!note) throw new Error("退回時請寫原因，老師才知道要補什麼");
@@ -142,7 +165,7 @@ export async function reviewClaim(fd: FormData) {
     if (c.teacher_id !== staff.id)
       notifyTeachers([c.teacher_id], {
         title: "報帳被退回，請補件",
-        body: `${c.vendor} $${c.amount.toLocaleString("zh-TW")}：${note}`.slice(0, 160),
+        body: `${c.vendor} $${ntd(c.amount)}：${note}`.slice(0, 160),
         url: "/admin/expenses",
         tag: `expense-${c.id}`,
       });
@@ -162,12 +185,26 @@ export async function payClaims(fd: FormData) {
   const ids = fd.getAll("ids").filter(isUuid);
   if (ids.length === 0) throw new Error("請先勾選要標記已付款的報帳");
   const now = new Date().toISOString();
-  const rows = await sbGet<{ id: string }[]>(`expense_claims?id=in.(${ids.join(",")})&status=eq.approved&select=id`);
+  const rows = await sbGet<{ id: string; teacher_id: string; amount: number }[]>(`expense_claims?id=in.(${ids.join(",")})&status=eq.approved&select=id,teacher_id,amount`);
   if (rows.length === 0) throw new Error("勾選的報帳都已經處理過了，請重新整理");
   await sbPatch(`expense_claims?id=in.(${rows.map((r) => r.id).join(",")})&status=eq.approved`, {
     status: "paid", payroll_month: month, paid_at: now, paid_by: staff.id, updated_at: now,
   });
   for (const r of rows) await logEvent(r.id, staff.id, "pay", `併入 ${month} 薪資`);
+  // 手機推播：每位老師只收一則，合計這次標記的金額
+  const byTeacher = new Map<string, { n: number; sum: number }>();
+  for (const r of rows) {
+    const t = byTeacher.get(r.teacher_id) ?? { n: 0, sum: 0 };
+    byTeacher.set(r.teacher_id, { n: t.n + 1, sum: t.sum + r.amount });
+  }
+  for (const [tid, t] of byTeacher)
+    if (tid !== staff.id)
+      notifyTeachers([tid], {
+        title: "報帳款項已付款",
+        body: `${t.n} 筆共 $${ntd(t.sum)}，併入 ${monthLabel(month)}薪資。`,
+        url: "/admin/expenses",
+        tag: `expense-pay-${month}`,
+      });
   await audit(actorOf(staff), "expense.pay", "expense_claims", { month, ids: rows.map((r) => r.id) });
   revalidate();
 }

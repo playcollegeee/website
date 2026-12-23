@@ -62,6 +62,6 @@ export function notifyTeachers(teacherIds: string[], msg: PushMessage) {
 // 測試通知要等結果，讓畫面能顯示成功與否
 export async function sendTestPush(teacherId: string): Promise<number> {
   const before = await sbGet<{ id: string }[]>(`push_subscriptions?teacher_id=eq.${teacherId}&select=id`).catch(() => []);
-  await sendNow([teacherId], { title: "玩學院後台", body: "測試通知：之後報帳被退回、排到新課程時會這樣通知你 🔔", url: "/admin/account", tag: "test" });
+  await sendNow([teacherId], { title: "玩學院後台", body: "測試通知：之後報帳有進度、排到新課程時會這樣通知你 🔔", url: "/admin/account", tag: "test" });
   return before.length;
 }
