@@ -26,6 +26,7 @@
 | Supabase | 專案 ref `vwldlojnnkttwoawlbog`（孟買） | `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` 只放在 Vercel |
 | 網域 | playcollegeee.com | Nameserver 是 Vercel，DNS 紀錄在 Vercel 團隊 Domains 頁管理（含 MX、mail A、SPF TXT） |
 | Claude API | 工作區 `website` | `ANTHROPIC_API_KEY` 在 Vercel |
+| 官方 LINE | @936oxxna，Messaging API | `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN` 在 Vercel；只擬草稿、不自動回覆，見 `docs/功能說明.md`「官方 LINE 家長訊息」 |
 | OpenAI API | 會議錄音轉文字用 | `OPENAI_API_KEY` 在 Vercel（Production＋Preview） |
 | 對外信箱 | playcollegeee@gmail.com | FB、IG 連結在 `src/lib/content.ts` |
 

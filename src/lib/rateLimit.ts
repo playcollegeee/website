@@ -17,6 +17,8 @@ export const LIMITS = {
   ai: { limit: 30, windowSec: 60 * 60 }, // AI 產生教案初稿：每位老師 1 小時 30 次（控制費用）
   stt: { limit: 400, windowSec: 60 * 60 }, // 會議錄音轉文字：每位老師 1 小時 400 段（約 10 小時錄音）
   refUpload: { limit: 60, windowSec: 60 * 60 }, // 參考檔案上傳：每位老師 1 小時 60 個（Supabase 免費方案空間只有 1 GB）
+  lineDraft: { limit: 20, windowSec: 60 * 60 }, // 官方 LINE：同一位家長 1 小時最多擬 20 次草稿（控制 AI 費用）
+  linePurge: { limit: 1, windowSec: 24 * 60 * 60 }, // 官方 LINE：一天清一次過期個資
 } as const;
 
 // 從請求標頭取出訪客 IP（Vercel 會放在 x-forwarded-for 第一個）

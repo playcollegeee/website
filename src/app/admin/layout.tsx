@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { appMetadata, appViewport } from "@/lib/pwa";
 import AppServiceWorker from "./AppServiceWorker";
-import { canReviewExpenses, requireStaff } from "@/lib/staff";
+import { canHandleLine, canReviewExpenses, requireStaff } from "@/lib/staff";
 import { sbFetch } from "@/lib/supabase";
 import { logout } from "../login/actions";
 import AdminNav, { type NavGroup } from "./AdminNav";
@@ -56,6 +56,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     countOf(`expense_claims?teacher_id=eq.${staff.id}&status=eq.returned&select=id`),
     reviewer ? countOf("expense_claims?status=eq.submitted&select=id") : Promise.resolve(0),
   ]);
+  // 官方 LINE 待回覆的家長訊息（管理員、行政；0040 還沒執行時當 0）
+  const lineHandler = canHandleLine(staff);
+  const lineOpen = lineHandler ? await countOf("line_drafts?status=in.(drafting,pending,failed)&select=id") : 0;
 
   // 依用途分類：每天上課 → 學生與家長 → 課程 → 招生與官網 → 系統設定
   // 後台選單分類（2026-11-29 重新整理：一類只放同一件事，管理員才看得到後三類）
@@ -75,6 +78,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/students", label: "學生名冊", icon: "🧒" },
         { href: "/admin/registrations", label: "新生報名審核", icon: "📝", badge: pending },
         { href: "/admin/cards", label: "學生卡片", icon: "💳" },
+        ...(lineHandler ? [{ href: "/admin/line", label: "LINE 家長訊息", icon: "💚", badge: lineOpen }] : []),
       ],
     },
     {
