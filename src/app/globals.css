@@ -412,23 +412,28 @@ h3 { font-size: 20px; }
 }
 
 /* ---------- 報名按鈕流光邊框（2026-12-23） ----------
-   報名相關的主按鈕加 .btn-star：黑框上有一道白光慢慢繞一圈，手機上一眼就看得到報名鈕。
+   「活動與工作坊」頁、「冬令營」頁的報名按鈕加 .btn-star：框上有一道白光繞圈、外圈微微發黃光，讓報名鈕更顯眼。
+   只用在這兩個入口頁（使用者要求；工作坊主題頁、報名頁等內頁不加），其他按鈕不要加，才顯眼。
    效果參考 React Bits「Star Border」（https://reactbits.dev，MIT + Commons Clause），改用純 CSS 自行實作，不用 canvas、不加套件。
-   - 原理：框線用 conic-gradient 畫（黑底＋一小段白光），用 @property 讓角度轉動；按鈕底色維持原本的黃色
-   - 瀏覽器不支援 @property 時，光點停在上方不轉，按鈕照常可用
+   - 原理：框線用 conic-gradient 畫（黑底＋一長段白光），用 @property 讓角度轉動；框加粗到 3px；外圈光暈用 box-shadow 呼吸
+   - 瀏覽器不支援 @property 時，光點停著不轉，按鈕照常可用
    - 尊重 prefers-reduced-motion：關閉動態效果時就是原本的黑框按鈕 */
 @property --sb-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .btn.btn-star {
+  border-width: 3px;
   border-color: transparent;
   background:
     linear-gradient(var(--sb-fill, var(--yellow)), var(--sb-fill, var(--yellow))) padding-box,
-    conic-gradient(from var(--sb-angle), var(--ink) 0deg 290deg, #fff 320deg, var(--ink) 340deg 360deg) border-box;
-  animation: sb-spin 2.8s linear infinite;
+    conic-gradient(from var(--sb-angle), var(--ink) 0deg 210deg, #fff 285deg, #fff 315deg, var(--ink) 355deg 360deg) border-box;
+  animation: sb-spin 2.2s linear infinite, sb-glow 2.2s ease-in-out infinite;
 }
-.btn.btn-star:hover { animation: sb-spin 2.8s linear infinite, wiggle 0.45s ease-in-out; }
+.btn.btn-star:hover { animation: sb-spin 2.2s linear infinite, wiggle 0.45s ease-in-out; }
+.btn-sm.btn-star { animation: sb-spin 2.2s linear infinite, sb-glow-sm 2.2s ease-in-out infinite; }
 @keyframes sb-spin { to { --sb-angle: 360deg; } }
+@keyframes sb-glow { 0%, 100% { box-shadow: 0 4px 0 var(--ink), 0 0 0 0 rgba(251, 194, 15, 0); } 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 6px rgba(251, 194, 15, 0.45); } }
+@keyframes sb-glow-sm { 0%, 100% { box-shadow: 0 3px 0 var(--ink), 0 0 0 0 rgba(251, 194, 15, 0); } 50% { box-shadow: 0 3px 0 var(--ink), 0 0 0 5px rgba(251, 194, 15, 0.45); } }
 @media (prefers-reduced-motion: reduce) {
-  .btn.btn-star, .btn.btn-star:hover { animation: none; border-color: var(--ink); background: var(--sb-fill, var(--yellow)); }
+  .btn.btn-star, .btn.btn-star:hover, .btn-sm.btn-star { animation: none; border-color: var(--ink); background: var(--sb-fill, var(--yellow)); }
 }
 
 /* ---------- 後台：詢問列表 ---------- */

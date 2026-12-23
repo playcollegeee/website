@@ -90,7 +90,7 @@ export default async function SignupPage({ params }: Props) {
                   </div>
                 )}
               </dl>
-              <a href="#form" className="btn primary btn-star">我要報名（約 2 分鐘）</a>
+              <a href="#form" className="btn primary">我要報名（約 2 分鐘）</a>
             </div>
           )}
           {cover && (
