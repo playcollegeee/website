@@ -45,3 +45,11 @@ export async function requireExpenseReviewer(): Promise<Staff> {
 }
 
 export const actorOf = (s: Staff) => `teacher:${s.id}`;
+
+// 官方 LINE 家長訊息（2026-12-23）：管理員或行政
+export const canHandleLine = (s: Staff) => s.is_admin || s.is_office;
+export async function requireLineHandler(): Promise<Staff> {
+  const staff = await requireStaff();
+  if (!canHandleLine(staff)) notFound();
+  return staff;
+}
