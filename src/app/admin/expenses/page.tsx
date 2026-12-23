@@ -6,7 +6,6 @@ import {
   EVENT_LABEL, monthLabel, ntd, RECEIPT_BUCKET, STATUS_LABEL, STATUS_TAG,
   type ExpenseCategory, type ExpenseClaim, type ExpenseEvent,
 } from "@/lib/expenses";
-import { aiConfigured } from "@/lib/ai";
 import { saveClaim, withdrawClaim } from "./actions";
 import ExpenseForm from "./ExpenseForm";
 import ConfirmAction from "./ConfirmAction";
@@ -17,7 +16,6 @@ export const metadata = { title: "我的報帳" };
 // 老師拍收據報帳 → 管理員或行政審核 → 核准後併入當月薪水統一轉帳
 export default async function MyExpensesPage() {
   const me = await requireStaff();
-  const aiReady = aiConfigured(); // 沒設定 AI 金鑰時不顯示 AI 讀收據
   const [cats, claims] = await Promise.all([
     sbGet<ExpenseCategory[]>("expense_categories?select=*&order=sort,name").catch(() => null),
     sbGet<ExpenseClaim[]>(`expense_claims?teacher_id=eq.${me.id}&select=*&order=created_at.desc&limit=200`).catch(() => null),
@@ -60,7 +58,7 @@ export default async function MyExpensesPage() {
 
       <section className="adm-panel">
         <h2>新增報帳</h2>
-        <ExpenseForm categories={cats} save={saveClaim} aiReady={aiReady} />
+        <ExpenseForm categories={cats} save={saveClaim} />
       </section>
 
       <section className="adm-panel">
@@ -94,7 +92,7 @@ export default async function MyExpensesPage() {
                       {url && <> ・<a href={url} target="_blank" rel="noreferrer">看收據</a></>}
                     </p>
                     {c.review_note && c.status !== "returned" && <p className="hint">審核備註：{c.review_note}</p>}
-                    {editable && <ExpenseForm value={c} categories={cats} save={saveClaim} receiptUrl={url} aiReady={aiReady} />}
+                    {editable && <ExpenseForm value={c} categories={cats} save={saveClaim} receiptUrl={url} />}
                     {editable && (
                       <p><ConfirmAction action={withdrawClaim} id={c.id} label="撤回這筆報帳" message="撤回後就不會審核，確定嗎？" confirmLabel="撤回" /></p>
                     )}

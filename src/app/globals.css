@@ -2629,9 +2629,6 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .exp-drop { border: 2px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: var(--paper); }
 .exp-drop input[type="file"] { border: 0; padding: 4px 0; background: transparent; }
 .exp-thumb { max-width: 220px; max-height: 260px; border-radius: 10px; border: 2px solid var(--line); object-fit: contain; background: #fff; }
-.exp-ai { background: var(--paper); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; justify-items: start; font-size: 14px; }
-.exp-ai p { margin: 0; }
-.exp-ai-warn { color: var(--red); font-weight: 700; }
 .exp-returned { background: var(--red-soft); border-left: 4px solid var(--red); border-radius: 8px; padding: 8px 12px; margin: 0; font-weight: 700; }
 .exp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
 .exp-stats div { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; display: grid; }

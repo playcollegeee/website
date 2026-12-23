@@ -10,9 +10,8 @@ export const AI_MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
 
 export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 
-export type Content =
+type Content =
   | { type: "text"; text: string }
-  | { type: "document"; source: { type: "base64"; media_type: "application/pdf"; data: string } }
   | { type: "image"; source: { type: "base64"; media_type: string; data: string } };
 
 export async function askForJson<T>(opts: {

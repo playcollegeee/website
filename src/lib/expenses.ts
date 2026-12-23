@@ -70,19 +70,6 @@ export const EVENT_LABEL: Record<string, string> = {
   paper: "確認收到紙本正本",
 };
 
-// AI 從收據讀到的欄位：名稱和報帳表單的欄位一致，沒讀到是空字串
-export type ReceiptRead = Record<"spent_on" | "amount" | "vendor" | "invoice_no" | "buyer_tax_id" | "purpose" | "category_id", string>;
-export type ReceiptReadResult = { ok: true; data: ReceiptRead } | { ok: false; message: string };
-export const READ_LABEL: Record<keyof ReceiptRead, string> = {
-  spent_on: "消費日期",
-  amount: "金額",
-  vendor: "店家",
-  invoice_no: "發票號碼",
-  buyer_tax_id: "統編",
-  purpose: "用途",
-  category_id: "分類",
-};
-
 // 統一發票號碼：兩個英文字母＋8 碼數字（輸入時容許空白、橫線、小寫）
 export const normInvoice = (s: string) => s.toUpperCase().replace(/[\s-]/g, "");
 export const INVOICE_RE = /^[A-Z]{2}\d{8}$/;
