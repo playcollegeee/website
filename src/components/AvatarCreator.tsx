@@ -1,151 +1,170 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { burstConfetti } from "@/lib/confetti";
+import {
+  BROWS, DEFAULT_RECIPE, EYES, EYE_COLORS, HAIRS, HAIR_COLORS, ITEMS, JOBS, JOB_IDS, LESSONS, MOODS, SKINS, SLOTS,
+  cleanRecipe, compose, loadAtlas, unlocked, type Atlas, type Item, type Job, type Recipe, type Slot,
+} from "@/lib/avatar";
 
-// 角色試玩（戰棋像素風，2026-11-06 改版）：
-// 選主修路線 → 捏見習職業的外觀 → 拉「完成期數」看裝備一件件解鎖。
-// 每條路線 6 種轉職只顯示剪影＋名稱，要在教室完成第 1 期才解鎖（保留學生解鎖的感覺）。
-// 圖層 PNG 在 public/avatar/（64×64，目前是程式畫的參考稿，正式美術外包後直接替換同名檔案）。
-// 全部在瀏覽器裡算，不會上傳任何資料；職業名稱、解鎖規則都是示意，正式規則以角色養成系統為準。
+// 角色試玩（2026-12-23 改版）：換成玩學院 RPG 專案已核可的紙娃娃與裝備圖層。
+// 選職業 → 捏外觀 → 換裝備 → 一堂一堂上課解鎖。角色只存一份「配方」（部件編號），圖層合成在 src/lib/avatar.ts。
+// 轉職後的造型只顯示剪影，不在官網露出。暱稱與配方只存在瀏覽器 localStorage，不會上傳。
 
-type Track = "eng" | "mak" | "art";
+const STORE = "pc_avatar_v2";
+// 角色在 128×128 原生格裡實際用到的範圍（含武器與符號）
+const VIEW = { x: 22, y: 10, w: 90, h: 108 };
+type Box = typeof VIEW;
+const HEAD: Box = { x: 36, y: 15, w: 56, h: 50 };
+const FACE: Box = { x: 47, y: 34, w: 32, h: 26 };
 
-const TRACKS: Record<
-  Track,
-  {
-    job: string; // 路線名稱（暫名）
-    novice: string; // 見習職業
-    major: string;
-    majorKey: string; // 預約試聽表單用的主修代碼
-    color: string;
-    title: string;
-    gear: [string, string, string, string, string]; // 第 1–5 期裝備
-    jobs: string[]; // 6 種轉職（只顯示剪影＋名稱）
-  }
-> = {
-  eng: {
-    job: "機關工程師",
-    novice: "見習機工",
-    major: "LEGO 積木建構與機器人",
-    majorKey: "lego",
-    color: "#ea5754",
-    title: "初級機關師",
-    gear: ["鋼鐵手甲", "機關半盔", "護脛鋼靴", "機關披風＋肩甲", "齒輪機關錘"],
-    jobs: ["機甲將軍", "重盾衛士", "能量砲手", "機器人指揮官", "飛行工兵", "齒輪魔導士"],
-  },
-  mak: {
-    job: "造物工匠",
-    novice: "見習工匠",
-    major: "3D 列印與造物",
-    majorKey: "3d",
-    color: "#5098d2",
-    title: "初級造物師",
-    gear: ["工匠手甲", "焊接護目盔", "護脛鋼靴", "工匠披風＋肩甲", "鍛造戰鎚"],
-    jobs: ["造物機匠", "鍛造師", "鍊造術士", "築城師", "精工雕刻師", "行商工匠"],
-  },
-  art: {
-    job: "色彩魔法師",
-    novice: "見習畫士",
-    major: "美學教育與視覺創作",
-    majorKey: "art",
-    color: "#5cbeaa",
-    title: "初級色彩師",
-    gear: ["術士手甲", "寬簷法帽", "護脛鋼靴", "星夜披風＋肩甲", "水晶畫筆法杖"],
-    jobs: ["戰鬥法師", "賢者", "元素術士", "召喚師", "星帽術士", "羽帽劍術師"],
-  },
-};
+const TABS = [
+  { id: "job", label: "職業" },
+  { id: "body", label: "髮型膚色" },
+  { id: "face", label: "眼睛表情" },
+  { id: "gear", label: "裝備" },
+  { id: "grow", label: "上課解鎖" },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
 
-const MAX_TERM = 5;
-const XP_PER_TERM = 120; // 示意：一期 12 堂 × 每堂 10 點
-const SKINS = [
-  { id: "s1", color: "#ecbe98" },
-  { id: "s2", color: "#e2ac84" },
-  { id: "s3", color: "#be845c" },
-  { id: "s4", color: "#845438" },
-];
-const HAIR_COLORS = [
-  { id: "h1", color: "#543828", label: "棕" },
-  { id: "h2", color: "#2a2838", label: "黑" },
-  { id: "h3", color: "#ac462e", label: "紅" },
-  { id: "h4", color: "#d6a63c", label: "金" },
-];
-const HAIR_STYLES = [
-  { id: "spiky", label: "刺刺" },
-  { id: "short", label: "短髮" },
-  { id: "long", label: "長髮" },
-  { id: "tail", label: "馬尾" },
-];
-const FACES = [
-  { id: "f1", label: "認真" },
-  { id: "f2", label: "微笑" },
-];
-const SCALE = 5; // 64×64 放大 5 倍＝320px，整數倍像素才銳利
-
-// 依完成期數決定要疊哪些圖層（由下到上）
-function layersFor(track: Track, term: number, skin: string, hair: string, hairColor: string, face: string) {
-  const L: string[] = [];
-  if (term >= 4) L.push(`t4cape_${track}`);
-  L.push(`outfit_${track}`);
-  if (term >= 3) L.push(`t3_${track}`);
-  L.push(`skin_${skin}_${face}`, `hair_${hair}_${hairColor}_${face}`);
-  L.push(term >= 2 ? `t2_${track}` : `acc_${track}`);
-  if (term >= 4) L.push(`t4sh_${track}`);
-  if (term >= 1) L.push(`t1_${track}`);
-  L.push(term >= 5 ? `t5_${track}` : `weapon0_${track}`);
-  if (term >= 4) L.push("t4aura");
-  return L.map((n) => `/avatar/${n}.png`);
+/** 把來源畫布的一塊畫到固定大小的小畫布（像素不平滑） */
+function Pixel({ src, box, className, label }: { src: CanvasImageSource | null; box: Box; className?: string; label?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { x, y, w, h } = box;
+  useEffect(() => {
+    const ctx = ref.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    if (src) ctx.drawImage(src, x, y, w, h, 0, 0, w, h);
+  }, [src, x, y, w, h]);
+  return <canvas ref={ref} width={w} height={h} className={className} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} />;
 }
 
+/** 圖集裡的單一部件（裝備圖示、轉職剪影） */
+function Part({ atlas, name, className, label }: { atlas: Atlas | null; name: string; className?: string; label?: string }) {
+  const r = atlas?.map[name];
+  return <Pixel src={r && atlas ? atlas.img : null} box={{ x: r?.[0] ?? 0, y: r?.[1] ?? 0, w: r?.[2] ?? 32, h: r?.[3] ?? 32 }} className={className} label={label} />;
+}
+
+const iconOf = (it: Item) => (it.slot === "back" ? `backB:${it.id}` : it.slot === "weapon" ? `icon:${it.id}` : `${it.slot}:${it.id}`);
+
 export default function AvatarCreator({ trial = false }: { trial?: boolean }) {
-  const [track, setTrack] = useState<Track>("eng");
-  const [openPanel, setOpenPanel] = useState(false); // 手機版：角色設定是否展開
-  const [skin, setSkin] = useState("s2");
-  const [hair, setHair] = useState("spiky");
-  const [hairColor, setHairColor] = useState("h1");
-  const [face, setFace] = useState("f1");
+  const [atlas, setAtlas] = useState<Atlas | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false); // 已讀過瀏覽器存檔
+  const [recipe, setRecipe] = useState<Recipe>(DEFAULT_RECIPE);
   const [name, setName] = useState("小創客");
-  const [term, setTerm] = useState(0);
+  const [lesson, setLesson] = useState(0);
+  const [tryAll, setTryAll] = useState(false);
+  const [tab, setTab] = useState<Tab>("job");
   const [toast, setToast] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const prev = useRef(0);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const t = TRACKS[track];
-  const layers = layersFor(track, term, skin, hair, hairColor, face);
-  const titled = term >= 4;
+  const job = JOBS[recipe.job];
+  const sprite = useMemo(() => (atlas ? compose(atlas, recipe) : null), [atlas, recipe]);
 
-  // 期數往上加：跳出 RPG 對話框＋紙片
+  function load() {
+    setFailed(false);
+    loadAtlas().then(setAtlas, () => setFailed(true));
+  }
+
+  // 讀瀏覽器存檔；這一區在首頁最下面，快捲到時才下載圖集
   useEffect(() => {
-    const before = prev.current;
-    prev.current = term;
-    if (term <= before) return;
-    const got = t.gear.slice(before, term);
-    let msg = `完成第 ${term} 期！獲得「${got.join("、")}」`;
-    if (before < 1 && term >= 1) msg += "　★ 可以轉職了！";
-    if (before < 4 && term >= 4) msg += `　★ 稱號「${t.title}」`;
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE) ?? "null");
+      if (s) {
+        const n = Math.min(LESSONS, Math.max(0, Math.floor(Number(s.lesson)) || 0));
+        setLesson(n);
+        setTryAll(!!s.tryAll);
+        setRecipe(cleanRecipe(s.recipe, n, !!s.tryAll));
+        if (typeof s.name === "string") setName(s.name.slice(0, 8));
+      }
+    } catch {
+      // 存檔壞掉或瀏覽器不給存：用預設角色
+    }
+    setReady(true);
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          load();
+        }
+      },
+      { rootMargin: "800px" },
+    );
+    if (rootRef.current) io.observe(rootRef.current);
+    return () => {
+      io.disconnect();
+      clearTimeout(toastTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ recipe, name, lesson, tryAll }));
+    } catch {
+      // 無痕模式等情況存不了，不影響試玩
+    }
+  }, [ready, recipe, name, lesson, tryAll]);
+
+  const set = (p: Partial<Recipe>) => setRecipe((r) => ({ ...r, ...p }));
+
+  function say(msg: string) {
     setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 3600);
+  }
+
+  function changeJob(k: Job) {
+    setRecipe((r) => cleanRecipe({ ...r, job: k }, lesson, tryAll));
+  }
+
+  function wear(slot: Slot, id: string | undefined) {
+    setRecipe((r) => ({ ...r, equip: { ...r.equip, [slot]: id }, battle: slot === "weapon" ? true : r.battle }));
+  }
+
+  // 換到第 n 堂：往前就把新拿到的裝備直接穿上，往回就收起還沒拿到的
+  function goLesson(n: number) {
+    const got = n > lesson ? ITEMS.filter((it) => it.at !== undefined && it.at > lesson && it.at <= n && (!it.job || it.job === recipe.job)) : [];
+    const equip = { ...recipe.equip };
+    if (!tryAll) for (const it of got) equip[it.slot] = it.id;
+    setLesson(n);
+    setRecipe(cleanRecipe({ ...recipe, equip }, n, tryAll));
+    if (!got.length && !(n === LESSONS && lesson < LESSONS)) {
+      setToast("");
+      return;
+    }
+    const msg = got.length ? `第 ${n} 堂！獲得${got.length > 2 ? ` ${got.length} 件新裝備` : `「${got.map((g) => g.label).join("、")}」`}` : `完成第 1 期！可以挑戰轉職「${job.next}」`;
+    say(got.length && n === LESSONS ? `${msg}　★ 可以挑戰轉職「${job.next}」` : msg);
     const r = stageRef.current?.getBoundingClientRect();
     if (r) burstConfetti(r.left + r.width / 2, r.top + r.height / 3, 60);
-    const id = setTimeout(() => setToast(""), 3200);
-    return () => clearTimeout(id);
-  }, [term, t]);
+  }
 
-  function changeTrack(k: Track) {
-    setTrack(k);
-    prev.current = term; // 換路線不重播解鎖通知
+  function toggleTryAll(on: boolean) {
+    setTryAll(on);
+    setRecipe((r) => cleanRecipe(r, lesson, on));
   }
 
   function randomize() {
     const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
-    setSkin(pick(SKINS).id);
-    setHair(pick(HAIR_STYLES).id);
-    setHairColor(pick(HAIR_COLORS).id);
-    setFace(pick(FACES).id);
+    const equip: Recipe["equip"] = {};
+    for (const { id: slot } of SLOTS) {
+      const own = ITEMS.filter((it) => it.slot === slot && unlocked(it, recipe.job, lesson, tryAll));
+      if (own.length && (slot === "weapon" || Math.random() < 0.6)) equip[slot] = pick(own).id;
+    }
+    set({
+      skin: pick(SKINS).id, hair: pick(HAIRS).id, hairColor: pick(HAIR_COLORS).id,
+      eyes: pick(EYES).id, eyeColor: pick(EYE_COLORS).id, brow: pick(BROWS).id, mood: pick(MOODS).id, equip,
+    });
   }
 
-  // 存成圖片：把圖層依序畫到 canvas（關閉平滑，保持像素銳利）
-  async function download() {
+  // 存成圖片（關閉平滑，保持像素銳利）
+  function download() {
+    if (!sprite) return;
     const c = document.createElement("canvas");
     c.width = 720;
     c.height = 900;
@@ -156,200 +175,237 @@ export default function AvatarCreator({ trial = false }: { trial?: boolean }) {
     g.addColorStop(1, "#3a2f4e");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 720, 900);
-    ctx.fillStyle = t.color + "55";
+    ctx.fillStyle = job.color + "55";
     ctx.beginPath();
     ctx.ellipse(360, 330, 260, 260, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath();
+    ctx.ellipse(342, 636, 150, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.imageSmoothingEnabled = false;
-    const imgs = await Promise.all(
-      layers.map(
-        (src) =>
-          new Promise<HTMLImageElement>((res, rej) => {
-            const im = new Image();
-            im.onload = () => res(im);
-            im.onerror = rej;
-            im.src = src;
-          }),
-      ),
-    );
-    for (const im of imgs) ctx.drawImage(im, 40, 0, 640, 640);
-    // RPG 對話框
+    ctx.drawImage(sprite, VIEW.x, VIEW.y, VIEW.w, VIEW.h, 90, 6, VIEW.w * 6, VIEW.h * 6);
     ctx.fillStyle = "rgba(14,12,24,0.92)";
-    ctx.fillRect(30, 660, 660, 170);
+    ctx.fillRect(30, 680, 660, 140);
     ctx.strokeStyle = "#fbc20f";
     ctx.lineWidth = 5;
-    ctx.strokeRect(30, 660, 660, 170);
+    ctx.strokeRect(30, 680, 660, 140);
     ctx.fillStyle = "#fbc20f";
     ctx.font = "bold 44px sans-serif";
-    ctx.fillText((name || "我的角色").slice(0, 8), 60, 720);
+    ctx.fillText(name || "我的角色", 60, 742);
     ctx.fillStyle = "#fff";
     ctx.font = "bold 28px sans-serif";
-    ctx.fillText(`Lv.${1 + term * 3}　${titled ? t.title : t.novice}・${t.job}`, 60, 770);
-    ctx.fillStyle = "#b8b4cc";
-    ctx.font = "22px sans-serif";
-    ctx.fillText(`完成 ${term} 期`, 60, 808);
-    ctx.fillStyle = t.color;
+    ctx.fillText(`${job.name}・${job.role}`, 60, 792);
+    ctx.fillStyle = job.color;
     ctx.fillRect(0, 850, 720, 50);
     ctx.fillStyle = "#fff";
     ctx.font = "bold 24px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("玩學院 Play Collegeee・playcollegeee.com", 360, 884);
     const a = document.createElement("a");
-    a.download = `玩學院角色-${t.novice}.png`;
+    a.download = `玩學院角色-${job.name}.png`;
     a.href = c.toDataURL("image/png");
     a.click();
   }
 
-  return (
-    <div className="ac" style={{ ["--ac" as string]: t.color, ["--ac-soft" as string]: `color-mix(in srgb, ${t.color} 16%, #fff)` }}>
-      <div className="ac-stage ac-stage-px" ref={stageRef}>
-        <div
-          className="ac-sprite"
-          role="img"
-          aria-label={`${name || "我的角色"}，${t.novice}，完成 ${term} 期，已解鎖 ${term} 件裝備`}
-          style={{ width: 64 * SCALE, height: 64 * SCALE }}
-        >
-          {layers.map((src) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={src} src={src} alt="" width={64 * SCALE} height={64 * SCALE} draggable={false} />
-          ))}
-        </div>
-        <div className="ac-dialog">
-          <div className="ac-dialog-name">
-            <strong>{(name || "我的角色").slice(0, 8)}</strong>
-            <span>
-              Lv.{1 + term * 3}　{titled ? t.title : t.novice}・{t.job}
-            </span>
-          </div>
-          <div className="ac-dialog-msg" role="status" aria-live="polite">
-            {toast ? <span className="pop-in">▶ {toast}</span> : <span className="muted">▶ 完成 {term} 期・經驗值 {term * XP_PER_TERM}</span>}
-          </div>
-        </div>
-        {/* 手機版：角色下方直接放按鈕 */}
-        <div className="ac-quick">
-          <span>完成 {term} 期</span>
-          <button type="button" className="btn btn-sm primary" onClick={() => setTerm((n) => Math.min(MAX_TERM, n + 1))} disabled={term >= MAX_TERM}>
-            {term >= MAX_TERM ? "裝備全開 ✓" : "＋ 完成一期"}
+  function onTabKey(e: KeyboardEvent) {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = TABS[(TABS.findIndex((t) => t.id === tab) + d + TABS.length) % TABS.length].id;
+    setTab(next);
+    document.getElementById(`ac-tab-${next}`)?.focus();
+  }
+
+  const nextItem = ITEMS.filter((it) => it.at !== undefined && it.at > lesson && (!it.job || it.job === recipe.job)).sort((a, b) => a.at! - b.at!)[0];
+  const status = tryAll
+    ? "全部試穿中，盡量搭配看看"
+    : nextItem
+      ? `第 ${nextItem.at} 堂可以拿到「${nextItem.label}」`
+      : lesson < LESSONS
+        ? `完成 ${LESSONS} 堂就能挑戰轉職`
+        : `可以挑戰轉職「${job.next}」了`;
+
+  const swatches = (label: string, list: { id: string; label?: string; color: string }[], value: string, key: "skin" | "hairColor" | "eyeColor") => (
+    <Field label={label}>
+      <div className="ac-row">
+        {list.map((s) => (
+          <button key={s.id} type="button" className={`ac-swatch ${value === s.id ? "on" : ""}`} style={{ background: s.color }} aria-label={s.label ? `${label}：${s.label}` : `${label} ${Number(s.id)}`} aria-pressed={value === s.id} onClick={() => set({ [key]: s.id })} />
+        ))}
+      </div>
+    </Field>
+  );
+
+  const looks = (label: string, list: { id: string; label: string }[], key: "hair" | "eyes" | "brow" | "mood", box: Box, extra: Partial<Recipe>) => (
+    <Field label={label}>
+      <div className="ac-looks">
+        {list.map((o) => (
+          <button key={o.id} type="button" className={`ac-look ${recipe[key] === o.id ? "on" : ""}`} aria-pressed={recipe[key] === o.id} onClick={() => set({ [key]: o.id })}>
+            <Look atlas={atlas} recipe={{ ...recipe, battle: false, equip: {}, ...extra, [key]: o.id }} box={box} />
+            <small>{o.label}</small>
           </button>
+        ))}
+      </div>
+    </Field>
+  );
+
+  return (
+    <div className="ac" ref={rootRef} style={{ ["--ac" as string]: job.color }}>
+      <div className="ac-stage" ref={stageRef}>
+        <div className="ac-sprite">
+          <Pixel src={sprite} box={VIEW} label={`${name || "我的角色"}，${job.name}`} />
+          {!atlas && (
+            <p className="ac-loading">
+              {failed ? <button type="button" className="btn btn-sm" onClick={load}>載入失敗，再試一次</button> : "角色準備中…"}
+            </p>
+          )}
+        </div>
+        <div className="ac-side">
+          <div className="ac-dialog">
+            <strong>{name || "我的角色"}</strong>
+            <span>{job.name}・{job.role}</span>
+            <p role="status" aria-live="polite" className={toast ? "hot" : ""}>▶ {toast || status}</p>
+          </div>
+          <div className="ac-tools">
+            <button type="button" className="ac-tool" onClick={() => set({ battle: !recipe.battle })}><i>{recipe.battle ? "收起" : "拿起"}</i><i>武器</i></button>
+            <button type="button" className="ac-tool" onClick={randomize}><i>隨機</i><i>搭配</i></button>
+            <button type="button" className="ac-tool" onClick={download} disabled={!sprite}><i>存成</i><i>圖片</i></button>
+          </div>
         </div>
       </div>
 
-      {/* 手機：捏角色的選項先收起來，首頁才不會太長 */}
-      <button type="button" className="btn ac-more" aria-expanded={openPanel} aria-controls="ac-panel" onClick={() => setOpenPanel((v) => !v)}>
-        {openPanel ? "收起角色設定 ▲" : "換路線、捏自己的角色 ▼"}
-      </button>
-      <div id="ac-panel" className={`ac-panel${openPanel ? "" : " folded"}`}>
-        <fieldset className="ac-field">
-          <legend>1. 選一條職業路線</legend>
-          <div className="ac-tracks">
-            {(Object.keys(TRACKS) as Track[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className={`ac-track ${track === k ? "on" : ""}`}
-                style={{ ["--c" as string]: TRACKS[k].color }}
-                aria-pressed={track === k}
-                onClick={() => changeTrack(k)}
-              >
-                <strong>{TRACKS[k].job}</strong>
-                <small>{TRACKS[k].major}</small>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="ac-field">
-          <legend>2. 捏出你的{t.novice}</legend>
-          <label className="ac-name">
-            暱稱
-            <input value={name} maxLength={8} onChange={(e) => setName(e.target.value)} placeholder="小創客" />
-          </label>
-          <div className="ac-row">
-            <span>膚色</span>
-            {SKINS.map((s) => (
-              <button key={s.id} type="button" className={`ac-swatch ${skin === s.id ? "on" : ""}`} style={{ background: s.color }} aria-label={`膚色 ${s.id}`} aria-pressed={skin === s.id} onClick={() => setSkin(s.id)} />
-            ))}
-          </div>
-          <div className="ac-row">
-            <span>髮型</span>
-            {HAIR_STYLES.map((h) => (
-              <button key={h.id} type="button" className={`ac-chip ${hair === h.id ? "on" : ""}`} aria-pressed={hair === h.id} onClick={() => setHair(h.id)}>
-                {h.label}
-              </button>
-            ))}
-          </div>
-          <div className="ac-row">
-            <span>髮色</span>
-            {HAIR_COLORS.map((h) => (
-              <button key={h.id} type="button" className={`ac-swatch ${hairColor === h.id ? "on" : ""}`} style={{ background: h.color }} aria-label={`${h.label}色頭髮`} aria-pressed={hairColor === h.id} onClick={() => setHairColor(h.id)} />
-            ))}
-          </div>
-          <div className="ac-row">
-            <span>表情</span>
-            {FACES.map((f) => (
-              <button key={f.id} type="button" className={`ac-chip ${face === f.id ? "on" : ""}`} aria-pressed={face === f.id} onClick={() => setFace(f.id)}>
-                {f.label}
-              </button>
-            ))}
-            <button type="button" className="ac-chip" onClick={randomize}>🎲 隨機</button>
-          </div>
-        </fieldset>
-
-        <fieldset className="ac-field">
-          <legend>3. 完成一期，解鎖裝備</legend>
-          <div className="ac-lessons">
-            <button type="button" className="btn btn-sm" onClick={() => setTerm((n) => Math.max(0, n - 1))} disabled={term === 0} aria-label="少一期">−</button>
-            <input type="range" min={0} max={MAX_TERM} value={term} onChange={(e) => setTerm(Number(e.target.value))} aria-label="完成期數" />
-            <button type="button" className="btn btn-sm primary" onClick={() => setTerm((n) => Math.min(MAX_TERM, n + 1))} disabled={term >= MAX_TERM}>
-              ＋ 完成一期
+      <div className="ac-panel">
+        <div className="ac-tabs" role="tablist" aria-label="角色設定" onKeyDown={onTabKey}>
+          {TABS.map((t) => (
+            <button key={t.id} id={`ac-tab-${t.id}`} type="button" role="tab" aria-selected={tab === t.id} aria-controls="ac-body" tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}>
+              {t.label}
             </button>
-          </div>
-          <ul className="ac-gear">
-            {t.gear.map((g, i) => (
-              <li key={g} className={term > i ? "got" : ""}>
-                <span>{term > i ? "✓" : "🔒"}</span> {g} <small>第 {i + 1} 期</small>
-              </li>
-            ))}
-            <li className={titled ? "got" : ""}>
-              <span>{titled ? "✓" : "🔒"}</span> 稱號「{t.title}」 <small>第 4 期</small>
-            </li>
-          </ul>
-        </fieldset>
-
-        <fieldset className="ac-field">
-          <legend>4. 轉職：6 種職業等你解鎖</legend>
-          <ul className="ac-jobs">
-            {t.jobs.map((j, i) => (
-              <li key={j}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/avatar/sil_${track}_${"abcdef"[i]}.png`} alt={`${j}（尚未解鎖的剪影）`} width={96} height={96} />
-                <strong>{j}</strong>
-                <small>🔒 完成第 1 期</small>
-              </li>
-            ))}
-          </ul>
-          <p className="hint">
-            {term >= 1
-              ? "★ 可以轉職了！真正的轉職要在教室完成第 1 期後解鎖，自己挑想當的職業。"
-              : "在教室完成第 1 期，就能從這 6 種職業裡挑一種轉職。"}
-            （試玩用的示意規則）
-          </p>
-        </fieldset>
-
-        <div className="btn-row">
-          {trial ? (
-            <Link href={`/contact?type=trial&major=${t.majorKey}`} className="btn primary">
-              讓角色真的長大：預約試聽
-            </Link>
-          ) : (
-            <Link href="/courses" className="btn primary">
-              看這條路線的主修課程
-            </Link>
-          )}
-          <button type="button" className="btn" onClick={download}>存成圖片</button>
+          ))}
         </div>
-        <p className="hint">暱稱與外觀只留在你的瀏覽器裡，不會上傳。</p>
+
+        <div id="ac-body" className="ac-body" role="tabpanel" aria-labelledby={`ac-tab-${tab}`}>
+          {tab === "job" && (
+            <>
+              <Field label="職業路線">
+                <div className="ac-tracks">
+                  {JOB_IDS.map((k) => (
+                    <button key={k} type="button" className={`ac-track ${recipe.job === k ? "on" : ""}`} style={{ ["--c" as string]: JOBS[k].color }} aria-pressed={recipe.job === k} onClick={() => changeJob(k)}>
+                      <Look atlas={atlas} recipe={cleanRecipe({ ...recipe, job: k, battle: true, equip: {} }, 0, false)} box={VIEW} />
+                      <strong>{JOBS[k].name}</strong>
+                      <small>{JOBS[k].major}</small>
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              <label className="ac-name">
+                角色暱稱
+                <input value={name} maxLength={8} onChange={(e) => setName(e.target.value)} placeholder="小創客" autoComplete="off" />
+              </label>
+              <p className="hint">請取一個暱稱，不要填真實姓名。</p>
+            </>
+          )}
+
+          {tab === "body" && (
+            <>
+              {swatches("膚色", SKINS, recipe.skin, "skin")}
+              {swatches("髮色", HAIR_COLORS, recipe.hairColor, "hairColor")}
+              {looks("髮型", HAIRS, "hair", HEAD, { mood: "normal" })}
+            </>
+          )}
+
+          {tab === "face" && (
+            <>
+              {swatches("眼睛顏色", EYE_COLORS, recipe.eyeColor, "eyeColor")}
+              {looks("眼型", EYES, "eyes", FACE, { mood: "normal", hair: "06" })}
+              {looks("眉毛", BROWS, "brow", FACE, { mood: "normal", hair: "06" })}
+              {looks("表情", MOODS, "mood", HEAD, {})}
+            </>
+          )}
+
+          {tab === "gear" && (
+            <>
+              <label className="ac-all">
+                <input type="checkbox" checked={tryAll} onChange={(e) => toggleTryAll(e.target.checked)} />
+                <span><strong>全部試穿</strong>　先不管進度，每一件都能穿穿看</span>
+              </label>
+              {SLOTS.map((s) => (
+                <Field key={s.id} label={s.label}>
+                  <div className="ac-looks">
+                    {ITEMS.filter((it) => it.slot === s.id && (it.slot !== "weapon" || it.job === recipe.job)).map((it) => {
+                      const open = unlocked(it, recipe.job, lesson, tryAll);
+                      const on = recipe.equip[s.id] === it.id;
+                      const how = it.note ?? (it.job && it.job !== recipe.job ? `${JOBS[it.job].name}專屬` : `第 ${it.at} 堂`);
+                      return (
+                        <button key={it.id} type="button" className={`ac-look ${on ? "on" : ""}`} disabled={!open} aria-pressed={on} onClick={() => wear(s.id, on && s.id !== "weapon" ? undefined : it.id)}>
+                          <Part atlas={atlas} name={iconOf(it)} className="ac-icon" />
+                          <small>{it.label}</small>
+                          {!open && <em>{how}</em>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Field>
+              ))}
+              <p className="hint">再點一次就能脫下。</p>
+            </>
+          )}
+
+          {tab === "grow" && (
+            <>
+              <Field label={`第 1 期・已上 ${lesson} 堂`}>
+                <div className="ac-lessons">
+                  <button type="button" className="btn btn-sm" onClick={() => goLesson(lesson - 1)} disabled={lesson === 0} aria-label="退回一堂">−</button>
+                  <input type="range" min={0} max={LESSONS} value={lesson} onChange={(e) => goLesson(Number(e.target.value))} aria-label="上課堂數" />
+                  <button type="button" className="btn btn-sm primary" onClick={() => goLesson(lesson + 1)} disabled={lesson >= LESSONS}>上一堂課</button>
+                </div>
+              </Field>
+              <ol className="ac-road">
+                {ITEMS.filter((it) => it.at && (!it.job || it.job === recipe.job))
+                  .sort((a, b) => a.at! - b.at!)
+                  .map((it) => (
+                    <li key={it.id} className={lesson >= it.at! ? "got" : ""}>
+                      <Part atlas={atlas} name={iconOf(it)} className="ac-icon" />
+                      <strong>{it.label}</strong>
+                      <small>{lesson >= it.at! ? "已獲得" : `第 ${it.at} 堂`}</small>
+                    </li>
+                  ))}
+                <li className={`ac-next ${lesson >= LESSONS ? "got" : ""}`}>
+                  <Part atlas={atlas} name={`sil:${recipe.job}`} className="ac-sil" label={`${job.next}的剪影`} />
+                  <strong>轉職：{job.next}</strong>
+                  <small>{lesson >= LESSONS ? "真正的造型，要在教室完成第 1 期才看得到" : `完成 ${LESSONS} 堂後挑戰`}</small>
+                </li>
+              </ol>
+              <p className="hint">這裡是試玩用的示意規則。</p>
+            </>
+          )}
+        </div>
+
+        <div className="ac-foot">
+          {trial ? (
+            <Link href={`/contact?type=trial&major=${job.majorKey}`} className="btn primary">讓角色真的長大：預約試聽</Link>
+          ) : (
+            <Link href="/courses" className="btn primary">看這條路線的主修課程</Link>
+          )}
+          <p className="hint">暱稱與角色只存在這台裝置的瀏覽器裡，不會上傳。</p>
+        </div>
       </div>
     </div>
   );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <fieldset className="ac-field">
+      <legend>{label}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+/** 選項小圖：用同一套合成畫出「換成這個選項」的樣子 */
+function Look({ atlas, recipe, box }: { atlas: Atlas | null; recipe: Recipe; box: Box }) {
+  const key = JSON.stringify(recipe);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const src = useMemo(() => (atlas ? compose(atlas, recipe) : null), [atlas, key]);
+  return <Pixel src={src} box={box} />;
 }
