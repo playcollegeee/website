@@ -4,6 +4,7 @@ import Link from "next/link";
 import AvatarCreator from "@/components/AvatarCreator";
 import HeroCards, { type HeroCard } from "@/components/HeroCards";
 import CourseQuiz from "@/components/CourseQuiz";
+import CountUp from "@/components/CountUp";
 import StackingLevels from "@/components/StackingLevels";
 import { featured, site, stats, valueProps } from "@/lib/content";
 import { Quests, Ribbon } from "@/components/HomeExtras";
@@ -133,7 +134,7 @@ export default async function HomePage() {
         <div className="container stats">
           {stats.map((s) => (
             <div key={s.label} className="stat">
-              <div className="stat-value">{s.value}</div>
+              <div className="stat-value"><CountUp value={s.value} /></div>
               <div className="stat-label">{s.label}</div>
             </div>
           ))}

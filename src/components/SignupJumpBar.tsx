@@ -18,7 +18,7 @@ export default function SignupJumpBar({ title, target = "form" }: { title: strin
   return (
     <div className={`su-jump${hide ? " off" : ""}`} aria-hidden={hide}>
       <span>{title}</span>
-      <a href={`#${target}`} className="btn primary btn-sm" tabIndex={hide ? -1 : 0}>
+      <a href={`#${target}`} className="btn primary btn-sm btn-star" tabIndex={hide ? -1 : 0}>
         我要報名
       </a>
     </div>
