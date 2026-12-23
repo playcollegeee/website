@@ -119,7 +119,7 @@ export default function PushToggle({ vapidKey, place = "account" }: { vapidKey: 
         <span className="adm-app-emoji" aria-hidden="true">🔔</span>
         <div className="adm-app-body">
           <h2>開啟手機通知</h2>
-          <p className="hint">報帳被退回、被排到新課程或上課時間異動時，手機會跳通知提醒你。</p>
+          <p className="hint">報帳有進度、被排到新課程或上課時間異動時，手機會跳通知提醒你。</p>
           <div className="btn-row">
             <button type="button" className="btn primary btn-sm" onClick={enable} disabled={busy}>{busy ? "開啟中…" : "🔔 開啟通知"}</button>
             <button type="button" className="btn btn-sm" onClick={() => { localStorage.setItem(HIDE_KEY, "1"); setHidden(true); }}>之後再說</button>
@@ -133,7 +133,7 @@ export default function PushToggle({ vapidKey, place = "account" }: { vapidKey: 
   return (
     <section className="adm-panel adm-form adm-narrow adm-push" aria-label="手機通知">
       <h2>🔔 手機通知</h2>
-      <p className="hint">報帳被退回、被排到新課程或上課時間異動時通知你。每台手機要各自開啟。</p>
+      <p className="hint">報帳核准、退回或付款，被排到新課程，或上課時間異動時通知你；管理員與行政也會收到新報帳待審核的通知。每台手機要各自開啟。</p>
       {state === "loading" && <p className="hint">檢查中…</p>}
       {state === "ios-browser" && <p className="notice">iPhone 要先把後台「加到主畫面」，從主畫面的玩學院圖示打開，才能開啟通知（iOS 16.4 以上）。</p>}
       {state === "unsupported" && <p className="notice">這個瀏覽器不支援通知。手機請用 Chrome（Android）或加到主畫面的 App（iPhone）。</p>}
