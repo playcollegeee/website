@@ -250,9 +250,9 @@ export default async function HomePage() {
         <div className="container">
           <div className="section-head">
             <p className="eyebrow">角色試玩・玩學院角色養成</p>
-            <h2>選一條職業路線，完成一期就能轉職</h2>
+            <h2>選職業、換造型，打造你的冒險者</h2>
             <p className="lead">
-              每位學生都有一個專屬的像素角色。每堂課刷卡累積經驗值，完成一期解鎖新裝備；完成第 1 期還能從 6 種職業裡挑一種轉職。先來試玩看看！
+              每位學生都有一個自己的像素角色，跟著每堂課一起長大。先來玩玩看！
             </p>
           </div>
           <AvatarCreator trial={flags.trial} />
