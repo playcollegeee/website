@@ -312,7 +312,7 @@ export default function SignupForm({
       )}
 
       <fieldset>
-        <legend>3　參加者{unit === "group" ? "（每組記錄孩子）" : ""}</legend>
+        <legend>3　參加者</legend>
         {seats === 0 && <p className="hint">先在上面選方案與份數，這裡會出現對應人數的欄位。</p>}
         {rows.map((r, i) => (
           <div key={i} className="su-person">
