@@ -5,6 +5,7 @@ import { getQuota, getWebhook, KEEP_DAYS, lineConfigured, messageText, type Line
 import { requireLineHandler } from "@/lib/staff";
 import { sbGet } from "@/lib/supabase";
 import { dismiss } from "./actions";
+import AutoRefresh from "../AutoRefresh";
 import ConnectButton from "./ConnectButton";
 import DraftCard from "./DraftCard";
 
@@ -60,6 +61,8 @@ export default async function LinePage({ searchParams }: { searchParams: Promise
       <div className="adm-head">
         <h1>LINE 家長訊息</h1>
       </div>
+      {/* 頁面開著時每 15 秒檢查新訊息、切回來馬上檢查；切走就暫停（使用者 2026-12-24 同意） */}
+      <AutoRefresh src="/admin/line/stamp" every={15000} pauseHidden holdWhileTyping />
       <p className="hint">
         家長傳到官方 LINE 的訊息，AI 會依常見問題先擬好回覆草稿，<b>一定要老師確認後才會送出</b>。打關鍵字（例如「冬令營」）的訊息由 LINE 自動回應處理，不會出現在這裡。訊息保存 {KEEP_DAYS} 天後自動刪除。
       </p>
