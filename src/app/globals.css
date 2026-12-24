@@ -2700,3 +2700,24 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
   .line-convo li { max-width: 92%; }
   .line-draft-actions .btn { flex: 1 1 auto; min-height: 44px; }
 }
+
+/* 追蹤名單、報名表分析（2026-12-24） */
+.fs-split small { display: block; color: var(--ink-soft); }
+.fu-lines { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+.fu-lines li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.fu-msg { margin: 4px 0 8px; }
+.fu-note { display: flex; gap: 8px; margin-top: 10px; }
+.fu-note input { flex: 1; min-width: 0; font: inherit; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; }
+.fu-closed { padding-left: 20px; display: grid; gap: 6px; }
+.fs-runs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.fs-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.fs-steps li { display: grid; grid-template-columns: 170px 1fr 52px 76px; gap: 10px; align-items: center; }
+.fs-steps li strong { text-align: right; font-variant-numeric: tabular-nums; }
+.fs-track { height: 18px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.fs-track > span { display: block; height: 100%; background: var(--blue); border-radius: 0 4px 4px 0; }
+.fs-steps .worst .fs-label, .fs-steps .worst .hint { color: var(--red); font-weight: 700; }
+@media (max-width: 700px) {
+  .fs-steps li { grid-template-columns: 1fr auto auto; gap: 4px 10px; }
+  .fs-track { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+  .fs-split th, .fs-split td { padding-left: 6px; padding-right: 6px; }
+}

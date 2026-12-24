@@ -10,6 +10,7 @@ export const LIMITS = {
   trial: { limit: 5, windowSec: 10 * 60 }, // 試聽／諮詢表單 10 分鐘 5 次
   enroll: { limit: 5, windowSec: 30 * 60 }, // 線上報名 30 分鐘 5 次
   signup: { limit: 6, windowSec: 30 * 60 }, // 活動報名 30 分鐘 6 次
+  signupStep: { limit: 150, windowSec: 10 * 60 }, // 報名表匿名步驟統計 10 分鐘 150 次（一次報名最多約 10 次）
   promo: { limit: 20, windowSec: 10 * 60 }, // 報名表試優惠碼 10 分鐘 20 次（避免被亂猜）
   payReport: { limit: 10, windowSec: 10 * 60 }, // 回填匯款末五碼 10 分鐘 10 次
   interest: { limit: 5, windowSec: 10 * 60 }, // 「我想上這堂」10 分鐘 5 次

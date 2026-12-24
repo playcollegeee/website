@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // 依《個人資料保護法》第 8 條應告知的事項撰寫；2026-12 依「個資文件統一版」改寫，
 // 涵蓋詢問表單、活動與營隊報名、新生報名三種情境，和報名表的告知事項（src/lib/consent.ts）一致。
 // 內容若有變動，記得更新「最後更新日期」。
-const updated = "2026 年 12 月 6 日";
+const updated = "2026 年 12 月 24 日";
 
 export default function PrivacyPage() {
   return (
@@ -136,6 +136,10 @@ export default function PrivacyPage() {
         <p>
           本網站不使用廣告或追蹤用 Cookie。我們使用 Vercel Web Analytics 統計各頁面的瀏覽次數，用來改善網站；這項服務不使用
           Cookie，也不會辨識或追蹤個別訪客。
+        </p>
+        <p>
+          活動報名表另外會統計填寫到哪一個步驟、漏填哪些必填欄位、使用手機或電腦，以及大致的來源（例如廣告或搜尋），用來改善表單。
+          這項統計不會記錄您填寫的內容，也不會和您的身分連結，紀錄保存 180 天。
         </p>
 
         <h2>十、政策更新</h2>
