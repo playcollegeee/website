@@ -9,7 +9,16 @@ const HIDDEN_MS = 15000; // 切到別的分頁時放慢
 // 後台頁面自動更新（會議室白板以外、課程規劃頁）：定期問伺服器資料有沒有變，變了才重新整理。
 // src 是回傳 { stamp } 的網址（資料指紋）。
 // router.refresh() 只更新伺服器的資料，老師正在打的字、展開的區塊都會保留。
-export default function AutoRefresh({ src }: { src: string }) {
+// every：開著時幾毫秒問一次；pauseHidden：切走就完全不問（切回來馬上問一次）；
+// holdWhileTyping：游標在輸入框裡時先不重新整理，等離開輸入框的下一輪再更新（LINE 訊息頁用）。
+export default function AutoRefresh({
+  src, every = EVERY_MS, pauseHidden = false, holdWhileTyping = false,
+}: {
+  src: string;
+  every?: number;
+  pauseHidden?: boolean;
+  holdWhileTyping?: boolean;
+}) {
   const router = useRouter();
   const last = useRef<string | null>(null);
 
@@ -22,7 +31,8 @@ export default function AutoRefresh({ src }: { src: string }) {
         const res = await fetch(src, { cache: "no-store" });
         if (res.ok) {
           const { stamp } = (await res.json()) as { stamp?: string };
-          if (stamp) {
+          const typing = holdWhileTyping && document.activeElement instanceof HTMLTextAreaElement;
+          if (stamp && !(typing && last.current && last.current !== stamp)) {
             if (last.current && last.current !== stamp) router.refresh();
             last.current = stamp;
           }
@@ -30,7 +40,10 @@ export default function AutoRefresh({ src }: { src: string }) {
       } catch {
         // 網路斷了就下一輪再試
       }
-      if (!stopped) timer = setTimeout(tick, document.visibilityState === "hidden" ? HIDDEN_MS : EVERY_MS);
+      if (stopped) return;
+      const hidden = document.visibilityState === "hidden";
+      if (hidden && pauseHidden) { timer = null; return; }
+      timer = setTimeout(tick, hidden ? Math.max(HIDDEN_MS, every) : every);
     };
 
     const onVis = () => {
@@ -46,7 +59,7 @@ export default function AutoRefresh({ src }: { src: string }) {
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [src, router]);
+  }, [src, router, every, pauseHidden, holdWhileTyping]);
 
   return null;
 }
