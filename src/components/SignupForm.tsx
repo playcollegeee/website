@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { burstConfetti } from "@/lib/confetti";
+import { useSignupSteps } from "./useSignupSteps";
 import { ACTIVITY_CONSENT_NOTICE } from "@/lib/consent";
 import { multiDiscountAt, PRICE_KEY_EARLY } from "@/lib/campTypes";
 import { normPromo, promoApplies, type PromoPreview } from "@/lib/promo";
@@ -64,6 +65,7 @@ export default function SignupForm({
   multiDiscounts?: number[]; // 多梯優惠：一起報的第二梯、第三梯起每人折抵
 }) {
   const unitLabel = unit === "group" ? "組" : "位";
+  const steps = useSignupSteps(runId); // 匿名統計填到哪一步（不含填寫內容）
   const [slotId, setSlotId] = useState(slots.length === 1 ? slots[0].id : "");
   // 每個方案各選幾份（可以混搭，例如兩人同行 1 份＋單人 1 份）。
   // 預設先選 1 份（只有一個方案就選它；好幾個方案時選第一個一人份、非舊生限定的方案），
@@ -138,6 +140,7 @@ export default function SignupForm({
   function bump(key: string, d: number) {
     const p = prices.find((x) => x.key === key);
     if (d > 0 && p && seats + Math.max(p.seats, 1) > MAX_SEATS) return;
+    steps.touch();
     // 用前一次的值計算，連續快速按也不會漏掉
     setQtys((q) => ({ ...q, [key]: Math.max(0, Math.min(10, (q[key] ?? 0) + d)) }));
   }
@@ -194,20 +197,23 @@ export default function SignupForm({
       promoCode: promo?.code ?? "",
     };
     setSending(true);
+    steps.send(7);
     try {
       const res = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = (await res.json().catch(() => ({}))) as { error?: string; link?: string };
       if (!res.ok || !data.link) throw new Error(data.error ?? "送出失敗");
+      steps.send(8);
       burstConfetti(window.innerWidth / 2, window.innerHeight * 0.4, 140);
       window.location.href = data.link;
     } catch (err) {
+      steps.send(7, ["server"]);
       setError(err instanceof Error ? err.message : "送出失敗");
       setSending(false);
     }
   }
 
   return (
-    <form className="form su-form" onSubmit={onSubmit}>
+    <form ref={steps.formRef} className="form su-form" onSubmit={onSubmit} onChange={steps.touch}>
       <fieldset id="su-sec-slot">
         <legend>1　選場次{slots.length > 1 ? "（挑一場）" : ""}</legend>
         <div className="su-options">
@@ -493,7 +499,12 @@ export default function SignupForm({
           : "送出後畫面會顯示匯款帳號，匯款後回填帳號末五碼就完成報名；上課前我們會私訊提醒您。"}
       </p>
       {error && <p className="notice err" role="alert">{error}</p>}
-      <button type="submit" className="btn primary su-submit" disabled={sending}>
+      <button
+        type="submit"
+        className="btn primary su-submit"
+        disabled={sending}
+        onClick={() => steps.pressSubmit([...(slotId ? [] : ["slot"]), ...(seats === 0 ? ["plan"] : [])])}
+      >
         {sending ? "送出中…" : willWait ? "登記候補" : "送出報名"}
       </button>
     </form>

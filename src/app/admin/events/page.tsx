@@ -4,6 +4,7 @@ import { sbGet } from "@/lib/supabase";
 import { fmtTimes, money, RUN_STATUS_LABEL, runTitle, slotsWithUsage, UNIT_LABEL, type Run, type Theme } from "@/lib/events";
 import { createRun } from "./actions";
 import { loadQueue } from "./data";
+import { followupDueCount } from "./followups/data";
 
 export const metadata = { title: "活動報名" };
 
@@ -30,7 +31,7 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
       </>
     );
   }
-  const [slots, { queue, settings }, bookings, interests, campRuns] = await Promise.all([
+  const [slots, { queue, settings }, bookings, interests, campRuns, followDue] = await Promise.all([
     slotsWithUsage(runs.map((r) => r.id)),
     loadQueue(),
     sbGet<{ run_id: string; status: string; amount: number; pay_last5: string | null }[]>(
@@ -39,6 +40,7 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
     sbGet<{ theme_id: string; headcount: number }[]>("activity_interests?status=eq.new&select=theme_id,headcount"),
     // 冬夏令營梯次由冬夏令營頁面管理，不顯示「複製」
     sbGet<{ run_id: string | null }[]>("camp_programs?select=run_id").catch(() => []),
+    followupDueCount(),
   ]);
   const campIds = new Set(campRuns.map((c) => c.run_id));
   const tm = new Map(themes.map((t) => [t.id, t]));
@@ -59,6 +61,8 @@ export default async function EventsHome({ searchParams }: { searchParams: Promi
         <h1>活動報名</h1>
         <div className="adm-actions">
           <Link className="btn btn-sm primary" href="/admin/events/messages">💬 要傳的私訊{queue.length > 0 ? `（${queue.length}）` : ""}</Link>
+          <Link className="btn btn-sm primary" href="/admin/events/followups">📞 追蹤名單{followDue > 0 ? `（${followDue}）` : ""}</Link>
+          <Link className="btn btn-sm" href="/admin/events/form-steps">📊 報名表分析</Link>
           <Link className="btn btn-sm" href="/admin/events/links">🔗 縮網址與 QR 碼</Link>
           <Link className="btn btn-sm" href="/admin/promos">🎁 朋友介紹優惠碼</Link>
           <Link className="btn btn-sm" href="/admin/events/themes">主題與工作坊總覽</Link>

@@ -8,6 +8,7 @@ import PushToggle from "./PushToggle";
 import { vapidKeys } from "@/lib/push";
 import Tasks from "./plans/Tasks";
 import type { PlanTask } from "@/lib/plans";
+import { followupDueCount } from "./events/followups/data";
 
 export const metadata = { title: "今日課程" };
 
@@ -34,7 +35,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const next = ymd(new Date(new Date(end).getTime() + 3600_000));
 
   const since = new Date(Date.now() - OPEN_WINDOW_HOURS * 3600_000).toISOString();
-  const [sessions, scans, setup, pendingRegs, myShifts, myTasks] = await Promise.all([
+  const [sessions, scans, setup, pendingRegs, myShifts, myTasks, followDue] = await Promise.all([
     sbGet<Sess[]>(
       `sessions?starts_at=gte.${start}&starts_at=lt.${end}&order=starts_at` +
         `&select=id,starts_at,ends_at,classes(id,name,room,teacher_ids,teachers(name,nickname),enrollments(status)),attendance(status)`,
@@ -55,6 +56,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     sbGet<PlanTask[]>(
       `plan_tasks?assignee_ids=cs.{${staff.id}}&done_at=is.null&select=*,plan:plans(id,title,kind)&order=due_date.nullslast&limit=20`,
     ).catch(() => [] as PlanTask[]),
+    // 追蹤名單只有管理員看得到
+    staff.is_admin ? followupDueCount() : 0,
   ]);
   const openShift = myShifts.find((x) => !x.check_out_at && x.check_in_at >= since) ?? null;
   const places = [...new Set(["玩學院教室", ...myShifts.map((x) => x.location).filter((x): x is string => !!x)])];
@@ -106,6 +109,12 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {pendingRegs.length > 0 && (
         <p className="notice err">
           有 {pendingRegs.length} 筆線上報名等待審核。<Link href="/admin/registrations">前往審核 →</Link>
+        </p>
+      )}
+
+      {followDue > 0 && (
+        <p className="notice ok">
+          📞 今天該聯絡 {followDue} 個家庭（還沒付款、上過活動）。<Link href="/admin/events/followups">看追蹤名單 →</Link>
         </p>
       )}
 
