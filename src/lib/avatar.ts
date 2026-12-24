@@ -1,5 +1,5 @@
 // 玩學院 RPG 角色：部件清單、角色配方、圖層合成（瀏覽器端）。
-// 圖集 public/avatar/rpg-v1.webp 由玩學院 RPG 專案已核可的圖層合成（128×128 原生格，座標在 avatarAtlas.json）。
+// 圖集 public/avatar/rpg-v2.webp 由玩學院 RPG 專案已核可的圖層合成（128×128 原生格，座標在 avatarAtlas.json）。
 // 合成順序與遮罩規則照 RPG 專案文件「09_E線裝備總表」第 7、8 節與「04 表情 8 種」，不要自行調整。
 
 export type Job = "machinist" | "artificer" | "colorist";
@@ -238,7 +238,7 @@ export function loadAtlas(): Promise<Atlas> {
       const im = new Image();
       im.onload = () => res(im);
       im.onerror = () => rej(new Error("角色圖集載入失敗"));
-      im.src = "/avatar/rpg-v1.webp";
+      im.src = "/avatar/rpg-v2.webp";
     }),
   ])
     .then(([m, img]) => ({ img, map: m.default as unknown as Record<string, Rect> }))

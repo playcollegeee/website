@@ -252,7 +252,8 @@ export default function AvatarGame({ trial, onClose }: { trial: boolean; onClose
             const on = k === recipe.job;
             const side = (i - order + 3) % 3 === 1 ? 1 : -1;
             const small = Math.max(1, Math.round(scene.scale * 0.56));
-            const style = on ? place(scene.scale) : place(small, side * Math.min(size.w * 0.34, VIEW.w * scene.scale * 0.72), -scene.scale * 22);
+            // 裝備欄那一步，窄螢幕往左讓一點，武器才不會被右邊格子蓋住
+            const style = on ? place(scene.scale, step === 2 && size.w < 620 ? -5 * scene.scale : 0) : place(small, side * Math.min(size.w * 0.34, VIEW.w * scene.scale * 0.72), -scene.scale * 22);
             const r = cleanRecipe({ ...recipe, ...(save.touched ? {} : JOBS[k].look), job: k, battle: true, equip: on ? recipe.equip : {} }, on ? lesson : 0, on && tryAll);
             return (
               <button key={k} type="button" tabIndex={-1} aria-hidden="true" className={`rpg-hero ${on ? "on" : "off"}`} style={style} onClick={() => changeJob(k)}>

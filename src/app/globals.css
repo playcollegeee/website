@@ -761,7 +761,7 @@ button[data-pending]::after { content: " …"; }
 .rpg-title-cast { position: absolute; left: 0; right: 0; bottom: 25%; display: flex; justify-content: center; align-items: flex-end; }
 .rpg-title-cast > div { position: relative; width: 180px; aspect-ratio: 90 / 108; }
 .rpg-title-cast > div::before { content: ""; position: absolute; left: 20%; width: 54%; bottom: 0; height: 7%; border-radius: 50%; background: rgba(40, 20, 50, 0.45); }
-.rpg-title-cast canvas { position: relative; }
+.rpg-title-cast canvas { position: relative; width: calc(100% * 96 / 90); max-width: none; } /* 右邊多 6 格放齒輪動力鎚，角色大小與站位不變 */
 .rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 270px; margin: 0 -20px -5%; z-index: 1; }
 .rpg-title-ui { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 16px 24px; text-align: center; }
 .rpg-logo { margin: 0; font-size: clamp(30px, 5vw, 54px); line-height: 1.2; color: #fff6dc; text-shadow: 0 4px 0 #1b1838, 4px 0 0 #1b1838, -4px 0 0 #1b1838, 0 -4px 0 #1b1838, 0 8px 0 rgba(27, 24, 56, 0.6); }
