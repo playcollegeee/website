@@ -756,26 +756,26 @@ button[data-pending]::after { content: " …"; }
   background: #1b1838; color: #fff;
   font-family: "PC Pixel", "PC Pixel Name", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
-.rpg-title.near { background: linear-gradient(180deg, rgba(27, 24, 56, 0.35), transparent 40%, rgba(27, 24, 56, 0.7)), url("/avatar/stage-v1.webp") 50% 100% / cover; } /* 快捲到才下載場景圖 */
+.rpg-title.near { background: linear-gradient(180deg, rgba(27, 24, 56, 0.35), transparent 40%, rgba(27, 24, 56, 0.7)), url("/avatar/stage-v2.webp") 50% 100% / cover; } /* 快捲到才下載場景圖 */
 .rpg-title canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-.rpg-title-cast { position: absolute; left: 0; right: 0; bottom: 25%; display: flex; justify-content: center; align-items: flex-end; }
-.rpg-title-cast > div { position: relative; width: 180px; aspect-ratio: 90 / 108; }
+.rpg-title-cast { position: absolute; left: 0; right: 0; bottom: 33%; display: flex; justify-content: center; align-items: flex-end; } /* 頭頂留在學院招牌下面 */
+.rpg-title-cast > div { position: relative; width: 160px; aspect-ratio: 90 / 108; }
 .rpg-title-cast > div::before { content: ""; position: absolute; left: 20%; width: 54%; bottom: 0; height: 7%; border-radius: 50%; background: rgba(40, 20, 50, 0.45); }
 .rpg-title-cast canvas { position: relative; width: calc(100% * 96 / 90); max-width: none; } /* 右邊多 6 格放齒輪動力鎚，角色大小與站位不變 */
-.rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 270px; margin: 0 -20px -5%; z-index: 1; }
-.rpg-title-ui { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 16px 24px; text-align: center; }
+.rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 232px; margin: 0 -14px -2%; z-index: 1; }
+.rpg-title-ui { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; align-items: center; padding: 26px 16px 22px; text-align: center; }
 .rpg-logo { margin: 0; font-size: clamp(30px, 5vw, 54px); line-height: 1.2; color: #fff6dc; text-shadow: 0 4px 0 #1b1838, 4px 0 0 #1b1838, -4px 0 0 #1b1838, 0 -4px 0 #1b1838, 0 8px 0 rgba(27, 24, 56, 0.6); }
 .rpg-logo small { display: block; font-size: 0.42em; margin-bottom: 6px; color: var(--yellow); letter-spacing: 0.1em; text-shadow: 0 2px 0 #1b1838, 2px 0 0 #1b1838, -2px 0 0 #1b1838, 0 -2px 0 #1b1838; }
 .rpg-start { min-height: 60px; padding: 8px 40px; border: 4px solid #1b1838; background: var(--yellow); color: #2a1a08; font: inherit; font-size: 26px; cursor: pointer; box-shadow: inset 0 4px 0 #ffe58a, inset 0 -5px 0 #c98a06; animation: rpg-blink 1.4s steps(2) infinite; }
 .rpg-start::before { content: ""; display: inline-block; width: 16px; height: 20px; margin-right: 14px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .rpg-start:hover { filter: brightness(1.08); }
 @keyframes rpg-blink { 50% { box-shadow: inset 0 4px 0 #ffe58a, inset 0 -5px 0 #c98a06, 0 0 0 6px rgba(255, 246, 220, 0.85); } }
-@media (max-width: 860px) { .rpg-title-cast > div { width: 135px; } .rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 180px; } }
+@media (max-width: 860px) { .rpg-title-cast { bottom: 40%; } .rpg-title-cast > div { width: 100px; } .rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 136px; } .rpg-logo { font-size: 32px; } }
 @media (max-width: 620px) {
-  .rpg-title { aspect-ratio: 4 / 5; }
-  .rpg-title-cast { bottom: 24%; }
-  .rpg-title-cast > div { width: 112px; }
-  .rpg-title-cast > div:nth-child(2) { width: 180px; margin: 0 -34px -8%; }
+  .rpg-title { aspect-ratio: 3 / 4; }
+  .rpg-title-cast { bottom: 37%; }
+  .rpg-title-cast > div { width: 100px; }
+  .rpg-title-cast > div:nth-child(2), .rpg-title-cast > .solo { width: 144px; margin: 0 -22px -4%; }
 }
 @media (prefers-reduced-motion: reduce) { .rpg-start { animation: none; } }
 

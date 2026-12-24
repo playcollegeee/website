@@ -16,7 +16,7 @@ import { playSound, type Sound } from "@/lib/rpgSound";
 const HEAD: Box = { x: 36, y: 15, w: 56, h: 50 };
 const FACE: Box = { x: 47, y: 34, w: 32, h: 26 };
 // 背景圖尺寸與廣場圓環的站立點
-const BG = { w: 1672, h: 941, x: 857, y: 672 };
+const BG = { w: 1680, h: 944, x: 840, y: 785 };
 
 const STEPS = ["選擇職業", "打造外貌", "挑選裝備", "冒險登場"];
 type LookKey = "hair" | "hairColor" | "skin" | "eyes" | "eyeColor" | "brow" | "mood";
@@ -189,19 +189,19 @@ export default function AvatarGame({ trial, onClose }: { trial: boolean; onClose
       const im = new Image();
       im.onload = () => res(im);
       im.onerror = () => res(null);
-      im.src = "/avatar/stage-v1.webp";
+      im.src = "/avatar/stage-v2.webp";
     });
     await document.fonts.load("64px 'PC Pixel Name'", name).catch(() => null);
     ctx.fillStyle = "#1b1838";
     ctx.fillRect(0, 0, 1080, 1350);
     const s = 1.52;
-    if (bg) ctx.drawImage(bg, 540 - BG.x * s, 1010 - BG.y * s, BG.w * s, BG.h * s);
+    if (bg) ctx.drawImage(bg, 540 - BG.x * s, Math.max(1010 - BG.y * s, 1350 - BG.h * s), BG.w * s, BG.h * s);
     ctx.fillStyle = "rgba(20,14,40,0.4)";
     ctx.beginPath();
     ctx.ellipse(540, 1012, 210, 34, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(compose(atlas, recipe), VIEW.x, VIEW.y, VIEW.w, VIEW.h, 540 - VIEW.w * 8 * FOOT.x, 1012 - VIEW.h * 8 * FOOT.y, VIEW.w * 8, VIEW.h * 8);
+    ctx.drawImage(compose(atlas, recipe), VIEW.x, VIEW.y, VIEW.w, VIEW.h, 540 - VIEW.w * 7 * FOOT.x, 1012 - VIEW.h * 7 * FOOT.y, VIEW.w * 7, VIEW.h * 7); // 7 倍：頭頂剛好在學院招牌下面
     ctx.fillStyle = "#1b1838";
     ctx.fillRect(60, 1080, 960, 210);
     ctx.lineWidth = 6;
