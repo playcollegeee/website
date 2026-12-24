@@ -7,7 +7,7 @@ import RichText, { FlowImage, RichList } from "@/components/RichText";
 import SignupForm from "@/components/SignupForm";
 import SignupJumpBar from "@/components/SignupJumpBar";
 import { site } from "@/lib/content";
-import { fmtTimes, getRunBundle, getSettings, runTitle, WHO_LABEL } from "@/lib/events";
+import { fmtTimes, getRunBundle, getSettings, runTitle } from "@/lib/events";
 import { isUuid } from "@/lib/supabase";
 import { campSignupHref, getCampOfRun } from "@/lib/camps";
 import { ldJson, runEventsJsonLd } from "@/lib/jsonLd";
@@ -103,8 +103,8 @@ export default async function SignupPage({ params }: Props) {
             {theme.audience_text && (
               <div>
                 <dt>適合對象</dt>
-                {/* 主題文字已經寫了「大人小孩都可以」之類的就不再重複加 */}
-                <dd>{theme.audience_text.includes(WHO_LABEL[run.who]) ? theme.audience_text : `${theme.audience_text}（${WHO_LABEL[run.who]}）`}</dd>
+                {/* 只顯示主題的適合對象文字，不再加報名方式括號（2026-12-24 使用者指定） */}
+                <dd>{theme.audience_text}</dd>
               </div>
             )}
             {theme.duration_text && (<div><dt>時間長度</dt><dd>{theme.duration_text}</dd></div>)}
