@@ -5,9 +5,9 @@ import { compose, type Atlas, type Recipe } from "@/lib/avatar";
 
 export type Box = { x: number; y: number; w: number; h: number };
 /** 角色在 128×128 原生格裡實際用到的範圍（含武器與符號） */
-export const VIEW: Box = { x: 22, y: 10, w: 90, h: 108 };
+export const VIEW: Box = { x: 22, y: 10, w: 96, h: 108 };
 /** 腳底中心在 VIEW 裡的位置（比例），用來對準地面 */
-export const FOOT = { x: 42 / 90, y: 105 / 108 };
+export const FOOT = { x: 42 / 96, y: 105 / 108 };
 const HIP = 86; // 呼吸時這一列以上往下 1 格
 
 /** 把來源畫布的一塊畫到固定大小的小畫布（像素不平滑） */

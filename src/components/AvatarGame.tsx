@@ -261,7 +261,8 @@ export default function AvatarGame({ trial, onClose }: { trial: boolean; onClose
             );
           })}
         {scene && step > 0 && (
-          <div className="rpg-hero on" style={place(scene.scale)}>
+          // 裝備欄那一步，窄螢幕往左讓一點，武器才不會被右邊格子蓋住
+          <div className="rpg-hero on" style={place(scene.scale, step === 2 && size.w < 620 ? -5 * scene.scale : 0)}>
             <div key={fx} className={fx ? "rpg-pop" : ""}>
               <Hero atlas={atlas} recipe={recipe} label={`${name || "你的角色"}，${job.name}`} />
             </div>
