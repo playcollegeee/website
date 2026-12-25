@@ -2735,3 +2735,4 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .lh-paste textarea { width: 100%; font-family: inherit; }
 .lh-skip td { color: var(--ink-soft); }
 .lh-err { color: var(--red); font-weight: 700; }
+.ev-contacts .lh-link { white-space: nowrap; font-size: 13px; }
