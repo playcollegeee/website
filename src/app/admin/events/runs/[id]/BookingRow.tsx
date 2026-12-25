@@ -5,9 +5,9 @@ import { useState } from "react";
 import CopyButton from "@/components/CopyButton";
 import { BOOKING_STATUS_COLOR, BOOKING_STATUS_LABEL, gradeLabel, money, NOTICE_LABEL, type Booking, type BookingPerson, type Notice, type NoticeKind } from "@/lib/eventTypes";
 import ActBtn from "../../ActBtn";
-import { cancelBooking, logNotice, markPaid, markRefunded, promoteWaitlist, saveBookingNote, transferPeople, unmarkPaid } from "../../actions";
+import { cancelBooking, logNotices, markPaid, markRefunded, promoteWaitlist, saveBookingNote, transferPeople, unmarkPaid } from "../../actions";
 
-type Msg = { key: string; label: string; kind: NoticeKind; text: string };
+type Msg = { key: string; label: string; kind: NoticeKind; text: string; ids: string[] };
 
 // 台灣時間 11/8 23:33（自己組字串：伺服器與瀏覽器的 Intl 格式可能不同，會造成畫面對不上）
 const fmt = (iso: string) => {
@@ -122,7 +122,7 @@ export default function BookingRow({
           <pre className="ev-msg">{msg.text}</pre>
           <div className="adm-btns">
             <CopyButton text={msg.text} label="複製" className="btn btn-sm primary" />
-            <ActBtn run={() => logNotice(b.id, msg.kind, "dm")} label={`已傳私訊（${NOTICE_LABEL[msg.kind]}）`} />
+            <ActBtn run={() => logNotices(msg.ids, msg.kind, "dm")} label={`已傳私訊（${NOTICE_LABEL[msg.kind]}）`} />
           </div>
         </div>
       )}

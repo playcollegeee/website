@@ -263,6 +263,29 @@ export function toLocalInput(iso: string): string {
 // ---------- 價格與退費 ----------
 export const money = (n: number) => `${n.toLocaleString("en-US")}`;
 
+// 一筆報名折了多少：多梯優惠記在方案文字（資料庫 book_activity 寫入「（多梯優惠 −300／人）」），朋友介紹優惠記在 promo_discount
+export function bookingDiscounts(b: Pick<Booking, "price_label" | "seats" | "promo_discount">): { label: string; amount: number }[] {
+  const multi = Number(b.price_label.match(/（多梯優惠 −(\d+)／人）/)?.[1] ?? 0) * b.seats;
+  return [
+    { label: "多梯優惠", amount: multi },
+    { label: "朋友介紹優惠", amount: b.promo_discount ?? 0 },
+  ].filter((d) => d.amount > 0);
+}
+// 給家長看的金額說明：全期（全天）早鳥優惠×1 8,500 元，多梯優惠折 300 元，應繳 8,200 元
+export function priceText(b: Pick<Booking, "price_label" | "seats" | "promo_discount" | "amount">): string {
+  const label = b.price_label.replace(/（(多梯優惠|朋友介紹優惠) −\d+／人）/g, "").replace(/×1(?!\d)/g, "");
+  const off = bookingDiscounts(b);
+  if (off.length === 0) return `${label} ${money(b.amount)} 元`;
+  const base = b.amount + off.reduce((n, d) => n + d.amount, 0);
+  return `${label} ${money(base)} 元，${off.map((d) => `${d.label}折 ${money(d.amount)} 元`).join("，")}，應繳 ${money(b.amount)} 元`;
+}
+// 好幾筆報名合計折了多少：多梯優惠共折 800 元
+export function savedText(bs: Pick<Booking, "price_label" | "seats" | "promo_discount">[]): string {
+  const sum = new Map<string, number>();
+  for (const d of bs.flatMap(bookingDiscounts)) sum.set(d.label, (sum.get(d.label) ?? 0) + d.amount);
+  return [...sum].map(([label, n]) => `${label}共折 ${money(n)} 元`).join("，");
+}
+
 // 依目前的退費辦法建議退款金額（老師可以改）：30 天前 50%、10–29 天 30%、10 天內不退
 export function suggestRefund(amount: number, firstStart: string | null, now = new Date()): { amount: number; rule: string } {
   if (!firstStart) return { amount: 0, rule: "沒有上課日期，請自行填寫" };

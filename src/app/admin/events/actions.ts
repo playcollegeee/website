@@ -693,6 +693,17 @@ export async function logNotice(bookingId: string, kind: NoticeKind, channel: "d
   return OK("已記錄");
 }
 
+// 合併私訊（一次報名多梯次）：每一筆報名都記錄已傳，三梯不會重複出現
+export async function logNotices(bookingIds: string[], kind: NoticeKind, channel: "dm" | "email" = "dm"): Promise<EvResult> {
+  await requireStaff(true);
+  if (bookingIds.length === 0 || bookingIds.length > 20 || !bookingIds.every(isUuid)) return NG("資料不正確");
+  for (const id of bookingIds) {
+    const r = await logNotice(id, kind, channel);
+    if (!r.ok) return r;
+  }
+  return OK("已記錄");
+}
+
 // ======================= 設定、湊班 =======================
 export async function saveSettings(fd: FormData): Promise<EvResult> {
   const staff = await requireStaff(true);

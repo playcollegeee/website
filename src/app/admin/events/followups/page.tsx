@@ -78,9 +78,10 @@ function Card({ c, waits, ready, later }: { c: FollowCard; waits: number[]; read
             <Link href={`/admin/events/runs/${l.runId}`}>{l.title}</Link>
             <span className="hint">{[l.when, l.people].filter(Boolean).join("・")}</span>
             {pay && <strong>${money(l.amount)}</strong>}
+            {pay && l.price.includes("折") && <span className="hint">{l.price}</span>}
           </li>
         ))}
-        {pay && c.lines.length > 1 && <li><strong>合計 ${money(c.total)}</strong></li>}
+        {pay && c.lines.length > 1 && <li><strong>合計 ${money(c.total)}</strong>{c.saved && <span className="hint">{c.saved}</span>}</li>}
       </ul>
       {(c.contactCount > 0 || later) && (
         <p className="hint">

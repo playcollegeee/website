@@ -2,6 +2,7 @@
 import { sbGet } from "@/lib/supabase";
 import {
   bookingLink,
+  buildGroupMessage,
   buildMessage,
   getSettings,
   slotsWithUsage,
@@ -38,6 +39,8 @@ export async function loadRunDetail(runId: string): Promise<RunDetail | null> {
 
 export type QueueItem = {
   booking: FullBooking;
+  ids: string[]; // 這則私訊包含的報名（一次報名多梯次會合併）
+  camps: { runId: string; title: string }[]; // 合併時列出各梯
   kind: NoticeKind;
   title: string;
   text: string;
@@ -50,7 +53,7 @@ const has = (b: FullBooking, k: NoticeKind) => b.notices.some((n) => n.kind === 
 
 // 依報名狀態算出「還沒傳的私訊」：收到報名 → 確定開課請匯款 → 報名完成 → 課前提醒；停課／取消
 export function buildQueue(details: RunDetail[], settings: Record<string, string>, now = new Date()): QueueItem[] {
-  const out: QueueItem[] = [];
+  const out: (QueueItem & { tpl: string; ctx: Parameters<typeof buildGroupMessage>[2][number] })[] = [];
   for (const d of details) {
     if (d.run.status === "draft") continue;
     for (const b of d.bookings) {
@@ -59,6 +62,10 @@ export function buildQueue(details: RunDetail[], settings: Record<string, string
       const push = (kind: NoticeKind, tpl: string, title: string, extra: Partial<typeof ctx> & { reason?: string; refund?: string } = {}) =>
         out.push({
           booking: b,
+          ids: [b.id],
+          camps: [],
+          tpl,
+          ctx,
           kind,
           title,
           text: buildMessage(tpl, settings, { ...ctx, ...extra }),
@@ -86,7 +93,34 @@ export function buildQueue(details: RunDetail[], settings: Record<string, string
       }
     }
   }
-  return out;
+  // 同一次送出的多梯次（共用查詢金鑰）：同一種私訊合併成一則。課前提醒、停課通知各梯時間與原因不同，維持分開
+  const groups = new Map<string, typeof out>();
+  for (const q of out) {
+    const key = ["registered", "pay", "paid"].includes(q.kind) ? `${q.kind}:${q.booking.token}` : `${q.kind}:${q.booking.id}`;
+    groups.set(key, [...(groups.get(key) ?? []), q]);
+  }
+  return [...groups.values()].map((g) => {
+    const byDate = [...g].sort((a, b) => (a.ctx.slot?.first_start ?? "").localeCompare(b.ctx.slot?.first_start ?? ""));
+    const { tpl, ctx: _ctx, ...first } = byDate[0];
+    void _ctx;
+    if (g.length === 1) return first;
+    return {
+      ...first,
+      ids: byDate.map((q) => q.booking.id),
+      camps: byDate.map((q) => ({ runId: q.runId, title: q.runTitle })),
+      title: `${byDate.some((q) => q.booking.status !== "waitlist") ? first.title.replace("（候補）", "") : first.title}・${g.length} 梯合併`,
+      text: buildGroupMessage(tpl, settings, byDate.map((q) => q.ctx)),
+    };
+  });
+}
+
+// 單一活動頁也要能合併私訊：把同一次報名、報在其他梯次的資料一起載入
+export async function loadTogetherDetails(d: RunDetail): Promise<RunDetail[]> {
+  const tokens = [...new Set(d.bookings.map((b) => b.token))];
+  if (tokens.length === 0) return [];
+  const rows = await sbGet<{ run_id: string }[]>(`activity_bookings?token=in.(${tokens.join(",")})&run_id=neq.${d.run.id}&select=run_id`).catch(() => []);
+  const all = await Promise.all([...new Set(rows.map((r) => r.run_id))].map((id) => loadRunDetail(id)));
+  return all.filter((x): x is RunDetail => !!x).map((x) => ({ ...x, bookings: x.bookings.filter((b) => tokens.includes(b.token)) }));
 }
 
 // 所有非草稿、未結束太久的開課（給私訊清單用）
