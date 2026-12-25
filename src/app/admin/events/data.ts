@@ -32,8 +32,12 @@ export async function loadBookings(filter: string): Promise<FullBooking[]> {
 export async function loadRunDetail(runId: string): Promise<RunDetail | null> {
   const run = (await sbGet<Run[]>(`activity_runs?id=eq.${runId}&select=*`))[0];
   if (!run) return null;
-  const theme = (await sbGet<Theme[]>(`activity_themes?id=eq.${run.theme_id}&select=*`))[0];
-  const [slots, bookings] = await Promise.all([slotsWithUsage([run.id]), loadBookings(`run_id=eq.${run.id}`)]);
+  const [themes, slots, bookings] = await Promise.all([
+    sbGet<Theme[]>(`activity_themes?id=eq.${run.theme_id}&select=*`),
+    slotsWithUsage([run.id]),
+    loadBookings(`run_id=eq.${run.id}`),
+  ]);
+  const theme = themes[0];
   return { run, theme, slots, bookings };
 }
 
@@ -124,12 +128,24 @@ export async function loadTogetherDetails(d: RunDetail): Promise<RunDetail[]> {
 }
 
 // 所有非草稿、未結束太久的開課（給私訊清單用）
+// 2026-12-25 加速：原本每個開課依序查 4～5 次資料庫（6 個開課約 25 次、要 2 秒以上），
+// 改成所有開課一起查：開課 → 主題＋場次＋報名 → 參加者＋私訊紀錄，不管幾個開課都只要 3～4 輪
 export async function loadActiveDetails(): Promise<RunDetail[]> {
-  const runs = await sbGet<Run[]>("activity_runs?status=in.(open,closed)&select=id&order=created_at.desc");
+  const runs = await sbGet<Run[]>("activity_runs?status=in.(open,closed)&select=*&order=created_at.desc");
+  if (runs.length === 0) return [];
+  const runIds = runs.map((r) => r.id);
+  const themeIds = [...new Set(runs.map((r) => r.theme_id))];
+  const [themes, slots, bookings] = await Promise.all([
+    sbGet<Theme[]>(`activity_themes?id=in.(${themeIds.join(",")})&select=*`),
+    slotsWithUsage(runIds),
+    loadBookings(`run_id=in.(${runIds.join(",")})`),
+  ]);
+  const tm = new Map(themes.map((t) => [t.id, t]));
   const out: RunDetail[] = [];
-  for (const r of runs) {
-    const d = await loadRunDetail(r.id);
-    if (d) out.push(d);
+  for (const run of runs) {
+    const theme = tm.get(run.theme_id);
+    if (!theme) continue;
+    out.push({ run, theme, slots: slots.filter((s) => s.run_id === run.id), bookings: bookings.filter((b) => b.run_id === run.id) });
   }
   return out;
 }

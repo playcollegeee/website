@@ -59,6 +59,14 @@ export function notifyTeachers(teacherIds: string[], msg: PushMessage) {
   after(() => sendNow(teacherIds, msg).catch(() => {}));
 }
 
+// 通知在職的管理員與行政（例：新的活動報名）：查名單也放在背景，不拖慢家長送出報名
+export function notifyManagers(msg: PushMessage) {
+  after(async () => {
+    const rows = await sbGet<{ id: string }[]>("teachers?active=eq.true&or=(is_admin.eq.true,is_office.eq.true)&select=id").catch(() => []);
+    await sendNow(rows.map((r) => r.id), msg).catch(() => {});
+  });
+}
+
 // 測試通知要等結果，讓畫面能顯示成功與否
 export async function sendTestPush(teacherId: string): Promise<number> {
   const before = await sbGet<{ id: string }[]>(`push_subscriptions?teacher_id=eq.${teacherId}&select=id`).catch(() => []);
