@@ -46,7 +46,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
     <>
       <div className="adm-head">
         <h1>活動名單</h1>
-        <div className="adm-actions"><Link className="btn btn-sm" href="/admin/events">活動報名</Link></div>
+        <div className="adm-actions"><Link className="btn btn-sm" href="/admin/contacts/import">匯入舊紀錄</Link><Link className="btn btn-sm" href="/admin/events">活動報名</Link></div>
       </div>
       <p className="hint">
         報名過活動的人都會自動進來：大人自己報名記成「成人」，陪孩子參加的記孩子、家長當聯絡人。年級每年 8 月自動升一級。
@@ -104,6 +104,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
           // 系列和主題名稱常常一樣（只差空格），忽略空白後只留一個
           auto: [...new Map([...r.series, ...r.themes, ...r.areas, ...(r.returning ? ["舊生"] : [])].reverse().map((t) => [t.replace(/\s+/g, ""), t])).values()].reverse(),
           manual: r.manual,
+          courses: r.courses,
         }))}
       />
       <TagManager tags={tags} />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { GRADES, type ContactTag, type Family } from "@/lib/eventTypes";
 import { saveFamily, savePerson, togglePersonTag, type CtResult } from "../actions";
@@ -64,6 +65,7 @@ export default function FamilyForms({ family, tags, people }: { family: Family; 
             {p.auto.map((a) => <span key={a} className="tag tag-gray">{a}</span>)}
           </div>
           <button type="submit" className="btn btn-sm" disabled={busy}>儲存</button>
+          <Link href={`/admin/contacts/person/${p.id}`} className="adm-link">📚 {p.name} 的學習歷程</Link>
         </form>
       ))}
     </>
