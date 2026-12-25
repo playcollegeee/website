@@ -24,7 +24,7 @@ import type { Run } from "@/lib/eventTypes";
 import ShortLinkBox from "../../../ShortLinkBox";
 import ActBtn from "../../ActBtn";
 import { copyRun, deleteRun, saveRun, saveSlot, setRunStatus } from "../../actions";
-import { buildQueue, loadRunDetail } from "../../data";
+import { buildQueue, loadRunDetail, loadTogetherDetails } from "../../data";
 import BookingRow from "./BookingRow";
 import RunEditor from "./RunEditor";
 import SlotCard from "./SlotCard";
@@ -91,7 +91,7 @@ export default async function RunPage({ params, searchParams }: Props) {
   const liveSlots = slots.filter((s) => s.state !== "cancelled");
   const firstStart = (liveSlots.length ? liveSlots : slots).flatMap((s) => s.times.map((t) => t.start)).sort()[0];
   const publicUrl = `${siteUrl()}/signup/${run.id}`;
-  const queue = buildQueue([d], settings);
+  const queue = buildQueue([d, ...(await loadTogetherDetails(d))], settings).filter((q) => bookings.some((b) => q.ids.includes(b.id)));
   const paidTotal = bookings.filter((b) => b.status === "paid").reduce((s, b) => s + b.amount, 0);
   const toVerify = bookings.filter((b) => b.status === "pending" && b.pay_last5).length;
   const roster = slots
@@ -198,10 +198,10 @@ export default async function RunPage({ params, searchParams }: Props) {
             <ul className="ev-bookings">
               {list.map((b) => {
                 const ctx = { booking: b, people: b.people, run, theme, slot: s, link: bookingLink(b.code, b.token) };
-                const next = queue.filter((q) => q.booking.id === b.id);
+                const next = queue.filter((q) => q.ids.includes(b.id));
                 const messages = [
-                  ...next.map((q) => ({ key: `next-${q.kind}`, label: `建議：${q.title}`, kind: q.kind, text: q.text })),
-                  ...TEMPLATE_KEYS.map((t) => ({ key: t.key, label: t.label, kind: t.kind, text: buildMessage(t.key, settings, ctx) })),
+                  ...next.map((q) => ({ key: `next-${q.kind}`, label: `建議：${q.title}`, kind: q.kind, text: q.text, ids: q.ids })),
+                  ...TEMPLATE_KEYS.map((t) => ({ key: t.key, label: togetherOf(b.token).length > 0 ? `${t.label}（只有這一梯）` : t.label, kind: t.kind, ids: [b.id], text: buildMessage(t.key, settings, ctx) })),
                 ];
                 const { token: _t, people, notices, ...rest } = b;
                 void _t;

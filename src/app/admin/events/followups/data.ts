@@ -1,6 +1,6 @@
 // 追蹤名單（2026-12-24，migration 0041）：算出「還沒付款」與「上過活動、還沒有下一步」的家庭。只在伺服器使用。
 import { sbGet } from "@/lib/supabase";
-import { bookingLink, canPay, fmtTimes, getSettings, money, runTitle, ymdTW, type Run, type Slot, type Theme } from "@/lib/events";
+import { bookingLink, canPay, fmtTimes, getSettings, money, priceText, runTitle, savedText, ymdTW, type Run, type Slot, type Theme } from "@/lib/events";
 import { daysBetween, fmtMd, PRICE_KEY_EARLY, todayTw } from "@/lib/campTypes";
 import { loadBookings, type FullBooking } from "../data";
 
@@ -14,7 +14,7 @@ export type FollowUp = {
   next_on: string | null;
   note: string | null;
 };
-export type FollowLine = { id: string; title: string; when: string; people: string; amount: number; runId: string };
+export type FollowLine = { id: string; title: string; when: string; people: string; amount: number; price: string; runId: string };
 export type FollowCard = {
   key: string;
   kind: FollowKind;
@@ -26,6 +26,7 @@ export type FollowCard = {
   marketing: boolean;
   lines: FollowLine[];
   total: number;
+  saved: string; // 多梯、朋友介紹優惠共折多少
   days: number; // 等了幾天／上完幾天
   earlyUntil: string | null; // 用早鳥價報名、早鳥還沒截止
   contactCount: number;
@@ -129,9 +130,11 @@ export async function loadFollowups(now = new Date()): Promise<FollowData> {
           when: fmtTimes(slotOf.get(b.slot_id)?.times ?? []).split("；")[0],
           people: b.people.map((p) => p.name).join("、"),
           amount: b.amount,
+          price: priceText(b),
           runId: b.run_id,
         })),
         total: bs.reduce((n, b) => n + b.amount, 0),
+        saved: savedText(bs),
         days: daysBetween(since, today),
         earlyUntil: early,
         contactCount: Math.max(0, ...fs.map((f) => f.contact_count)),
@@ -160,12 +163,14 @@ function payText(c: FollowCard, bs: FullBooking[], bank: string): string {
   return [
     `${c.name}您好～這裡是玩學院😊`,
     "想跟您確認一下，這筆報名還需要幫您保留名額嗎？",
-    ...bs.map((b, i) => `・${c.lines[i].title}（${c.lines[i].people}）${money(b.amount)} 元，編號 ${b.code}`),
+    ...bs.map((b, i) => `・${c.lines[i].title}（${c.lines[i].people}，編號 ${b.code}）\n　${c.lines[i].price}`),
     ...(c.earlyUntil ? [`早鳥價到 ${fmtMd(c.earlyUntil)}截止，提醒您留意一下時間。`] : []),
-    `應繳金額：${bs.length > 1 ? "共 " : ""}${money(c.total)} 元`,
+    ...(c.saved ? [c.saved] : []),
+    `應繳金額：${bs.length > 1 ? "共 " : ""}${money(c.total)} 元${bs.length > 1 ? "（可以合併成一筆匯款）" : ""}`,
     ...(bank ? [bank] : []),
     "匯款後請到這裡填帳號末五碼：",
-    ...bs.map((b) => bookingLink(b.code, b.token)),
+    // 同一次報名的多梯共用一個查詢頁，末五碼填一次就好
+    ...bs.filter((b, i) => bs.findIndex((x) => x.token === b.token) === i).map((b) => bookingLink(b.code, b.token)),
     "如果已經匯款，或是時間上不方便，都可以直接回覆我們喔！",
   ].join("\n");
 }

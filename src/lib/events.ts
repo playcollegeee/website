@@ -1,10 +1,14 @@
 // 活動報名：伺服器端讀取資料（官網與後台共用）。只能在伺服器使用。
+import { fmtDays, isoToYmd } from "./campTypes";
 import { sbGet } from "./supabase";
 import {
   ACTIVE_STATUSES,
+  bookingDiscounts,
   fillTemplate,
   fmtTimes,
   money,
+  priceText,
+  savedText,
   runTitle,
   type Booking,
   type BookingPerson,
@@ -190,7 +194,7 @@ export function buildMessage(
         : b.status === "registered"
           ? "確定開課後我們會再通知您匯款資訊，目前不用先匯款喔。"
           : payable
-            ? `應繳金額：${money(b.amount)} 元\n${settings.bank?.trim() ?? ""}\n匯款後請到這裡填帳號末五碼：${ctx.link ?? ""}`
+            ? `應繳金額：${bookingDiscounts(b).length ? priceText(b) : `${money(b.amount)} 元`}\n${settings.bank?.trim() ?? ""}\n匯款後請到這裡填帳號末五碼：${ctx.link ?? ""}`
             : "",
     連結: ctx.link ?? "",
     備註: theme.notes_text ?? "",
@@ -198,6 +202,53 @@ export function buildMessage(
     退款說明: ctx.refund ?? "",
   };
   return fillTemplate(settings[tplKey] ?? "", vars);
+}
+
+type MessageCtx = { booking: Booking; people: { name: string }[]; run: Run; theme: Theme; slot: Slot | null; link?: string };
+
+const shortDays = (s: Slot | null) => (s ? fmtDays([...new Set(s.times.map((t) => isoToYmd(t.start)))].sort()) : "");
+const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.map((x) => x?.trim()).filter((x): x is string => !!x))];
+
+// 同一次報名多梯次：合併成一則私訊（2026-12-25 使用者要求）。沿用同一份範本，把各梯、優惠與總額填進去
+export function buildGroupMessage(tplKey: string, settings: Record<string, string>, list: MessageCtx[]): string {
+  const titles = list.map((x) => runTitle(x.run, x.theme));
+  // 「2027 冬令營｜光劍覺醒計畫」→ 共同的前段當活動名稱，各梯只列後段
+  const head = uniq(titles.map((t) => (t.includes("｜") ? t.split("｜")[0] : "")));
+  const same = head.length === 1 && titles.every((t) => t.startsWith(`${head[0]}｜`));
+  const names = same ? titles.map((t) => t.slice(head[0].length + 1)) : titles;
+  const line = (x: MessageCtx, withPrice: boolean) =>
+    `・${names[list.indexOf(x)]} ${shortDays(x.slot)}（編號 ${x.booking.code}）${withPrice ? `\n　${priceText(x.booking)}` : ""}`;
+
+  const pay = list.filter((x) => canPay(x.booking, x.run, x.slot));
+  const wait = list.filter((x) => x.booking.status === "waitlist");
+  const later = list.filter((x) => !pay.includes(x) && !wait.includes(x));
+  const merge = pay.length > 1 ? "可以合併成一筆匯款" : "";
+  const total = money(pay.reduce((n, x) => n + x.booking.amount, 0));
+  const bank = settings.bank?.trim() ?? "";
+  // 查詢頁會列出同一次報名的每一梯，末五碼填一次就好，所以只放一個連結
+  const link = (pay[0] ?? list[0]).link ?? "";
+  const saved = savedText(pay.map((x) => x.booking));
+  const detail = [...pay.map((x) => line(x, true)), ...(saved ? [saved] : [])].join("\n");
+  const places = uniq(list.map((x) => (x.slot ? [x.slot.venue, x.slot.address].filter(Boolean).join("，") : "")));
+
+  return fillTemplate(settings[tplKey] ?? "", {
+    家長: list[0].booking.contact_name,
+    參加者: uniq(list.flatMap((x) => x.people.map((p) => p.name))).join("、"),
+    活動: same ? `${head[0]} ${list.length} 個梯次` : titles.join("、"),
+    場次: "",
+    時間: list.map((x, i) => `\n・${names[i]}：${x.slot ? fmtTimes(x.slot.times) : ""}`).join(""),
+    地點: places.join("；"),
+    金額: total,
+    編號: list.map((x) => x.booking.code).join("、"),
+    匯款資訊: [detail, merge, bank].filter(Boolean).join("\n"),
+    付款說明: [
+      pay.length ? `${detail}\n應繳總額：${total} 元${merge && `（${merge}）`}\n${bank}\n匯款後請到這裡填帳號末五碼，填一次就好：${link}` : "",
+      later.length ? `以下梯次確定開課後會再通知匯款，目前不用先匯款：\n${later.map((x) => line(x, false)).join("\n")}` : "",
+      wait.length ? `以下梯次目前名額已滿，已幫您登記候補，不用先匯款：\n${wait.map((x) => line(x, false)).join("\n")}` : "",
+    ].filter(Boolean).join("\n"),
+    連結: link,
+    備註: uniq(list.map((x) => x.theme.notes_text)).join("\n"),
+  });
 }
 
 export { ACTIVE_STATUSES };

@@ -1344,7 +1344,7 @@ fieldset.lsn-ai { background: #fffaf0; border: 1px dashed var(--yellow); }
 @media (max-width: 900px) { .ev-b-status { justify-items: start; } }
 .ev-b-notes { display: grid; gap: 2px; }
 .ev-b-actions { margin-top: 2px; }
-.ev-msg { white-space: pre-wrap; font: inherit; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0; }
+.ev-msg { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0; }
 .ev-sent { margin: 0; font-size: 13px; }
 .ev-queue { display: grid; gap: 10px; }
 .ev-q-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 8px; }

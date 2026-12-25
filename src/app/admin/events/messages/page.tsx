@@ -3,7 +3,7 @@ import CopyButton from "@/components/CopyButton";
 import { requireStaff } from "@/lib/staff";
 import { NOTICE_LABEL } from "@/lib/events";
 import ActBtn from "../ActBtn";
-import { logNotice } from "../actions";
+import { logNotices } from "../actions";
 import { loadQueue } from "../data";
 
 export const metadata = { title: "要傳的私訊" };
@@ -31,13 +31,15 @@ export default async function MessagesPage() {
               <strong>{q.booking.contact_name}</strong>
               <span>私訊名：{q.booking.social_name || "（未填）"}</span>
               <a href={`tel:${q.booking.phone}`} className="hint">{q.booking.phone}</a>
-              <Link href={`/admin/events/runs/${q.runId}`} className="hint">{q.runTitle}{q.slotLabel ? `・${q.slotLabel}` : ""}</Link>
+              {q.camps.length > 0
+                ? q.camps.map((c) => <Link key={c.runId} href={`/admin/events/runs/${c.runId}`} className="hint">{c.title}</Link>)
+                : <Link href={`/admin/events/runs/${q.runId}`} className="hint">{q.runTitle}{q.slotLabel ? `・${q.slotLabel}` : ""}</Link>}
             </div>
             <pre className="ev-msg">{q.text}</pre>
             <div className="adm-btns">
               <CopyButton text={q.text} label="複製" className="btn btn-sm primary" />
-              <ActBtn run={logNotice.bind(null, q.booking.id, q.kind, "dm")} label={`已傳私訊（${NOTICE_LABEL[q.kind]}）`} />
-              <ActBtn run={logNotice.bind(null, q.booking.id, q.kind, "email")} label="已寄 Email" className="adm-link" />
+              <ActBtn run={logNotices.bind(null, q.ids, q.kind, "dm")} label={`已傳私訊（${NOTICE_LABEL[q.kind]}）`} />
+              <ActBtn run={logNotices.bind(null, q.ids, q.kind, "email")} label="已寄 Email" className="adm-link" />
             </div>
           </article>
         ))}
