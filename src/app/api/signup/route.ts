@@ -3,6 +3,7 @@ import { ACTIVITY_CONSENT_VERSION } from "@/lib/consent";
 import { getRunBundle, newCode, newToken, runTitle } from "@/lib/events";
 import { campAllowedPriceKeys, getCampOfRun, multiDiscountAt } from "@/lib/camps";
 import { sbFetch, supabaseConfig, isUuid } from "@/lib/supabase";
+import { notifyManagers } from "@/lib/push";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 import { normPromo } from "@/lib/promo";
 
@@ -151,6 +152,15 @@ export async function POST(req: Request) {
     const r = await book({ ...base, slot_id: x.slotId, items: x.items, answers: x.answers, discount: multiDiscountAt(discounts, i) });
     if (!r.ok) miss.push(x.runId);
   }
+  // 新報名手機推播（2026-12-25 使用者回報收不到報名通知）：通知在職的管理員與行政，點了打開「要傳的私訊」
+  // 只放活動名稱與梯數，不放孩子姓名；在背景送出，失敗不影響家長報名
+  const done = [runTitle(run, theme), ...extras.filter((x) => !miss.includes(x.runId)).map((x) => x.title)];
+  notifyManagers({
+    title: first.status === "waitlist" ? "新報名（候補）" : "新報名",
+    body: done.length > 1 ? `${done[0]} 等 ${done.length} 梯有新報名，記得傳「收到報名」私訊` : `${done[0]} 有新報名，記得傳「收到報名」私訊`,
+    url: "/admin/events/messages",
+    tag: `signup-${first.code}`,
+  });
   return NextResponse.json({
     ok: true,
     code: first.code,
