@@ -52,7 +52,7 @@ export default function ImportForm() {
         <div className="adm-panel">
           <h2>預覽 <small>可匯入 {okCount} 筆</small></h2>
           <div className="adm-scroll">
-            <table className="adm-table">
+            <table className="adm-table lh-import">
               <thead><tr><th>行</th><th>日期</th><th>孩子</th><th>電話</th><th>課程</th><th>名單</th><th>結果</th></tr></thead>
               <tbody>
                 {preview.map((r, i) => (
@@ -62,7 +62,7 @@ export default function ImportForm() {
                     <td>{r.child}{r.grade !== null && <div className="hint">{gradeLabel(r.grade)}</div>}</td>
                     <td>{r.phone}</td>
                     <td>{r.title}{r.category && <div className="hint">{r.category}</div>}</td>
-                    <td>{r.family === "existing" ? (r.person === "existing" ? "已在名單" : `新孩子（${r.familyName}家）`) : "新家庭"}</td>
+                    <td>{r.status === "error" ? "" : r.family === "existing" ? (r.person === "existing" ? "已在名單" : `新孩子（${r.familyName}）`) : "新家庭"}</td>
                     <td>{r.status === "ok" ? "✓ 會匯入" : <span className="lh-err">{r.problem}</span>}</td>
                   </tr>
                 ))}

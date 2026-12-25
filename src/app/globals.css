@@ -2742,3 +2742,4 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
   .lh-stat { min-width: 0; flex: 1 1 40%; padding: 8px 12px; }
   .lh-stat b { font-size: 20px; }
 }
+.lh-import td { white-space: nowrap; }
