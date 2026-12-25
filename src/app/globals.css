@@ -2721,3 +2721,25 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
   .fs-track { grid-column: 1 / -1; grid-row: 2; height: 12px; }
   .fs-split th, .fs-split td { padding-left: 6px; padding-right: 6px; }
 }
+
+/* 後台：孩子的學習歷程（/admin/contacts/person/[id]）與匯入舊紀錄 */
+.lh-sum { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; }
+.lh-stat { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 10px 16px; min-width: 120px; display: flex; flex-direction: column; }
+.lh-stat b { font-size: 24px; line-height: 1.2; }
+.lh-stat span { font-size: 13px; color: var(--ink-soft); }
+.lh-series { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.lh-table td:first-child { white-space: nowrap; }
+.lh-upcoming td { background: var(--yellow-soft); }
+.lh-steps { margin: 0 0 8px; padding-left: 22px; line-height: 1.7; }
+.lh-paste { display: block; margin-bottom: 8px; }
+.lh-paste textarea { width: 100%; font-family: inherit; }
+.lh-skip td { color: var(--ink-soft); }
+.lh-err { color: var(--red); font-weight: 700; }
+.ev-contacts .lh-link { white-space: nowrap; font-size: 13px; }
+.lh-table .tag { white-space: nowrap; }
+@media (max-width: 600px) {
+  .lh-table th:nth-child(3), .lh-table td:nth-child(3) { display: none; } /* 手機版藏「系列」欄，上方已有各系列次數 */
+  .lh-stat { min-width: 0; flex: 1 1 40%; padding: 8px 12px; }
+  .lh-stat b { font-size: 20px; }
+}
+.lh-import td { white-space: nowrap; }

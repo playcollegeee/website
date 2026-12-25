@@ -19,6 +19,7 @@ type Row = {
   marketing: boolean;
   auto: string[];
   manual: ContactTag[];
+  courses: number; // 上過幾堂課程（已收款報名＋補登）
 };
 
 // 後台：名單表格（勾選多人加標籤、複製聯絡清單）
@@ -77,7 +78,7 @@ export default function ContactTable({ rows, tags }: { rows: Row[]; tags: Contac
             {rows.map((r) => (
               <tr key={r.id}>
                 <td><input type="checkbox" checked={sel.has(r.id)} aria-label={`選 ${r.name}`} onChange={() => { const n = new Set(sel); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); setSel(n); }} /></td>
-                <td><Link href={`/admin/contacts/${r.familyId}`} className="adm-strong">{r.name}</Link></td>
+                <td><Link href={`/admin/contacts/${r.familyId}`} className="adm-strong">{r.name}</Link><div className="hint"><Link className="lh-link" href={`/admin/contacts/person/${r.id}`}>📚 歷程{r.courses ? ` ${r.courses} 堂` : ""}</Link></div></td>
                 <td>{r.stage ?? ""}<div className="hint">{r.gradeText}</div></td>
                 <td>{r.contact}<div className="hint">{r.social ? `私訊名：${r.social}・` : ""}{r.phone}</div></td>
                 <td>
