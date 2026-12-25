@@ -21,7 +21,7 @@ export default function ImportForm() {
 
   return (
     <>
-      <div className="adm-panel">
+      <div className="adm-panel ev-form">
         <div className="adm-grid">
           <label>這批的課程名稱（每列都一樣時填）<input value={title} maxLength={80} onChange={(e) => { setTitle(e.target.value); reset(); }} placeholder="例：萬聖節積木派對" /></label>
           <label>上課日期（每列都一樣時填）<input type="date" value={date} onChange={(e) => { setDate(e.target.value); reset(); }} /></label>

@@ -12,7 +12,7 @@ export default function RecordForm({ personId, categories }: { personId: string;
   return (
     <form
       ref={ref}
-      className="adm-panel"
+      className="adm-panel ev-form"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
