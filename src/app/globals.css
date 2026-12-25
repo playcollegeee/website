@@ -2736,3 +2736,9 @@ input[type="checkbox"], input[type="radio"] { width: 22px !important; height: 22
 .lh-skip td { color: var(--ink-soft); }
 .lh-err { color: var(--red); font-weight: 700; }
 .ev-contacts .lh-link { white-space: nowrap; font-size: 13px; }
+.lh-table .tag { white-space: nowrap; }
+@media (max-width: 600px) {
+  .lh-table th:nth-child(3), .lh-table td:nth-child(3) { display: none; } /* 手機版藏「系列」欄，上方已有各系列次數 */
+  .lh-stat { min-width: 0; flex: 1 1 40%; padding: 8px 12px; }
+  .lh-stat b { font-size: 20px; }
+}
