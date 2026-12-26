@@ -9,6 +9,8 @@ import { site } from "@/lib/content";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://playcollegeee.com"),
+  // Meta 網域驗證（2026-12-26，商家資產管理組合「玩學院」），不可刪除，否則網域會變回未驗證
+  verification: { other: { "facebook-domain-verification": "puyyrb7ovtqq4l039vsr5e8r2oo4os" } },
   title: {
     default: `${site.name} ${site.nameEn}｜台中兒童 LEGO 機器人、3D 列印與美術創作`,
     template: `%s｜${site.name}`,
