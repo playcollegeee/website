@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { burstConfetti } from "@/lib/confetti";
+import { META_PIXEL_ID, metaCookies, trackMeta } from "@/lib/metaPixel";
 import { useSignupSteps } from "./useSignupSteps";
 import { ACTIVITY_CONSENT_NOTICE } from "@/lib/consent";
 import { multiDiscountAt, PRICE_KEY_EARLY } from "@/lib/campTypes";
@@ -195,13 +196,18 @@ export default function SignupForm({
       marketing: f.get("marketing") === "on",
       website: s("website"),
       promoCode: promo?.code ?? "",
+      // Meta 瀏覽器編號：確認收款時用來把「購買」配回同一位廣告訪客（不含任何個資）
+      meta: metaCookies(),
     };
     setSending(true);
     steps.send(7);
     try {
       const res = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; link?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; link?: string; code?: string };
       if (!res.ok || !data.link) throw new Error(data.error ?? "送出失敗");
+      // Meta「潛在客戶」：只送報名編號當事件編號，不送姓名、電話等資料
+      if (data.code) trackMeta("Lead", { content_category: "活動報名" }, `lead-${data.code}`);
+      if (META_PIXEL_ID) await new Promise((r) => setTimeout(r, 300)); // 讓事件送出去再換頁
       steps.send(8);
       burstConfetti(window.innerWidth / 2, window.innerHeight * 0.4, 140);
       window.location.href = data.link;
