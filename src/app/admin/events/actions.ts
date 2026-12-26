@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
+import { sendMetaPurchase } from "@/lib/metaCapi";
 import { OPEN_RUNS_TAG } from "@/lib/siteNotice";
 import { SITE_FLAGS_TAG } from "@/lib/siteFlags";
 import { FEATURED_KEY } from "@/lib/featured";
@@ -599,6 +601,8 @@ export async function markPaid(id: string): Promise<EvResult> {
   if (!["pending", "registered"].includes(b.status)) return NG("這筆報名目前不是待匯款");
   await sbPatch(`activity_bookings?id=eq.${id}`, { status: "paid", paid_at: new Date().toISOString(), paid_by: staff.id });
   await audit(actorOf(staff), "booking.paid", `activity_bookings:${id}`, { code: b.code, amount: b.amount, last5: b.pay_last5 });
+  // Meta「購買」事件（Conversions API）：回應後在背景送，失敗不影響確認收款
+  after(() => sendMetaPurchase(b.code, b.amount));
   refreshRun(b.run_id);
   return OK("已確認收款，私訊清單會出現「報名完成」");
 }

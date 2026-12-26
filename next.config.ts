@@ -5,11 +5,12 @@ import type { NextConfig } from "next";
 // Next.js 會放少量內嵌程式，所以 script 需要 'unsafe-inline'；其餘來源都鎖住。
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // Meta 像素（2026-12-26）：載入 connect.facebook.net 的程式，事件送到 www.facebook.com
+  "script-src 'self' 'unsafe-inline' https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  "img-src 'self' data: blob: https://*.supabase.co https://www.facebook.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.supabase.co",
+  "connect-src 'self' https://*.supabase.co https://connect.facebook.net https://www.facebook.com",
   "media-src 'self' data: blob:",
   // 冬夏令營卡片的滑鼠預覽影片（YouTube 隱私強化模式）
   "frame-src 'self' https://www.youtube-nocookie.com",

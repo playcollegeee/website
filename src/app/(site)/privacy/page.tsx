@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // 依《個人資料保護法》第 8 條應告知的事項撰寫；2026-12 依「個資文件統一版」改寫，
 // 涵蓋詢問表單、活動與營隊報名、新生報名三種情境，和報名表的告知事項（src/lib/consent.ts）一致。
 // 內容若有變動，記得更新「最後更新日期」。
-const updated = "2026 年 12 月 24 日";
+const updated = "2026 年 12 月 26 日";
 
 export default function PrivacyPage() {
   return (
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
             <strong>地區：</strong>資料存放在我們使用的雲端服務（資料庫 Supabase、網站主機 Vercel），伺服器可能位於臺灣以外的地區。這些服務都有加密傳輸與存取控管。
           </li>
           <li>
-            <strong>對象：</strong>{site.name}的負責人、授課老師與行政人員，在工作必要範圍內查看；受我們委託處理資料的系統與主機服務商（Supabase、Vercel），在必要範圍內處理。我們不會出售或出租您的資料，也不會提供給其他家長或合作單位；除法律要求外，不會提供給上述以外的第三方。
+            <strong>對象：</strong>{site.name}的負責人、授課老師與行政人員，在工作必要範圍內查看；受我們委託處理資料的系統與主機服務商（Supabase、Vercel），在必要範圍內處理；廣告成效統計會提供 Meta 有限的瀏覽資料（見下方「九、Cookie 與廣告成效統計」），不包含您或孩子的姓名、電話、Email。我們不會出售或出租您的資料，也不會提供給其他家長或合作單位；除法律要求外，不會提供給上述以外的第三方。
           </li>
           <li>
             <strong>方式：</strong>以電話、簡訊、Email 或通訊軟體與您聯絡；資料以電子方式保存，後台需要密碼才能進入。
@@ -132,10 +132,18 @@ export default function PrivacyPage() {
           課堂照片與學生作品預設會分享在官網與社群。家長可在報名表改選「只公開作品」或「都不公開」，之後也可隨時告訴我們撤回，我們會在 7 日內移除自己管理的官網與社群內容。公開時只使用孩子的角色暱稱，不會顯示本名。
         </p>
 
-        <h2>九、Cookie</h2>
+        <h2>九、Cookie 與廣告成效統計</h2>
         <p>
-          本網站不使用廣告或追蹤用 Cookie。我們使用 Vercel Web Analytics 統計各頁面的瀏覽次數，用來改善網站；這項服務不使用
-          Cookie，也不會辨識或追蹤個別訪客。
+          我們使用 Vercel Web Analytics 統計各頁面的瀏覽次數，用來改善網站；這項服務不使用 Cookie，也不會辨識或追蹤個別訪客。
+        </p>
+        <p>
+          我們在 Facebook、Instagram 投放廣告，官網裝有 Meta 像素，用來了解廣告帶來多少瀏覽與報名、讓廣告只給可能有興趣的家長看。
+          Meta 像素會在您的瀏覽器存放 Cookie（_fbp、_fbc），並把您瀏覽的頁面、IP 位址與瀏覽器資訊傳給 Meta Platforms。
+          送出活動報名與我們確認收款時，另外會傳送報名編號與報名金額，讓 Meta 統計廣告成效；
+          <strong>不會傳送您或孩子的姓名、電話、Email、年級或任何報名表內容</strong>。為此暫存的瀏覽器編號，確認收款後即刪除，未收款的最多保存 30 天。
+          Meta 如何使用這些資料，請見 <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer">Meta 隱私政策</a>；
+          您可以在 <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener noreferrer">Meta 廣告偏好設定</a>調整，
+          或在瀏覽器封鎖、刪除 Cookie，不影響使用本網站與報名。後台、登入頁不載入 Meta 像素。
         </p>
         <p>
           活動報名表另外會統計填寫到哪一個步驟、漏填哪些必填欄位、使用手機或電腦，以及大致的來源（例如廣告或搜尋），用來改善表單。

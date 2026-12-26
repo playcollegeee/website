@@ -6,6 +6,7 @@ import { sbFetch, supabaseConfig, isUuid } from "@/lib/supabase";
 import { notifyManagers } from "@/lib/push";
 import { TOO_MANY, allow, clientIp } from "@/lib/rateLimit";
 import { normPromo } from "@/lib/promo";
+import { saveMetaSignals } from "@/lib/metaCapi";
 
 // 活動報名：驗證後交給資料庫函式 book_activity()（鎖住場次、檢查名額、建名單、建報名）
 const PHONE = /^[0-9+\-()\s]{8,20}$/;
@@ -148,10 +149,14 @@ export async function POST(req: Request) {
   if (!first.ok) return NextResponse.json({ error: first.error }, { status: first.status });
   // 其他梯次：一梯失敗（例如剛好額滿又不能候補）不影響已經報好的，查詢頁會列出沒報到的梯次
   const miss: string[] = [];
+  const codes = [first.code];
   for (const [i, x] of extras.entries()) {
     const r = await book({ ...base, slot_id: x.slotId, items: x.items, answers: x.answers, discount: multiDiscountAt(discounts, i) });
     if (!r.ok) miss.push(x.runId);
+    else codes.push(r.code);
   }
+  // Meta 廣告成效：暫存瀏覽器編號，確認收款時送「購買」（不含個資，失敗不影響報名）
+  await saveMetaSignals(codes, b.meta, req.headers);
   // 新報名手機推播（2026-12-25 使用者回報收不到報名通知）：通知在職的管理員與行政，點了打開「要傳的私訊」
   // 只放活動名稱與梯數，不放孩子姓名；在背景送出，失敗不影響家長報名
   const done = [runTitle(run, theme), ...extras.filter((x) => !miss.includes(x.runId)).map((x) => x.title)];
