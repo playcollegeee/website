@@ -3,7 +3,7 @@ import Link from "next/link";
 import CampView from "@/components/camp/CampView";
 import { getCurrentSeason } from "@/lib/camps";
 import { campMetadata, cardsOf } from "./load";
-import { campEventsJsonLd, ldJson } from "@/lib/jsonLd";
+import { breadcrumbJsonLd, ldJson } from "@/lib/jsonLd";
 
 export const dynamic = "force-dynamic"; // 名額要即時
 
@@ -40,8 +40,12 @@ export default async function CampPage() {
   const cards = await cardsOf(s);
   return (
     <>
-      {/* 結構化資料：每個營隊一筆 Event（2026-12-15 SEO） */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(campEventsJsonLd(s, cards)) }} />
+      {/* 結構化資料只放麵包屑。這頁是多個營隊的列表、又不顯示價格，不放 Event（Google 會回報缺 offers）；
+          每個營隊的 Event 和價格放在各自的營隊報名頁（2026-12-30） */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbJsonLd([{ name: "首頁", path: "/" }, { name: "冬夏令營", path: "/camp" }])) }}
+      />
       <CampView season={s} cards={cards} />
     </>
   );

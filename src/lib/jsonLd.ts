@@ -3,7 +3,6 @@ import { site } from "./content";
 import type { RunBundle } from "./events";
 import { plainText, runTitle } from "./eventTypes";
 import type { Theme } from "./eventTypes";
-import type { CampCard, CampSeason } from "./campTypes";
 
 const BASE = "https://playcollegeee.com";
 
@@ -103,37 +102,6 @@ export function themeCourseJsonLd(theme: Theme, description: string): object {
       location: { "@type": "Place", name: `${site.name} ${site.nameEn}`, address: postalAddress },
     },
   };
-}
-
-/** 冬夏令營頁：每個營隊一筆 Event（多天的活動）。營隊頁不顯示價格（2026-11-15 使用者決定），所以這裡也不放；價格在營隊報名頁的 Event */
-export function campEventsJsonLd(s: CampSeason, cards: CampCard[]): object[] {
-  return cards
-    .filter((c) => c.days.length > 0)
-    .map((c) => {
-      // 時間取自卡片上的「每天 9:30–16:00」，台灣時間
-      const m = c.time_text.match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);
-      const hm = (h?: string, mi?: string) => (h ? `T${h.padStart(2, "0")}:${mi}:00+08:00` : "");
-      const url = `${BASE}${c.signup_href ?? `/camp/${s.slug}`}`;
-      const image = [c.poster?.url || c.cover_url].filter(Boolean);
-      return {
-        "@context": "https://schema.org",
-        "@type": "Event",
-        name: `${s.title}｜${c.title}`,
-        description: [c.tagline, c.takeaway && `帶回作品：${c.takeaway}`, c.grade_text && `適合${c.grade_text}`]
-          .filter(Boolean)
-          .map((x) => String(x).trim().replace(/[。！!]+$/, ""))
-          .join("。") || undefined,
-        image: image.length ? image : undefined,
-        startDate: `${c.days[0]}${hm(m?.[1], m?.[2])}`,
-        endDate: `${c.days[c.days.length - 1]}${hm(m?.[3], m?.[4])}`,
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        location: { "@type": "Place", name: `${site.name} ${site.nameEn}`, address: postalAddress },
-        organizer: orgRef,
-        performer: orgRef,
-        url,
-      };
-    });
 }
 
 /** 把結構化資料安全地放進 <script>（避免 </script> 斷掉） */
